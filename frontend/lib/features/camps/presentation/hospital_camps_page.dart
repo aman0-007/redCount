@@ -1,94 +1,63 @@
-import 'package:blood_donor/features/camps/presentation/active_camps_page.dart';
-import 'package:blood_donor/features/camps/presentation/create_camp_page.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-class Hospitalcamps extends StatefulWidget {
-  const Hospitalcamps({super.key});
+import '../../../core/utils/dates.dart';
+import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/search_field.dart';
+import '../../../core/widgets/stream_view.dart';
+import '../data/camp.dart';
+import '../data/camp_repository.dart';
+import 'camp_applicants_page.dart';
+import 'camp_records_page.dart';
+
+/// A hospital's own camps: open ones to work in, or all of them as records.
+class HospitalCampsPage extends StatefulWidget {
+  const HospitalCampsPage.open({super.key, required this.hospitalId})
+      : showRecords = false;
+
+  const HospitalCampsPage.records({super.key, required this.hospitalId})
+      : showRecords = true;
+
+  final String hospitalId;
+  final bool showRecords;
 
   @override
-  State<Hospitalcamps> createState() => _HospitalcampsState();
+  State<HospitalCampsPage> createState() => _HospitalCampsPageState();
 }
 
-class _HospitalcampsState extends State<Hospitalcamps> {
+class _HospitalCampsPageState extends State<HospitalCampsPage> {
+  late final _camps =
+      context.read<CampRepository>().watchForHospital(widget.hospitalId);
+  String _query = '';
+
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text("Hospital Camps"),
-        backgroundColor: Colors.redAccent, // App bar color
-        elevation: 0, // Remove shadow for a cleaner look
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: Text(widget.showRecords ? 'Records' : 'Open camps'),
+        ),
+        body: Column(
           children: [
-            // Start Session Button
-            GestureDetector(
-              onTap: () {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const Startsessionpage()),
-                );
-              },
-              child: Card(
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Container(
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.redAccent, width: 2),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      "Start Session",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: Colors.redAccent, // Text color
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            SearchField(
+              hint: 'Search by name',
+              onChanged: (value) => setState(() => _query = value),
             ),
-            const SizedBox(height: 20),
-            // Live Session Button
-            GestureDetector(
-              onTap: () {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const Hospitalactivesessions()),
-                );
-              },
-              child: Card(
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Container(
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.redAccent, width: 2),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      "Live Session",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                        color: Colors.redAccent, // Text color
-                      ),
+            Expanded(
+              child: StreamListView<Camp>(
+                stream: _camps,
+                where: (camp) =>
+                    (widget.showRecords || camp.isOpen) &&
+                    camp.name.toLowerCase().contains(_query),
+                emptyMessage: 'No camps found.',
+                itemBuilder: (context, camp) => InfoCard(
+                  title: camp.name,
+                  badge: camp.isOpen ? 'Open' : 'Closed',
+                  lines: [formatDateTime(camp.startsAt), camp.address],
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => widget.showRecords
+                          ? CampRecordsPage(camp: camp)
+                          : CampApplicantsPage(camp: camp),
                     ),
                   ),
                 ),
@@ -96,7 +65,5 @@ class _HospitalcampsState extends State<Hospitalcamps> {
             ),
           ],
         ),
-      ),
-    );
-  }
+      );
 }

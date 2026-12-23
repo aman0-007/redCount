@@ -1,155 +1,56 @@
-import 'package:blood_donor/features/auth/presentation/hospital_register_page.dart';
-import 'package:blood_donor/features/auth/presentation/login_page.dart';
-import 'package:blood_donor/features/auth/presentation/donor_register_page.dart';
 import 'package:flutter/material.dart';
 
-class AccountOptionPage extends StatefulWidget {
-  const AccountOptionPage({
-    super.key,
-  });
+import 'brand_header.dart';
+import 'login_page.dart';
+import 'sign_up_page.dart';
 
-  @override
-  State<AccountOptionPage> createState() => _AccountOptionPageState();
-}
+class WelcomePage extends StatelessWidget {
+  const WelcomePage({super.key});
 
-class _AccountOptionPageState extends State<AccountOptionPage> {
   @override
   Widget build(BuildContext context) {
+    void open(Widget page) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 15.0, right: 10.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const Hospitallogin(),
-                    ));
-                  },
-                  child: const Text(
-                    "Blood Bank Register",
-                    style: TextStyle(color: Colors.red),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const Hospitallogin(),
-                    ));
-                  },
-                  icon: const Icon(Icons.arrow_forward),
-                  color: Colors.red,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(
-            height: 90,
-          ),
-          Padding(
-            padding: const EdgeInsets.all(0),
-            child: Image.asset('assets/blood_drop.png'),
-          ),
-          const SizedBox(height: 5),
-          const Text(
-            'Blood Help',
-            style: TextStyle(
-              fontFamily: 'YesevaOne',
-              fontSize: 30,
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
-            ),
-          ),
-          const Text(
-            'Together WE SAVE People',
-            style: TextStyle(
-              fontFamily: 'OpenSans',
-              fontSize: 14,
-              fontStyle: FontStyle.italic,
-              color: Colors.black,
-            ),
-          ),
-          const SizedBox(
-            height: 40,
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 70.0),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pushReplacement(MaterialPageRoute(
-                          builder: (_) => const LoginScreen()));
-                    },
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 50),
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.red, width: 2),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
-                    child: const Text(
-                      'Login',
-                      style: TextStyle(
-                        color: Colors.red,
-                      ),
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Column(
+                children: [
+                  const Spacer(),
+                  const BrandHeader(),
+                  const Spacer(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 40),
+                    child: Column(
+                      children: [
+                        FilledButton(
+                          onPressed: () => open(const LoginPage()),
+                          child: const Text('Login'),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () => open(const SignUpPage()),
+                          child: const Text('Register'),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(
-            height: 10,
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 70.0),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => const RegisteScreen()));
-                    },
-                    style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 50),
-                      backgroundColor: Colors.red,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
-                    child: const Text(
-                      'Register',
-                      style: TextStyle(
-                        color: Colors.white,
-                      ),
-                    ),
+                  const Spacer(),
+                  Image.asset(
+                    'assets/bottomimageaccountpage.png',
+                    width: double.infinity,
+                    fit: BoxFit.fitWidth,
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-          const Spacer(),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: Image.asset(
-                  "assets/bottomimageaccountpage.png",
-                  fit: BoxFit.fitHeight,
-                ),
-              ),
-            ],
-          )
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -19,8 +19,8 @@ dependencies:
   google_maps_flutter: ^2.7.0
   google_sign_in: ^6.2.1
   intl: ^0.19.0
-  permission_handler: ^11.3.1
-  shared_preferences: ^2.3.2
+  provider: ^6.1.6
+  cloud_functions: ^5.6.2
 
 dev_dependencies:
   flutter_launcher_icons: ^0.13.1
@@ -31,7 +31,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/appicon/playstore.png
+  image_path: tool/appicon/playstore.png
 
 flutter:
   uses-material-design: true

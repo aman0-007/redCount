@@ -1,0 +1,104 @@
+{
+  "registerDonor": {
+    "name": "Asha",
+    "phone": "9876543210",
+    "birthDate": "1995-04-12",
+    "gender": "Female",
+    "bloodGroup": "O+",
+    "location": {
+      "latitude": 19.076,
+      "longitude": 72.8777
+    },
+    "address": "Chembur"
+  },
+  "updateDonorLocation": {
+    "location": {
+      "latitude": 19.076,
+      "longitude": 72.8777
+    },
+    "address": "Chembur"
+  },
+  "submitEligibility": {
+    "underweight": false,
+    "hasListedCondition": false,
+    "recentTattoo": false,
+    "recentImmunisation": false
+  },
+  "registerHospital": {
+    "name": "City Hospital",
+    "location": {
+      "latitude": 19.076,
+      "longitude": 72.8777
+    },
+    "address": "Sion"
+  },
+  "createCamp": {
+    "name": "Winter camp",
+    "email": "camp@gmail.com",
+    "contact": "9876543210",
+    "location": {
+      "latitude": 19.076,
+      "longitude": 72.8777
+    },
+    "address": "Main hall",
+    "landmark": "",
+    "startsAt": "2090-01-05T09:30:00.000Z"
+  },
+  "closeCamp": {
+    "campId": "c1"
+  },
+  "applyToCamp": {
+    "hospitalId": "h1",
+    "campId": "c1"
+  },
+  "addWalkInDonor": {
+    "campId": "c1",
+    "name": "Ravi",
+    "email": "ravi@gmail.com",
+    "phone": "9123456780",
+    "birthDate": "1990-01-01",
+    "gender": "Male",
+    "bloodGroup": "B+"
+  },
+  "screenDonor": {
+    "campId": "c1",
+    "donorId": "d1",
+    "reviewConfirmed": false,
+    "answers": {
+      "hasDiabetes": false,
+      "heartOrLungProblems": false,
+      "recentCovid19": false,
+      "hivPositive": false,
+      "hadCancer": false,
+      "recentVaccination": false
+    },
+    "details": {
+      "vesAutonomous": "",
+      "bdcSource": "",
+      "reference": ""
+    }
+  },
+  "createRequest": {
+    "patientName": "Ravi",
+    "mobile": "9123456780",
+    "gender": "Male",
+    "bloodGroup": "A+",
+    "units": 2,
+    "location": {
+      "latitude": 19.076,
+      "longitude": 72.8777
+    },
+    "address": "Ward 3",
+    "requiredBy": "2090-01-05"
+  },
+  "cancelRequest": {
+    "requestId": "r1"
+  },
+  "acceptRequest": {
+    "requestId": "r1"
+  },
+  "confirmDonation": {
+    "requestId": "r1",
+    "donorId": "d1"
+  }
+}

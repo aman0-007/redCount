@@ -1,233 +1,138 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:provider/provider.dart';
 
-class GetLocation extends StatefulWidget {
-  const GetLocation({super.key});
+import 'geo_location.dart';
+import 'location_service.dart';
 
-  @override
-  _GetLocationState createState() => _GetLocationState();
+class PickedLocation {
+  const PickedLocation(this.location, this.address);
+
+  final GeoLocation location;
+  final String address;
 }
 
-class _GetLocationState extends State<GetLocation> {
-  late GoogleMapController mapController;
-  final LatLng _center = const LatLng(45.521563, -122.677433); // Default center
-  LatLng _lastMapPosition =
-      const LatLng(45.521563, -122.677433); // Default position
-  String _placeName = ""; // Variable to store place name
-  String _address = ""; // Variable to store address
+/// The user moves the map under a fixed pin; the pin marks the location.
+class LocationPickerPage extends StatefulWidget {
+  const LocationPickerPage({super.key, this.initial});
 
-  final Set<Marker> _markers = {}; // Set of markers for Google Maps
+  final GeoLocation? initial;
 
   @override
-  void initState() {
-    super.initState();
-    _requestPermissions();
+  State<LocationPickerPage> createState() => _LocationPickerPageState();
+}
+
+class _LocationPickerPageState extends State<LocationPickerPage> {
+  /// Mumbai: only used until the device's own position is known.
+  static const _fallback = GeoLocation(19.0760, 72.8777);
+
+  GoogleMapController? _map;
+  late GeoLocation _selected = widget.initial ?? _fallback;
+  String _address = '';
+  bool _loading = true;
+
+  /// Ignores address lookups that finish after the map has moved again.
+  int _lookup = 0;
+
+  @override
+  void dispose() {
+    _map?.dispose();
+    super.dispose();
   }
 
-  Future<void> _requestPermissions() async {
-    var status = await Permission.location.request();
-    if (status.isGranted) {
-      _getCurrentLocation();
-    } else if (status.isDenied) {
-      // Handle the case when permissions are denied
-      print("Location permission denied");
-    } else if (status.isPermanentlyDenied) {
-      // Handle the case when permissions are permanently denied
-      print("Location permission permanently denied");
-      // You can direct the user to app settings to grant permissions
-      openAppSettings();
+  Future<void> _goToCurrentLocation() async {
+    final current = await context.read<LocationService>().current();
+    if (!mounted) return;
+    if (current == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Your location is unavailable. Move the map instead.'),
+      ));
+      return;
     }
+    await _map?.animateCamera(
+      CameraUpdate.newLatLng(LatLng(current.latitude, current.longitude)),
+    );
   }
 
-  void _getCurrentLocation() async {
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
-      await _updateMarkerPosition(
-          LatLng(position.latitude, position.longitude));
-      // Move camera to current location
-      mapController.animateCamera(
-        CameraUpdate.newLatLng(LatLng(position.latitude, position.longitude)),
-      );
-    } catch (e) {
-      print("Error getting location: $e");
-    }
-  }
-
-  void _onMapCreated(GoogleMapController controller) {
+  Future<void> _updateAddress() async {
+    final lookup = ++_lookup;
+    setState(() => _loading = true);
+    final address = await context.read<LocationService>().addressOf(_selected);
+    if (!mounted || lookup != _lookup) return;
     setState(() {
-      mapController = controller;
+      _address = address;
+      _loading = false;
     });
-  }
-
-  void _onCameraMove(CameraPosition position) {
-    _lastMapPosition = position.target;
-  }
-
-  void _onCameraIdle() async {
-    await _updateMarkerPosition(_lastMapPosition);
-  }
-
-  Future<void> _updateMarkerPosition(LatLng position) async {
-    try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
-
-      if (placemarks.isNotEmpty) {
-        Placemark placemark = placemarks[0];
-        String placeName = placemark.name ?? "";
-        String thoroughfare = placemark.thoroughfare ?? "";
-        String subThoroughfare = placemark.subThoroughfare ?? "";
-        String locality = placemark.locality ?? "";
-        String administrativeArea = placemark.administrativeArea ?? "";
-        String postalCode = placemark.postalCode ?? "";
-        String country = placemark.country ?? "";
-
-        String title = placeName.isNotEmpty
-            ? placeName
-            : '${thoroughfare.isNotEmpty ? thoroughfare : ''} ${subThoroughfare.isNotEmpty ? subThoroughfare : ''}';
-
-        String address = '';
-        if (placeName.isNotEmpty) {
-          address += '$placeName, ';
-        }
-        address +=
-            '$thoroughfare $subThoroughfare, $locality, $administrativeArea $postalCode, $country';
-
-        setState(() {
-          _placeName = placeName;
-          _address = address;
-
-          _markers.clear();
-          _markers.add(
-            Marker(
-              markerId: MarkerId(position.toString()),
-              position: position,
-              draggable: true,
-              infoWindow: InfoWindow(
-                title: _placeName,
-                snippet: _address,
-              ),
-              onTap: () {
-                _onMarkerTapped(position);
-              },
-              onDragEnd: _onMarkerDragEnd,
-            ),
-          );
-        });
-      }
-    } catch (e) {
-      print("Error updating marker: $e");
-    }
-  }
-
-  void _onMarkerDragEnd(LatLng position) async {
-    await _updateMarkerPosition(position);
-  }
-
-  void _onMarkerTapped(LatLng position) async {
-    try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
-
-      if (placemarks.isNotEmpty) {
-        Placemark placemark = placemarks[0];
-        String placeName = placemark.name ?? "";
-        String thoroughfare = placemark.thoroughfare ?? "";
-        String subThoroughfare = placemark.subThoroughfare ?? "";
-        String locality = placemark.locality ?? "";
-        String administrativeArea = placemark.administrativeArea ?? "";
-        String postalCode = placemark.postalCode ?? "";
-        String country = placemark.country ?? "";
-
-        String title = placeName.isNotEmpty
-            ? placeName
-            : '${thoroughfare.isNotEmpty ? thoroughfare : ''} ${subThoroughfare.isNotEmpty ? subThoroughfare : ''}';
-
-        String address = '';
-        if (placeName.isNotEmpty) {
-          address += '$placeName, ';
-        }
-        address +=
-            '$thoroughfare $subThoroughfare, $locality, $administrativeArea $postalCode, $country';
-      }
-    } catch (e) {
-      print("Error getting location details: $e");
-    }
-  }
-
-  void _saveLocation() {
-    // Create a LatLng object with last position
-    LatLng position = _lastMapPosition;
-
-    // Retrieve the selected address
-    String selectedAddress = _address;
-
-    // Navigate back to previous screen with data
-    Navigator.pop(context, {
-      'position': position,
-      'selectedAddress': selectedAddress,
-    });
-  }
-
-  void _goToCurrentLocation() async {
-    try {
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
-      LatLng currentLatLng = LatLng(position.latitude, position.longitude);
-      mapController.animateCamera(
-        CameraUpdate.newLatLng(currentLatLng),
-      );
-
-      // Update marker position
-      await _updateMarkerPosition(currentLatLng);
-    } catch (e) {
-      print("Error getting current location: $e");
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Location'),
-        actions: <Widget>[
+        title: const Text('Select location'),
+        actions: [
           IconButton(
-            icon: const Icon(Icons.save),
-            onPressed: _saveLocation,
-          ),
-          IconButton(
+            tooltip: 'Use my location',
             icon: const Icon(Icons.my_location),
             onPressed: _goToCurrentLocation,
           ),
         ],
       ),
-      body: GoogleMap(
-        onMapCreated: _onMapCreated,
-        onCameraMove: _onCameraMove,
-        onCameraIdle: _onCameraIdle,
-        initialCameraPosition: CameraPosition(
-          target: _center,
-          zoom: 15.0,
+      body: Stack(
+        alignment: Alignment.center,
+        children: [
+          GoogleMap(
+            initialCameraPosition: CameraPosition(
+              target: LatLng(_selected.latitude, _selected.longitude),
+              zoom: 15,
+            ),
+            onMapCreated: (controller) {
+              _map = controller;
+              if (widget.initial == null) _goToCurrentLocation();
+            },
+            onCameraMove: (position) => _selected = GeoLocation(
+              position.target.latitude,
+              position.target.longitude,
+            ),
+            onCameraIdle: _updateAddress,
+            myLocationButtonEnabled: false,
+          ),
+          const IgnorePointer(
+            child: Padding(
+              // Lifts the icon so that its tip, not its middle, is centred.
+              padding: EdgeInsets.only(bottom: 44),
+              child: Icon(Icons.location_pin, size: 44, color: Colors.red),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                _loading
+                    ? 'Finding address…'
+                    : _address.isEmpty
+                        ? 'No address found. You can type it on the next page.'
+                        : _address,
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: _loading
+                    ? null
+                    : () => Navigator.pop(
+                          context,
+                          PickedLocation(_selected, _address),
+                        ),
+                child: const Text('Use this location'),
+              ),
+            ],
+          ),
         ),
-        myLocationEnabled: true,
-        compassEnabled: true,
-        zoomControlsEnabled: false,
-        markers: _markers,
-        onTap: (LatLng position) {
-          _onMarkerDragEnd(position);
-        },
       ),
     );
   }

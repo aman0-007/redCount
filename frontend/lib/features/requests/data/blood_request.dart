@@ -1,0 +1,78 @@
+import '../../../core/location/geo_location.dart';
+
+enum RequestStatus { open, fulfilled, cancelled }
+
+class BloodRequest {
+  const BloodRequest({
+    required this.id,
+    required this.requesterId,
+    required this.patientName,
+    required this.gender,
+    required this.bloodGroup,
+    required this.units,
+    required this.unitsReceived,
+    required this.address,
+    required this.location,
+    required this.requiredBy,
+    required this.status,
+    required this.acceptedBy,
+  });
+
+  factory BloodRequest.fromMap(String id, Map<String, dynamic> data) =>
+      BloodRequest(
+        id: id,
+        requesterId: data['requesterId'] as String,
+        patientName: data['patientName'] as String? ?? '',
+        gender: data['gender'] as String? ?? '',
+        bloodGroup: data['bloodGroup'] as String? ?? '',
+        units: (data['units'] as num?)?.toInt() ?? 1,
+        unitsReceived: (data['unitsReceived'] as num?)?.toInt() ?? 0,
+        address: data['address'] as String? ?? '',
+        location: GeoLocation.fromFirestore(data['location']),
+        requiredBy: data['requiredBy'] as String? ?? '',
+        status: RequestStatus.values.byName(data['status'] as String),
+        acceptedBy: List<String>.from(data['acceptedBy'] as List? ?? const []),
+      );
+
+  final String id;
+  final String requesterId;
+  final String patientName;
+  final String gender;
+  final String bloodGroup;
+  final int units;
+  final int unitsReceived;
+  final String address;
+  final GeoLocation? location;
+  final String requiredBy;
+  final RequestStatus status;
+  final List<String> acceptedBy;
+}
+
+/// A donor who accepted a request. Visible to the requester only.
+class RequestDonor {
+  const RequestDonor({
+    required this.id,
+    required this.name,
+    required this.phone,
+    required this.gender,
+    required this.bloodGroup,
+    required this.hasDonated,
+  });
+
+  factory RequestDonor.fromMap(String id, Map<String, dynamic> data) =>
+      RequestDonor(
+        id: id,
+        name: data['name'] as String? ?? '',
+        phone: data['phone'] as String? ?? '',
+        gender: data['gender'] as String? ?? '',
+        bloodGroup: data['bloodGroup'] as String? ?? '',
+        hasDonated: data['status'] == 'donated',
+      );
+
+  final String id;
+  final String name;
+  final String phone;
+  final String gender;
+  final String bloodGroup;
+  final bool hasDonated;
+}

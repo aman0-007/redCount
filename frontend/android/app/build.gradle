@@ -26,6 +26,15 @@ if (flutterVersionName == null) {
     flutterVersionName = "1.0"
 }
 
+// Create android/key.properties to sign release builds. See the README.
+def keyProperties = new Properties()
+def keyPropertiesFile = rootProject.file("key.properties")
+if (keyPropertiesFile.exists()) {
+    keyPropertiesFile.withReader("UTF-8") { reader ->
+        keyProperties.load(reader)
+    }
+}
+
 android {
     namespace = "com.example.blood_donor"
     compileSdk = flutter.compileSdkVersion
@@ -48,11 +57,24 @@ android {
         versionName = flutterVersionName
     }
 
+    signingConfigs {
+        if (keyPropertiesFile.exists()) {
+            release {
+                keyAlias = keyProperties["keyAlias"]
+                keyPassword = keyProperties["keyPassword"]
+                storeFile = file(keyProperties["storeFile"])
+                storePassword = keyProperties["storePassword"]
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.debug
+            // Without key.properties, `flutter run --release` uses the debug
+            // key. The Play Store does not accept builds signed with it.
+            signingConfig = keyPropertiesFile.exists()
+                    ? signingConfigs.release
+                    : signingConfigs.debug
         }
     }
 }

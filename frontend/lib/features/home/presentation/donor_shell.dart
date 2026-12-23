@@ -1,69 +1,41 @@
-import 'package:blood_donor/features/donors/presentation/find_donor_page.dart';
-import 'package:blood_donor/features/home/presentation/home_page.dart';
-import 'package:blood_donor/features/profile/presentation/profile_page.dart';
-import 'package:blood_donor/features/requests/presentation/create_request_page.dart';
 import 'package:flutter/material.dart';
 
-class Bottomnavigationpage extends StatefulWidget {
-  const Bottomnavigationpage({super.key});
+import '../../donors/data/donor.dart';
+import '../../donors/presentation/donor_search_page.dart';
+import '../../profile/presentation/profile_page.dart';
+import '../../requests/presentation/create_request_page.dart';
+import 'home_page.dart';
+
+/// Bottom navigation for signed-in donors.
+class DonorShell extends StatefulWidget {
+  const DonorShell({super.key, required this.donor});
+
+  final Donor donor;
 
   @override
-  State<Bottomnavigationpage> createState() => _BottomnavigationpageState();
+  State<DonorShell> createState() => _DonorShellState();
 }
 
-class _BottomnavigationpageState extends State<Bottomnavigationpage> {
-  int myCurrentIndex = 0;
-
-  List pages = const [
-    HomePage(),
-    Finddonor(),
-    Requestspage(),
-    ProfilePage(),
-  ];
+class _DonorShellState extends State<DonorShell> {
+  int _index = 0;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: myCurrentIndex,
-        onTap: (index) {
-          setState(() {
-            myCurrentIndex = index;
-          });
+  Widget build(BuildContext context) => Scaffold(
+        body: switch (_index) {
+          0 => HomePage(donor: widget.donor),
+          1 => DonorSearchPage(savedLocation: widget.donor.location),
+          2 => const CreateRequestPage(),
+          _ => ProfilePage(donor: widget.donor),
         },
-        showSelectedLabels: true,
-        showUnselectedLabels: false,
-        selectedItemColor: Colors.redAccent,
-        unselectedItemColor: const Color(0xFFCB0909),
-        backgroundColor: Colors.white,
-        items: const [
-          BottomNavigationBarItem(
-              icon: Icon(
-                Icons.home_outlined,
-                color: Colors.red,
-              ),
-              label: "Home"),
-          BottomNavigationBarItem(
-              icon: Icon(
-                Icons.search_outlined,
-                color: Colors.red,
-              ),
-              label: "Search"),
-          BottomNavigationBarItem(
-              icon: Icon(
-                Icons.add_task,
-                color: Colors.red,
-              ),
-              label: "Request"),
-          BottomNavigationBarItem(
-              icon: Icon(
-                Icons.person_outlined,
-                color: Colors.red,
-              ),
-              label: "Profile"),
-        ],
-      ),
-      body: pages[myCurrentIndex],
-    );
-  }
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (index) => setState(() => _index = index),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+            NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+            NavigationDestination(icon: Icon(Icons.add_task), label: 'Request'),
+            NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+          ],
+        ),
+      );
 }

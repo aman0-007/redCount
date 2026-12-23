@@ -1,362 +1,153 @@
-import 'package:blood_donor/core/location/location_picker_page.dart';
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:blood_donor/features/auth/data/authentication.dart';
-import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
-class Startsessionpage extends StatefulWidget {
-  const Startsessionpage({super.key});
+import '../../../core/location/geo_location.dart';
+import '../../../core/location/location_form_field.dart';
+import '../../../core/utils/validators.dart';
+import '../../../core/widgets/action_button.dart';
+import '../../../core/widgets/form_fields.dart';
+import '../../../core/widgets/messages.dart';
+import '../../hospitals/data/hospital.dart';
+import '../data/camp_repository.dart';
+
+class CreateCampPage extends StatefulWidget {
+  const CreateCampPage({super.key, required this.hospital});
+
+  final Hospital hospital;
 
   @override
-  State<Startsessionpage> createState() => _StartsessionpageState();
+  State<CreateCampPage> createState() => _CreateCampPageState();
 }
 
-class _StartsessionpageState extends State<Startsessionpage> {
-  final Authentication _authentication = Authentication();
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _contactController = TextEditingController();
-  final TextEditingController _landmarkController = TextEditingController();
-  final TextEditingController _address1Controller = TextEditingController();
+class _CreateCampPageState extends State<CreateCampPage> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  late final _email = TextEditingController(text: widget.hospital.email);
+  final _contact = TextEditingController();
+  final _address = TextEditingController();
+  final _landmark = TextEditingController();
+  GeoLocation? _location;
+  DateTime? _date;
+  TimeOfDay? _time;
 
-  String _selectedAddress = '';
-  TimeOfDay? _startTime;
-  DateTime? _selectedDate;
-  Position? _currentPosition;
-
-  void _selectTime(BuildContext context) async {
-    final TimeOfDay? pickedTime = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (pickedTime != null && pickedTime != _startTime) {
-      setState(() {
-        _startTime = pickedTime;
-      });
-    }
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _contact.dispose();
+    _address.dispose();
+    _landmark.dispose();
+    super.dispose();
   }
 
-  void _selectDate(BuildContext context) async {
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime(DateTime.now().year + 1),
-    );
-    if (pickedDate != null && pickedDate != _selectedDate) {
-      setState(() {
-        _selectedDate = pickedDate;
-      });
-    }
-  }
-
-  void _startDonationSession() {
-    String name = _nameController.text;
-    String email = _emailController.text;
-    String contact = _contactController.text;
-    String landmark = _landmarkController.text;
-
-    DateTime? startTime;
-    if (_startTime != null) {
-      TimeOfDay timeOfDay = _startTime!;
-      DateTime now = DateTime.now();
-      startTime = DateTime(
-          now.year, now.month, now.day, timeOfDay.hour, timeOfDay.minute);
-    }
-
-    DateTime? date = _selectedDate;
-
-    if (name.isNotEmpty &&
-        email.isNotEmpty &&
-        contact.isNotEmpty &&
-        _currentPosition != null &&
-        _selectedAddress.isNotEmpty &&
-        startTime != null &&
-        date != null) {
-      try {
-        _authentication.startDonationSession(
-          context,
-          name,
-          email,
-          contact,
-          _currentPosition!,
-          _selectedAddress,
-          landmark,
-          startTime,
-          date,
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    final date = _date!;
+    final time = _time!;
+    await context.read<CampRepository>().create(
+          name: _name.text,
+          email: _email.text.trim(),
+          contact: _contact.text,
+          location: _location!,
+          address: _address.text,
+          landmark: _landmark.text,
+          startsAt: DateTime(
+            date.year,
+            date.month,
+            date.day,
+            time.hour,
+            time.minute,
+          ),
         );
-      } catch (e) {
-        print('Error starting session: $e');
-      }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill in all required fields.'),
-          backgroundColor: Colors.redAccent,
-          duration: Duration(seconds: 3),
-        ),
-      );
-    }
+    if (!mounted) return;
+    showMessage(context, 'Camp created');
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final today = DateUtils.dateOnly(DateTime.now());
     return Scaffold(
-      backgroundColor: Colors.grey[100],
-      appBar: AppBar(
-        backgroundColor: Colors.redAccent,
-        title: const Text('Session Details'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Container(
-          padding: const EdgeInsets.all(16.0),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12.0),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.2),
-                spreadRadius: 2,
-                blurRadius: 5,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
+      appBar: AppBar(title: const Text('New camp')),
+      body: Form(
+        key: _form,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildSectionTitle('Name'),
-              _buildTextField(
-                controller: _nameController,
-                hintText: 'Enter your name',
+              TextFormField(
+                controller: _name,
+                validator: requiredText,
+                decoration: const InputDecoration(labelText: 'Camp name'),
               ),
-              const SizedBox(height: 16.0),
-              _buildSectionTitle('Email and Contact'),
-              _buildTextField(
-                controller: _emailController,
-                hintText: 'Enter your email',
+              fieldGap,
+              TextFormField(
+                controller: _email,
                 keyboardType: TextInputType.emailAddress,
+                validator: validateEmail,
+                decoration: const InputDecoration(labelText: 'Contact email'),
               ),
-              const SizedBox(height: 16.0),
-              _buildTextField(
-                controller: _contactController,
-                hintText: 'Enter your contact number',
-                keyboardType: TextInputType.phone,
+              fieldGap,
+              PhoneField(controller: _contact, label: 'Contact number'),
+              fieldGap,
+              LocationFormField(
+                address: _address,
+                onChanged: (value) => _location = value,
               ),
-              const SizedBox(height: 16.0),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSectionTitle('Location'),
-                        _buildTextField(
-                          controller: _address1Controller,
-                          hintText: 'Enter address',
-                          readOnly: true,
-                        ),
-                        const SizedBox(height: 8.0),
-                        ElevatedButton.icon(
-                          onPressed: () async {
-                            final result = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const GetLocation(),
-                              ),
-                            );
-                            if (result != null) {
-                              setState(() {
-                                _currentPosition = Position(
-                                  latitude: result['position'].latitude,
-                                  longitude: result['position'].longitude,
-                                  accuracy: 0.0,
-                                  altitude: 0.0,
-                                  heading: 0.0,
-                                  speed: 0.0,
-                                  speedAccuracy: 0.0,
-                                  timestamp: DateTime.now(),
-                                  altitudeAccuracy: 0.0,
-                                  headingAccuracy: 0.0,
-                                );
-                                _selectedAddress = result['selectedAddress'];
-                                _address1Controller.text =
-                                    result['selectedAddress'];
-                              });
-                            }
-                          },
-                          icon: const Padding(
-                            padding: EdgeInsets.only(left: 8.0),
-                            child: Icon(Icons.location_on),
-                          ),
-                          label: const Padding(
-                            padding: EdgeInsets.only(right: 8.0),
-                            child: Text('Select Location'),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.redAccent,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16.0),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSectionTitle('Landmark'),
-                        _buildTextField(
-                          controller: _landmarkController,
-                          hintText: 'Enter landmark',
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              fieldGap,
+              TextFormField(
+                controller: _landmark,
+                decoration:
+                    const InputDecoration(labelText: 'Landmark (optional)'),
               ),
-              const SizedBox(height: 16.0),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSectionTitle('Start Time'),
-                        ElevatedButton(
-                          onPressed: () {
-                            _selectTime(context);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.redAccent,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          ),
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.only(left: 8.0, right: 8.0),
-                            child: Text(
-                              _startTime != null
-                                  ? _startTime!.format(context)
-                                  : 'Select Time',
-                              style: const TextStyle(fontSize: 16.0),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16.0),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSectionTitle('Date'),
-                        ElevatedButton(
-                          onPressed: () {
-                            _selectDate(context);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.redAccent,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 12.0),
-                          ),
-                          child: Padding(
-                            padding:
-                                const EdgeInsets.only(left: 8.0, right: 8.0),
-                            child: Text(
-                              _selectedDate != null
-                                  ? DateFormat('dd-MM-yyyy')
-                                      .format(_selectedDate!)
-                                  : 'Select Date',
-                              style: const TextStyle(fontSize: 16.0),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              fieldGap,
+              DateField(
+                label: 'Date',
+                firstDate: today,
+                lastDate: today.add(const Duration(days: 365)),
+                onChanged: (value) => _date = value,
               ),
-              const SizedBox(height: 24.0),
-              Center(
-                child: ElevatedButton(
-                  onPressed: () {
-                    _startDonationSession();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 24.0, vertical: 12.0),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                  ),
-                  child: const Text('Start Session',
-                      style: TextStyle(fontSize: 18.0)),
-                ),
-              ),
+              fieldGap,
+              _TimeField(onChanged: (value) => _time = value),
+              const SizedBox(height: 24),
+              ActionButton(label: 'Create camp', onPressed: _submit),
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildSectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 16.0,
-          fontWeight: FontWeight.bold,
-          color: Colors.redAccent,
-        ),
-      ),
-    );
-  }
+class _TimeField extends StatelessWidget {
+  const _TimeField({required this.onChanged});
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hintText,
-    bool readOnly = false,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return TextField(
-      controller: controller,
-      decoration: InputDecoration(
-        hintText: hintText,
-        filled: true,
-        fillColor: Colors.grey[200],
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
-          borderSide: BorderSide.none,
+  final ValueChanged<TimeOfDay> onChanged;
+
+  @override
+  Widget build(BuildContext context) => FormField<TimeOfDay>(
+        validator: (value) => value == null ? 'Required' : null,
+        builder: (field) => InkWell(
+          onTap: () async {
+            final picked = await showTimePicker(
+              context: context,
+              initialTime: field.value ?? const TimeOfDay(hour: 9, minute: 0),
+            );
+            if (picked == null) return;
+            field.didChange(picked);
+            onChanged(picked);
+          },
+          child: InputDecorator(
+            isEmpty: field.value == null,
+            decoration: InputDecoration(
+              labelText: 'Start time',
+              errorText: field.errorText,
+              suffixIcon: const Icon(Icons.schedule),
+            ),
+            child:
+                field.value == null ? null : Text(field.value!.format(context)),
+          ),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(vertical: 14.0, horizontal: 12.0),
-      ),
-      readOnly: readOnly,
-      keyboardType: keyboardType,
-    );
-  }
+      );
 }
