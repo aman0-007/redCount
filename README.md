@@ -111,6 +111,29 @@ emulators and an Android emulator, then in `frontend/`:
 flutter test integration_test --dart-define=EMULATOR_HOST=10.0.2.2
 ```
 
+## Android APK from GitHub
+
+Every push builds a release APK. On GitHub, open **Actions > Android APK**, click the
+latest run and download the file under **Artifacts**. You need to be logged in.
+
+Add a signing key, or each APK is signed with a different temporary key: you must
+then uninstall the app before installing a newer one, and Google sign-in fails.
+
+1. Create a key and keep a backup of the file and its password. You cannot update
+   the app without them:
+
+   ```sh
+   keytool -genkeypair -v -keystore release.jks -alias release -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. In the repository, under **Settings > Secrets and variables > Actions**, add:
+   - `ANDROID_KEYSTORE_BASE64`: the output of `base64 -w0 release.jks`
+     (on a Mac: `base64 -i release.jks`)
+   - `ANDROID_KEYSTORE_PASSWORD`: the password you chose
+   - `ANDROID_KEY_ALIAS`: `release`
+3. Add the key's SHA-1 to the Android app in Firebase. This shows it:
+   `keytool -list -v -keystore release.jks`
+
 ## Going live
 
 The new rules and the app must be released together: **the new rules stop the old
