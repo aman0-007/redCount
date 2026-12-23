@@ -64,6 +64,13 @@ jobs:
 
       - run: mv build/app/outputs/flutter-apk/app-release.apk blood-help-${{ github.run_number }}.apk
 
+      # Must match a fingerprint in Firebase, or Google sign-in fails.
+      - name: Show the signing fingerprint
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          sha1=$("$apksigner" verify --print-certs blood-help-*.apk | grep -m1 'SHA-1 digest' | awk '{print $NF}')
+          echo "::notice::Signed with SHA-1 $sha1"
+
       - uses: actions/upload-artifact@v7
         with:
           path: frontend/blood-help-${{ github.run_number }}.apk
