@@ -9,7 +9,7 @@ class BloodDonationApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Blood Help',
+        title: 'RedCount',
         theme: buildAppTheme(),
         home: const AuthGate(),
       );

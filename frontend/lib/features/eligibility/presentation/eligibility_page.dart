@@ -59,7 +59,7 @@ class _EligibilityPageState extends State<EligibilityPage> {
       context,
       result == Eligibility.eligible
           ? 'You can apply to donate. Staff will check again at the camp.'
-          : 'You cannot donate right now. You can check again later.',
+          : 'You cannot donate right now. You can check again in a week.',
       isError: result != Eligibility.eligible,
     );
     Navigator.pop(context);
@@ -93,6 +93,12 @@ class _EligibilityPageState extends State<EligibilityPage> {
                 title: Text(question.text),
                 trailing: Text(_answers[index] ? 'Yes' : 'No'),
               ),
+            const SizedBox(height: 12),
+            const Text(
+              'Please check your answers. After you submit them, you cannot '
+              'change them or check again for 7 days.',
+              style: TextStyle(color: AppColors.muted),
+            ),
             const SizedBox(height: 24),
             ActionButton(label: 'Submit', onPressed: _submit),
           ] else ...[

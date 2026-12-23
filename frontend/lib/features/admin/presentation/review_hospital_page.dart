@@ -5,9 +5,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/info_card.dart';
-import '../../../core/widgets/load_view.dart';
 import '../../../core/widgets/messages.dart';
+import '../../../core/widgets/shared_view.dart';
 import '../../hospitals/data/hospital.dart';
+import '../../session/session.dart';
 import '../data/admin_repository.dart';
 import 'camp_donors_page.dart';
 import 'hospital_status_view.dart';
@@ -23,8 +24,7 @@ class ReviewHospitalPage extends StatefulWidget {
 }
 
 class _ReviewHospitalPageState extends State<ReviewHospitalPage> {
-  late final _camps =
-      context.read<AdminRepository>().loadCamps(widget.hospital.id);
+  late final _camps = context.read<Session>().campsOf(widget.hospital.id);
   late HospitalStatus _status = widget.hospital.status;
 
   Future<void> _change(HospitalStatus status) async {
@@ -49,7 +49,10 @@ class _ReviewHospitalPageState extends State<ReviewHospitalPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.hospital.name)),
+        appBar: AppBar(
+          title: Text(widget.hospital.name),
+          actions: [RefreshButton(onRefresh: _camps.refresh)],
+        ),
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -75,8 +78,8 @@ class _ReviewHospitalPageState extends State<ReviewHospitalPage> {
                   ),
               ],
             ),
-            LoadView<List<CampSummary>>(
-              future: _camps,
+            SharedView<List<CampSummary>>(
+              value: _camps,
               builder: (context, camps) {
                 final donors =
                     camps.fold(0, (total, item) => total + item.donorCount);

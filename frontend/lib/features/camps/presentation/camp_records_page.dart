@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/state/shared_value.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/search_field.dart';
-import '../../../core/widgets/stream_view.dart';
+import '../../../core/widgets/shared_view.dart';
 import '../data/camp.dart';
 import '../data/camp_repository.dart';
 
@@ -19,16 +20,19 @@ class CampRecordsPage extends StatefulWidget {
 }
 
 class _CampRecordsPageState extends State<CampRecordsPage> {
-  late final Stream<List<Applicant>> _donors = context
-      .read<CampRepository>()
-      .watchApplicants(widget.camp)
-      .map(
-        (applicants) => applicants
-            .where((item) => item.status == ApplicantStatus.accepted)
-            .toList(),
-      )
-      .asBroadcastStream();
+  late final _repository = context.read<CampRepository>();
+  late final _applicants =
+      SharedValue.live(() => _repository.watchApplicants(widget.camp));
   String _query = '';
+
+  @override
+  void dispose() {
+    _applicants.dispose();
+    super.dispose();
+  }
+
+  static bool _hasDonated(Applicant applicant) =>
+      applicant.status == ApplicantStatus.accepted;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -40,9 +44,9 @@ class _CampRecordsPageState extends State<CampRecordsPage> {
               onChanged: (value) => setState(() => _query = value),
             ),
             Expanded(
-              child: StreamListView<Applicant>(
-                stream: _donors,
-                where: (donor) => donor.matches(_query),
+              child: SharedListView<Applicant>(
+                value: _applicants,
+                where: (donor) => _hasDonated(donor) && donor.matches(_query),
                 emptyMessage: 'No donors recorded.',
                 itemBuilder: (context, donor) => InfoCard(
                   title: donor.name,
@@ -62,10 +66,11 @@ class _CampRecordsPageState extends State<CampRecordsPage> {
             SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: StreamBuilder<List<Applicant>>(
-                  stream: _donors,
-                  builder: (context, snapshot) => Text(
-                    'Total donors: ${snapshot.data?.length ?? '–'}',
+                child: ValueListenableBuilder(
+                  valueListenable: _applicants,
+                  builder: (context, snapshot, _) => Text(
+                    'Total donors: '
+                    '${snapshot.data?.where(_hasDonated).length ?? '–'}',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),

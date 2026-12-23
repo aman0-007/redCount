@@ -21,6 +21,34 @@ void main() {
     }
   });
 
+  test('red cells only go to patients who can receive them', () {
+    const canReceiveFrom = {
+      'O-': ['O-'],
+      'O+': ['O-', 'O+'],
+      'A-': ['O-', 'A-'],
+      'A+': ['O-', 'O+', 'A-', 'A+'],
+      'B-': ['O-', 'B-'],
+      'B+': ['O-', 'O+', 'B-', 'B+'],
+      'AB-': ['O-', 'A-', 'B-', 'AB-'],
+      'AB+': ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'],
+    };
+    for (final MapEntry(key: patient, value: donors)
+        in canReceiveFrom.entries) {
+      expect(
+        canReceiveFrom.keys.where((donor) => canGiveTo(donor, patient)),
+        unorderedEquals(donors),
+        reason: patient,
+      );
+    }
+  });
+
+  test('next donation: 90 days for men, 120 for others', () {
+    final last = DateTime.utc(2024, 1, 1);
+    expect(nextDonationDate(last, 'Male'), DateTime.utc(2024, 3, 31));
+    expect(nextDonationDate(last, 'Female'), DateTime.utc(2024, 4, 30));
+    expect(nextDonationDate(last, 'Other'), DateTime.utc(2024, 4, 30));
+  });
+
   group('screening', () {
     ScreeningOutcome outcome(
       Set<ScreeningQuestion> yes, {

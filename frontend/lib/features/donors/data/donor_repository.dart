@@ -71,14 +71,23 @@ class DonorRepository {
         _updateListing(transaction, donor, location, donor.eligibility);
       });
 
+  /// The security rules also refuse a second check within
+  /// [selfCheckInterval].
   Future<Eligibility> submitEligibility(
     Donor donor,
     EligibilityAnswers answers,
   ) async {
+    final next = donor.nextSelfCheck;
+    if (next != null) {
+      throw AppException('You can check again on ${formatDateTime(next)}.');
+    }
     final result =
         answers.mayDonate ? Eligibility.eligible : Eligibility.notEligible;
     await firestoreWrite(_db, (transaction) async {
-      transaction.update(_donor(donor.id), {'eligibility': result.name});
+      transaction.update(_donor(donor.id), {
+        'eligibility': result.name,
+        'eligibilityCheckedAt': FieldValue.serverTimestamp(),
+      });
       _updateListing(transaction, donor, donor.location, result);
     });
     return result;
@@ -97,9 +106,10 @@ class DonorRepository {
       throw const AppException('Complete your donor profile first.');
     }
     if (donor.eligibility == Eligibility.notEligible) {
-      throw const AppException(
+      final next = donor.nextSelfCheck;
+      throw AppException(
         'Your last self-check says you cannot donate right now. '
-        'Retake it if your situation has changed.',
+        '${next == null ? 'Retake it if your situation has changed.' : 'You can check again on ${formatDateTime(next)}.'}',
       );
     }
     if (!isOldEnough(donor.birthDate, DateTime.now())) {
@@ -110,24 +120,7 @@ class DonorRepository {
     return donor;
   }
 
-  /// Counts confirmed donations to requests and at camps.
-  Future<int> livesSaved(String uid) async {
-    Future<int> count(String collection, String status) async {
-      final own = await _db
-          .collectionGroup(collection)
-          .where('donorId', isEqualTo: uid)
-          .get();
-      return own.docs.where((doc) => doc.data()['status'] == status).length;
-    }
-
-    final counts = await Future.wait([
-      count('responses', 'donated'),
-      count('applicants', 'accepted'),
-    ]);
-    return counts.first + counts.last;
-  }
-
-  /// Listed donors within [searchRadiusKm] of [center], nearest first.
+  /// Other listed donors within [searchRadiusKm] of [center], nearest first.
   Future<List<DonorListing>> search(
     GeoLocation center, {
     String? bloodGroup,
@@ -148,6 +141,7 @@ class DonorRepository {
         .get();
     double distance(DonorListing donor) => center.distanceKmTo(donor.location);
     return snapshot.docs
+        .where((doc) => doc.id != _auth.userId)
         .map((doc) => DonorListing.fromMap(doc.data()))
         .where((donor) => distance(donor) <= searchRadiusKm)
         .toList()

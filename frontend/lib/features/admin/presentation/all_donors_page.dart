@@ -3,11 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../core/excel_export.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/widgets/centered_message.dart';
 import '../../../core/widgets/export_button.dart';
 import '../../../core/widgets/info_card.dart';
-import '../../../core/widgets/load_view.dart';
 import '../../../core/widgets/search_field.dart';
-import '../../../core/widgets/stream_view.dart';
+import '../../../core/widgets/shared_view.dart';
+import '../../session/session.dart';
 import '../data/admin_repository.dart';
 
 class AllDonorsPage extends StatefulWidget {
@@ -18,7 +19,7 @@ class AllDonorsPage extends StatefulWidget {
 }
 
 class _AllDonorsPageState extends State<AllDonorsPage> {
-  late final _donors = context.read<AdminRepository>().loadDonors();
+  late final _donors = context.read<Session>().allDonors;
   String _query = '';
 
   static String _dateOrNone(DateTime? date) =>
@@ -27,7 +28,7 @@ class _AllDonorsPageState extends State<AllDonorsPage> {
   Future<void> _export() async {
     final export = context.read<ExcelExport>();
     final today = DateTime.now();
-    final donors = await _donors;
+    final donors = await _donors.get();
     await export.share(
       fileName: 'Donors',
       headers: const [
@@ -61,7 +62,10 @@ class _AllDonorsPageState extends State<AllDonorsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Donors'),
-        actions: [ExportButton(onExport: _export)],
+        actions: [
+          RefreshButton(onRefresh: _donors.refresh),
+          ExportButton(onExport: _export),
+        ],
       ),
       body: Column(
         children: [
@@ -70,8 +74,8 @@ class _AllDonorsPageState extends State<AllDonorsPage> {
             onChanged: (value) => setState(() => _query = value),
           ),
           Expanded(
-            child: LoadView<List<DonorRecord>>(
-              future: _donors,
+            child: SharedView<List<DonorRecord>>(
+              value: _donors,
               builder: (context, all) {
                 final donors =
                     all.where((donor) => donor.matches(_query)).toList();

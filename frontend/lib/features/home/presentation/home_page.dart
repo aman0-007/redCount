@@ -1,16 +1,21 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/header_panel.dart';
-import '../../../core/widgets/menu_tile.dart';
 import '../../blood_info/presentation/blood_info_page.dart';
 import '../../camps/presentation/open_camps_page.dart';
 import '../../donors/data/donor.dart';
 import '../../donors/presentation/donor_search_page.dart';
 import '../../hospitals/presentation/blood_banks_page.dart';
+import '../../requests/data/matching_requests.dart';
 import '../../requests/presentation/requests_page.dart';
+import '../../session/session.dart';
+import 'donation_tips.dart';
 import 'eligibility_banner.dart';
+import 'home_sections.dart';
+import 'impact_card.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key, required this.donor});
@@ -20,11 +25,11 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: const Text('Blood Donor'),
+          title: const Text('RedCount'),
           actions: [
             IconButton(
               tooltip: 'Blood requests',
-              icon: const Icon(Icons.notifications),
+              icon: _RequestCount(donor: donor),
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const RequestsPage()),
@@ -41,51 +46,114 @@ class HomePage extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: EligibilityBanner(donor: donor),
-            ),
-            GridView.extent(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              maxCrossAxisExtent: 260,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.1,
-              children: [
-                MenuTile(
-                  label: 'Nearby donors',
-                  hint: 'People who can help',
-                  icon: const Image(
-                      image: AssetImage('assets/blooddonationlocation.png')),
-                  page: DonorSearchPage(savedLocation: donor.location),
-                ),
-                const MenuTile(
-                  label: 'Donation camps',
-                  hint: 'Give blood near you',
-                  icon:
-                      Image(image: AssetImage('assets/blooddonationcamp.png')),
-                  page: OpenCampsPage(),
-                ),
-                const MenuTile(
-                  label: 'Blood banks',
-                  hint: 'Approved hospitals',
-                  icon: Image(image: AssetImage('assets/blood-bank.png')),
-                  page: BloodBanksPage(),
-                ),
-                const MenuTile(
-                  label: 'Blood groups',
-                  hint: 'Who can give to whom',
-                  icon: Image(image: AssetImage('assets/blood-type.png')),
-                  page: BloodInfoPage(),
-                ),
-              ],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EligibilityBanner(donor: donor),
+                  const SizedBox(height: 12),
+                  const _Shortcuts(),
+                  const SizedBox(height: 12),
+                  ImpactCard(donor: donor),
+                  const MyRequestSection(),
+                  PatientsSection(donor: donor),
+                  NextCampSection(donor: donor),
+                ],
+              ),
             ),
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: _QuoteCarousel(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionTitle('Good to know'),
+                  DonationTips(),
+                  SizedBox(height: 12),
+                  _QuoteCarousel(),
+                ],
+              ),
             ),
           ],
         ),
+      );
+}
+
+class _Shortcuts extends StatelessWidget {
+  const _Shortcuts();
+
+  static const _items = [
+    ('Nearby donors', 'assets/blooddonationlocation.png', DonorSearchPage()),
+    ('Donation camps', 'assets/blooddonationcamp.png', OpenCampsPage()),
+    ('Blood banks', 'assets/blood-bank.png', BloodBanksPage()),
+    ('Blood groups', 'assets/blood-type.png', BloodInfoPage()),
+  ];
+
+  @override
+  Widget build(BuildContext context) => Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (label, image, page) in _items)
+              Expanded(
+                child: InkWell(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => page),
+                  ),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          padding: const EdgeInsets.all(11),
+                          decoration: BoxDecoration(
+                            color: AppColors.tint,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Image.asset(image),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+}
+
+/// Bell with the number of patients this donor can help.
+class _RequestCount extends StatelessWidget {
+  const _RequestCount({required this.donor});
+
+  final Donor donor;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: context.read<Session>().openRequests,
+        builder: (context, requests, _) {
+          final count = matchingRequests(donor, requests.data ?? []).length;
+          return Badge(
+            isLabelVisible: count > 0,
+            label: Text('$count'),
+            backgroundColor: Colors.white,
+            textColor: AppColors.primary,
+            child: const Icon(Icons.notifications),
+          );
+        },
       );
 }
 

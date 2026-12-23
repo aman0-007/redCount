@@ -1,4 +1,4 @@
-# Blood Help
+# RedCount
 
 Connects blood donors, people who need blood, and blood banks. Runs on Firebase's
 free Spark plan.
@@ -18,16 +18,21 @@ free Spark plan.
 - Medical rules are in `frontend/lib/core/medical/medical_policy.dart` and,
   enforced, in `firestore.rules`. Change both together. **They have not been
   reviewed by a medical professional.** Do that before real use.
+- Donors can do the self-check once in 7 days. The rules enforce it with
+  `eligibilityCheckedAt` and the server's clock.
 - Donors report their own eligibility answers, so treat them as a first filter.
   The screening at the camp is what counts.
 
 ```
 frontend/lib/
   app/        start-up, dependency setup, choosing the first screen
-  core/       shared code: Firestore writes, medical rules, location, theme, widgets
+  core/       shared code: shared state, Firestore writes, medical rules, theme, widgets
   features/   one folder per feature: data/ (models, repository), presentation/ (screens)
+    session/    everything the signed-in user's screens show, loaded once
     admin/      approving hospitals, all donors and camps, Excel export
   main.dart
+frontend/packages/
+  app_map/    the map, as a separate package that any screen or app can use
 
 backend/
   firestore.rules   who can read and write what
@@ -35,6 +40,20 @@ backend/
   scripts/          copies data from the old app
   tests/            tests for the rules, the migration and the admin command
 ```
+
+## State and loading
+
+`features/session/session.dart` holds the data that screens share. Each piece is a
+`SharedValue`:
+
+- `SharedValue.live` listens to Firestore. It loads once, and afterwards only
+  changes are sent.
+- `SharedValue.cached` loads once and keeps the result for 10 minutes, or until the
+  user presses refresh.
+
+Screens show them with `SharedView` or `SharedListView` and never load from a
+repository themselves, so opening a page again costs no reads. Changes are made
+through the repositories. Everything is forgotten when another user signs in.
 
 ## Accounts
 
@@ -101,6 +120,7 @@ variables before you work with the real project.
 ```sh
 cd backend && npm test
 cd frontend && flutter analyze && flutter test
+cd frontend/packages/app_map && flutter test
 ```
 
 `integration_test/` runs every write in the app against the real rules. Start the
@@ -182,9 +202,9 @@ read. Opening the donor list as an admin reads every donor and donation once.
 When a limit is reached the app stops loading until the next day; nothing
 is charged. The Firebase console shows the usage.
 
-Maps come from OpenStreetMap, free and without a key. Its shared server is meant
-for light use, so if the app grows, change the address in
-`frontend/lib/core/location/location_picker_page.dart` to a map provider.
+Maps come from [OpenFreeMap](https://openfreemap.org), free and without a key or a
+limit. It runs on donations and promises no uptime. To use another provider,
+change the two addresses in `frontend/packages/app_map/lib/src/map_style.dart`.
 
 ### App settings
 
@@ -194,6 +214,8 @@ for light use, so if the app grows, change the address in
   Delete it in Google Cloud.
 - **Android release signing:** create `frontend/android/key.properties` with
   `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
+- **Logo:** `frontend/tool/appicon/logo.svg` is the original. The launcher icon in
+  `android/app/src/main/res/drawable`, `assets/logo.png` and `playstore.png` (for the
+  Play Store) are the same drawing, so change them together.
 - **App id:** still `com.example.blood_donor`, which the Play Store refuses.
   Register a new id in Firebase, then run `flutterfire configure`.
-  Also change it in `location_picker_page.dart`.

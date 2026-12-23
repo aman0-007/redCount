@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:app_map/app_map.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class GeoLocation {
@@ -12,6 +13,8 @@ class GeoLocation {
   final double longitude;
 
   GeoPoint toFirestore() => GeoPoint(latitude, longitude);
+
+  MapPoint toMapPoint() => MapPoint(latitude, longitude);
 
   /// Great-circle distance (haversine).
   double distanceKmTo(GeoLocation other) {

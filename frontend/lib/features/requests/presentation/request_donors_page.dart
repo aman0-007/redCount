@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/state/shared_value.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/messages.dart';
-import '../../../core/widgets/stream_view.dart';
+import '../../../core/widgets/shared_view.dart';
 import '../data/blood_request.dart';
 import '../data/request_repository.dart';
 
@@ -19,26 +20,33 @@ class RequestDonorsPage extends StatefulWidget {
 }
 
 class _RequestDonorsPageState extends State<RequestDonorsPage> {
-  late final _donors =
-      context.read<RequestRepository>().watchDonors(widget.request.id);
+  late final _repository = context.read<RequestRepository>();
+  late final _donors = SharedValue.live(
+    () => _repository.watchDonors(widget.request.id),
+  );
+
+  @override
+  void dispose() {
+    _donors.dispose();
+    super.dispose();
+  }
 
   Future<void> _confirmDonation(RequestDonor donor) async {
-    final repository = context.read<RequestRepository>();
     final confirmed = await confirm(
       context,
       title: 'Blood received?',
       message: 'Confirm that ${donor.name} donated one unit.',
     );
     if (!confirmed) return;
-    await repository.confirmDonation(widget.request.id, donor.id);
+    await _repository.confirmDonation(widget.request.id, donor.id);
     if (mounted) showMessage(context, 'Donation recorded');
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Donors')),
-        body: StreamListView<RequestDonor>(
-          stream: _donors,
+        body: SharedListView<RequestDonor>(
+          value: _donors,
           emptyMessage: 'No donors yet.',
           itemBuilder: (context, donor) => InfoCard(
             title: donor.name,

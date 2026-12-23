@@ -3,9 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/search_field.dart';
-import '../../../core/widgets/stream_view.dart';
+import '../../../core/widgets/shared_view.dart';
 import '../../hospitals/data/hospital.dart';
-import '../data/admin_repository.dart';
+import '../../session/session.dart';
 import 'hospital_status_view.dart';
 import 'review_hospital_page.dart';
 
@@ -17,7 +17,6 @@ class AllHospitalsPage extends StatefulWidget {
 }
 
 class _AllHospitalsPageState extends State<AllHospitalsPage> {
-  late final _hospitals = context.read<AdminRepository>().watchHospitals();
   String _query = '';
 
   @override
@@ -30,8 +29,8 @@ class _AllHospitalsPageState extends State<AllHospitalsPage> {
               onChanged: (value) => setState(() => _query = value),
             ),
             Expanded(
-              child: StreamListView<Hospital>(
-                stream: _hospitals,
+              child: SharedListView<Hospital>(
+                value: context.read<Session>().allHospitals,
                 where: (item) =>
                     item.name.toLowerCase().contains(_query) ||
                     item.email.toLowerCase().contains(_query),

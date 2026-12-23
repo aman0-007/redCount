@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../../core/location/geo_location.dart';
 
 enum RequestStatus { open, fulfilled, cancelled }
@@ -75,4 +77,19 @@ class RequestDonor {
   final String gender;
   final String bloodGroup;
   final bool hasDonated;
+}
+
+/// The signed-in donor's own answer to someone's request.
+class RequestResponse {
+  const RequestResponse({required this.hasDonated, this.donatedAt});
+
+  factory RequestResponse.fromMap(Map<String, dynamic> data) => RequestResponse(
+        hasDonated: data['status'] == 'donated',
+        // Donations copied from the old app only have the second date.
+        donatedAt:
+            ((data['donatedAt'] ?? data['acceptedAt']) as Timestamp?)?.toDate(),
+      );
+
+  final bool hasDonated;
+  final DateTime? donatedAt;
 }

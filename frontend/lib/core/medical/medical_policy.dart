@@ -15,6 +15,25 @@ bool isOldEnough(String birthDate, DateTime now) {
   return int.parse(birthDate.replaceAll('-', '')) <= latest;
 }
 
+/// A donor's self-check result stands for this long.
+const selfCheckInterval = Duration(days: 7);
+
+/// When someone who gave blood on [last] may give again. Only shown as advice.
+///
+/// 90 days for men and 120 for women, from "Guidelines for Voluntary Blood
+/// Donation" by India's Ministry of Health. Others get the longer time.
+DateTime nextDonationDate(DateTime last, String gender) =>
+    last.add(Duration(days: gender == 'Male' ? 90 : 120));
+
+/// Whether red cells from [donor] suit [patient], such as "O-" and "A+".
+bool canGiveTo(String donor, String patient) {
+  String type(String group) => group.substring(0, group.length - 1);
+  final sameOrNoRhesus = donor.endsWith('-') || patient.endsWith('+');
+  final noForeignAntigen =
+      type(donor) == 'O' || type(patient).contains(type(donor));
+  return sameOrNoRhesus && noForeignAntigen;
+}
+
 /// Answers to the donor's self-check. True means the risk applies.
 class EligibilityAnswers {
   const EligibilityAnswers({

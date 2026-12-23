@@ -42,6 +42,16 @@ class RequestRepository {
             ],
           );
 
+  /// Every request the donor has accepted.
+  Stream<List<RequestResponse>> watchResponses(String donorId) => _db
+      .collectionGroup('responses')
+      .where('donorId', isEqualTo: donorId)
+      .snapshots()
+      .map((snapshot) => [
+            for (final doc in snapshot.docs)
+              RequestResponse.fromMap(doc.data()),
+          ]);
+
   /// Readable only by the requester and donors who accepted.
   Future<String> contactNumber(String requestId) async {
     final doc = await _contact(requestId).get();

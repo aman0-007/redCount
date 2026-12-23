@@ -13,8 +13,11 @@ import '../features/camps/data/camp_repository.dart';
 import '../features/donors/data/donor_repository.dart';
 import '../features/hospitals/data/hospital_repository.dart';
 import '../features/requests/data/request_repository.dart';
+import '../features/session/session.dart';
 
-/// Makes the repositories available to every screen via `context.read`.
+/// Makes the shared state ([Session]) and the repositories available to every
+/// screen via `context.read`.
+///
 /// Tests pass their own; the app uses [AppDependencies.firebase].
 class AppDependencies extends StatelessWidget {
   const AppDependencies({
@@ -68,6 +71,18 @@ class AppDependencies extends StatelessWidget {
           Provider.value(value: location),
           Provider.value(value: admin),
           Provider.value(value: export),
+          Provider(
+            create: (_) => Session(
+              auth: auth,
+              donors: donors,
+              hospitals: hospitals,
+              camps: camps,
+              requests: requests,
+              location: location,
+              admin: admin,
+            ),
+            dispose: (_, session) => session.dispose(),
+          ),
           ChangeNotifierProvider(create: (_) => AccountTypeChoice()),
         ],
         child: child,

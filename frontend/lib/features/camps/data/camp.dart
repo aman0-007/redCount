@@ -95,3 +95,30 @@ class Applicant {
       email.toLowerCase().contains(query) ||
       bloodGroup.toLowerCase().contains(query);
 }
+
+/// The signed-in donor's own application to a camp.
+class CampApplication {
+  const CampApplication({
+    required this.campPath,
+    required this.status,
+    this.donatedAt,
+  });
+
+  factory CampApplication.fromMap(String campPath, Map<String, dynamic> data) {
+    final status = ApplicantStatus.parse(data['status']);
+    // Donations copied from the old app only have the second date.
+    final date = (data['screenedAt'] ?? data['appliedAt']) as Timestamp?;
+    return CampApplication(
+      campPath: campPath,
+      status: status,
+      donatedAt: status == ApplicantStatus.accepted ? date?.toDate() : null,
+    );
+  }
+
+  /// See [Camp.path].
+  final String campPath;
+  final ApplicantStatus status;
+
+  /// Null when the donor has not donated, or the date is unknown.
+  final DateTime? donatedAt;
+}

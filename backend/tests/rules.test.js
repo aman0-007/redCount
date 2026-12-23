@@ -5,9 +5,9 @@ import {
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import {
-  arrayUnion, collection, collectionGroup, deleteDoc, doc, GeoPoint, getDoc,
-  getDocs, limit, orderBy, query, serverTimestamp, setDoc, Timestamp,
-  updateDoc, where, writeBatch,
+  arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc,
+  GeoPoint, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc,
+  Timestamp, updateDoc, where, writeBatch,
 } from "firebase/firestore";
 import {afterAll, beforeAll, beforeEach, describe, it} from "vitest";
 
@@ -22,6 +22,9 @@ const donor = (uid, more = {}) => ({
   name: "Asha", email: `${uid}@gmail.com`, phone: "9876543210",
   birthDate: "1995-04-12", gender: "Female", bloodGroup: "O+",
   location: point, address: "Chembur", eligibility: "pending", ...more,
+});
+const checked = (eligibility) => ({
+  eligibility, eligibilityCheckedAt: serverTimestamp(),
 });
 const listing = {
   name: "Asha", bloodGroup: "O+", latitude: 19.08, longitude: 72.88,
@@ -150,14 +153,37 @@ describe("donor profiles", () => {
   it("only changes location or eligibility, by the owner", async () => {
     const ref = (uid) => doc(as(uid), "donors/d1");
     await assertSucceeds(updateDoc(ref("d1"), {location: point, address: "X"}));
-    await assertSucceeds(updateDoc(ref("d1"), {eligibility: "eligible"}));
+    await assertFails(updateDoc(ref("d2"), checked("eligible")));
+    await assertSucceeds(updateDoc(ref("d1"), checked("eligible")));
     await assertFails(updateDoc(ref("d1"), {bloodGroup: "A+"}));
-    await assertFails(updateDoc(ref("d2"), {eligibility: "eligible"}));
+  });
+
+  it("allows one eligibility check a week", async () => {
+    const ref = doc(as("d1"), "donors/d1");
+    const lastCheck = (days) => given({
+      "donors/d1": donor("d1", {
+        eligibility: "eligible",
+        eligibilityCheckedAt: Timestamp.fromDate(inDays(-days)),
+      }),
+    });
+    await assertFails(updateDoc(ref, {eligibility: "eligible"}));
+    await assertFails(updateDoc(ref, {
+      eligibility: "eligible",
+      eligibilityCheckedAt: Timestamp.fromDate(inDays(-30)),
+    }));
+    await assertSucceeds(updateDoc(ref, checked("eligible")));
+    await assertFails(updateDoc(ref, checked("eligible")));
+    await assertFails(updateDoc(ref, {eligibilityCheckedAt: deleteField()}));
+    await lastCheck(6.9);
+    await assertFails(updateDoc(ref, checked("eligible")));
+    await assertSucceeds(updateDoc(ref, {location: point, address: "Y"}));
+    await lastCheck(7.1);
+    await assertSucceeds(updateDoc(ref, checked("eligible")));
   });
 
   it("removes the listing of a donor who cannot donate", async () => {
     const db = as("d1");
-    const unfit = {eligibility: "notEligible"};
+    const unfit = checked("notEligible");
     await assertFails(updateDoc(doc(db, "donors/d1"), unfit));
     const batch = writeBatch(db);
     batch.update(doc(db, "donors/d1"), unfit);

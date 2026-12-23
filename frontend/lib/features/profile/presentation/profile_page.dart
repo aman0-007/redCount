@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/location/location_picker_page.dart';
+import '../../../core/location/pick_location.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/action_button.dart';
@@ -10,6 +10,7 @@ import '../../../core/widgets/messages.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../donors/data/donor.dart';
 import '../../donors/data/donor_repository.dart';
+import '../../session/session.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key, required this.donor});
@@ -18,18 +19,15 @@ class ProfilePage extends StatelessWidget {
 
   Future<void> _changeLocation(BuildContext context) async {
     final repository = context.read<DonorRepository>();
-    final picked = await Navigator.push<PickedLocation>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => LocationPickerPage(initial: donor.location),
-      ),
-    );
+    final session = context.read<Session>();
+    final picked = await pickLocation(context, initial: donor.location);
     if (picked == null) return;
     await repository.updateLocation(
       donor,
       picked.location,
       picked.address.isEmpty ? 'Location set on map' : picked.address,
     );
+    session.forgetNearbyDonors();
     if (context.mounted) showMessage(context, 'Location updated');
   }
 
@@ -56,7 +54,7 @@ class ProfilePage extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _LivesSaved(donorId: donor.id),
+                          const _LivesSaved(),
                           _Stat(
                             image: 'assets/blood_group.png',
                             value: donor.bloodGroup,
@@ -126,28 +124,21 @@ class ProfilePage extends StatelessWidget {
       );
 }
 
-class _LivesSaved extends StatefulWidget {
-  const _LivesSaved({required this.donorId});
-
-  final String donorId;
+class _LivesSaved extends StatelessWidget {
+  const _LivesSaved();
 
   @override
-  State<_LivesSaved> createState() => _LivesSavedState();
-}
-
-class _LivesSavedState extends State<_LivesSaved> {
-  late final _count =
-      context.read<DonorRepository>().livesSaved(widget.donorId);
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<int>(
-        future: _count,
-        builder: (context, snapshot) => _Stat(
-          image: 'assets/life_saved.png',
-          value: '${snapshot.data ?? '–'}',
-          label: 'Lives saved',
-        ),
-      );
+  Widget build(BuildContext context) {
+    final session = context.read<Session>();
+    return ListenableBuilder(
+      listenable: Listenable.merge([session.applications, session.responses]),
+      builder: (_, __) => _Stat(
+        image: 'assets/life_saved.png',
+        value: '${session.donations?.count ?? '–'}',
+        label: 'Lives saved',
+      ),
+    );
+  }
 }
 
 class _Stat extends StatelessWidget {

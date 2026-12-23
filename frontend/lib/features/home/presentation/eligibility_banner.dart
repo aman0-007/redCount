@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/dates.dart';
 import '../../donors/data/donor.dart';
 import '../../eligibility/presentation/eligibility_page.dart';
 
-/// Shows the last self-check result. Tapping always allows a new check.
+/// Shows the last self-check result. A new check opens a week later.
 class EligibilityBanner extends StatelessWidget {
   const EligibilityBanner({super.key, required this.donor});
 
@@ -29,6 +30,7 @@ class EligibilityBanner extends StatelessWidget {
           AppColors.warning,
         ),
     };
+    final next = donor.nextSelfCheck;
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -37,15 +39,23 @@ class EligibilityBanner extends StatelessWidget {
           text,
           style: TextStyle(color: color, fontWeight: FontWeight.bold),
         ),
-        subtitle: donor.eligibility == Eligibility.pending
-            ? const Text('Four quick questions')
-            : const Text('Tap to check again'),
-        leading: Icon(icon, color: color, size: 32),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => EligibilityPage(donor: donor)),
+        subtitle: Text(
+          next != null
+              ? 'Next check: ${formatDateTime(next)}'
+              : donor.eligibility == Eligibility.pending
+                  ? 'Four quick questions'
+                  : 'Tap to check again',
         ),
+        leading: Icon(icon, color: color, size: 32),
+        trailing: Icon(next == null ? Icons.chevron_right : Icons.lock_clock),
+        onTap: next != null
+            ? null
+            : () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => EligibilityPage(donor: donor),
+                  ),
+                ),
       ),
     );
   }

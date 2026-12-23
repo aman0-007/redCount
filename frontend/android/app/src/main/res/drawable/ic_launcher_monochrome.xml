@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One colour, for themed icons. From tool/appicon/logo.svg, inside the area that every phone shows. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.34"
+        android:scaleY="0.34"
+        android:translateX="33.6"
+        android:translateY="23">
+        <path
+            android:fillType="evenOdd"
+            android:fillColor="#FFFFFF"
+            android:pathData="M60 4 C60 4 6 78 6 120 A54 54 0 0 0 114 120 C114 78 60 4 60 4 Z M60 152 C44 139 31 128 31 114 C31 104.500 38.500 98 46.500 98 C52 98 57 101 60 106 C63 101 68 98 73.500 98 C81.500 98 89 104.500 89 114 C89 128 76 139 60 152 Z" />
+    </group>
+</vector>

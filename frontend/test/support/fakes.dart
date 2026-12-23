@@ -20,7 +20,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 const mumbai = GeoLocation(19.076, 72.8777);
 
-Donor donor({Eligibility eligibility = Eligibility.pending}) => Donor(
+Donor donor({
+  Eligibility eligibility = Eligibility.pending,
+  DateTime? checkedAt,
+}) =>
+    Donor(
       id: 'me',
       name: 'Asha',
       email: 'asha@gmail.com',
@@ -31,6 +35,7 @@ Donor donor({Eligibility eligibility = Eligibility.pending}) => Donor(
       address: 'Chembur',
       location: mumbai,
       eligibility: eligibility,
+      eligibilityCheckedAt: checkedAt,
     );
 
 Hospital hospital(HospitalStatus status) => Hospital(
@@ -68,6 +73,7 @@ const applicant = Applicant(
 
 BloodRequest bloodRequest(
   String id, {
+  String bloodGroup = 'A+',
   String requesterId = 'other',
   List<String> acceptedBy = const [],
 }) =>
@@ -76,7 +82,7 @@ BloodRequest bloodRequest(
       requesterId: requesterId,
       patientName: 'Patient $id',
       gender: 'Male',
-      bloodGroup: 'A+',
+      bloodGroup: bloodGroup,
       units: 2,
       unitsReceived: 0,
       address: 'Ward 3',
@@ -125,22 +131,23 @@ class FakeDonors extends Fake implements DonorRepository {
     return Eligibility.eligible;
   }
 
-  @override
-  Future<int> livesSaved(String uid) async => 2;
+  int searches = 0;
 
   @override
   Future<List<DonorListing>> search(
     GeoLocation center, {
     String? bloodGroup,
-  }) async =>
-      const [
-        DonorListing(name: 'Meera', bloodGroup: 'A+', location: mumbai),
-        DonorListing(
-          name: 'Kabir',
-          bloodGroup: 'O-',
-          location: GeoLocation(19.12, 72.9),
-        ),
-      ];
+  }) async {
+    searches++;
+    return const [
+      DonorListing(name: 'Meera', bloodGroup: 'A+', location: mumbai),
+      DonorListing(
+        name: 'Kabir',
+        bloodGroup: 'O-',
+        location: GeoLocation(19.12, 72.9),
+      ),
+    ];
+  }
 }
 
 class FakeHospitals extends Fake implements HospitalRepository {
@@ -157,7 +164,9 @@ class FakeHospitals extends Fake implements HospitalRepository {
 }
 
 class FakeCamps extends Fake implements CampRepository {
-  FakeCamps({this.outcomes = const []});
+  FakeCamps({this.outcomes = const [], this.applications = const []});
+
+  final List<CampApplication> applications;
 
   /// Results of successive [screen] calls.
   final List<ScreeningOutcome> outcomes;
@@ -175,9 +184,14 @@ class FakeCamps extends Fake implements CampRepository {
   Stream<List<Applicant>> watchApplicants(Camp camp) =>
       Stream.value(const [applicant]);
 
+  /// How often the donor's applications were loaded.
+  int applicationLoads = 0;
+
   @override
-  Stream<Set<String>> watchAppliedCamps(String donorId) =>
-      Stream.value(const {});
+  Stream<List<CampApplication>> watchApplications(String donorId) {
+    applicationLoads++;
+    return Stream.value(applications);
+  }
 
   @override
   Future<ScreeningOutcome> screen(
@@ -207,6 +221,12 @@ class FakeRequests extends Fake implements RequestRepository {
 
   @override
   Stream<List<BloodRequest>> watchMine(String uid) => Stream.value(mine);
+
+  @override
+  Stream<List<RequestResponse>> watchResponses(String donorId) => Stream.value([
+        RequestResponse(hasDonated: true, donatedAt: DateTime(2020, 5, 4)),
+        const RequestResponse(hasDonated: false),
+      ]);
 
   @override
   Future<void> accept(String requestId) async => accepted.add(requestId);

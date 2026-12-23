@@ -139,9 +139,17 @@ service cloud.firestore {
           && isText(request.resource.data.address, 500);
       }
 
+      // One self-check a week, by the server's clock.
+      function mayCheckAgain() {
+        return !('eligibilityCheckedAt' in resource.data)
+          || request.time >= resource.data.eligibilityCheckedAt + duration.value(7, 'd');
+      }
+
       // Donors who cannot donate must leave the public listing at the same time.
       function changesEligibility() {
-        return changesOnly(['eligibility'])
+        return changesOnly(['eligibility', 'eligibilityCheckedAt'])
+          && request.resource.data.eligibilityCheckedAt == request.time
+          && mayCheckAgain()
           && (request.resource.data.eligibility == 'eligible'
             || (request.resource.data.eligibility == 'notEligible'
               && !existsAfter(/databases/$(database)/documents/donorDirectory/$(uid))));

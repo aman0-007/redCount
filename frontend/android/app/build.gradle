@@ -37,7 +37,7 @@ if (keyPropertiesFile.exists()) {
 
 android {
     namespace = "com.example.blood_donor"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 35 // The map needs it
     ndkVersion = flutter.ndkVersion
 
 
@@ -61,6 +61,13 @@ android {
         versionName = flutterVersionName
     }
 
+    packagingOptions {
+        jniLibs {
+            // Compressed, so the APK is about 40% smaller to download.
+            useLegacyPackaging = true
+        }
+    }
+
     signingConfigs {
         if (keyPropertiesFile.exists()) {
             release {
@@ -74,6 +81,11 @@ android {
 
     buildTypes {
         release {
+            // The map brings code for four kinds of phones. Only 64-bit ones are
+            // supported, so the other three would be dead weight.
+            ndk {
+                abiFilters "arm64-v8a"
+            }
             // Without key.properties, `flutter run --release` uses the debug
             // key. The Play Store does not accept builds signed with it.
             signingConfig = keyPropertiesFile.exists()

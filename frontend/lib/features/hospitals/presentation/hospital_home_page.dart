@@ -49,17 +49,17 @@ class HospitalHomePage extends StatelessWidget {
                   icon: const Icon(Icons.add_circle),
                   page: CreateCampPage(hospital: hospital),
                 ),
-                MenuTile(
+                const MenuTile(
                   label: 'Open camps',
                   hint: 'Screen donors',
-                  icon: const Icon(Icons.groups),
-                  page: HospitalCampsPage.open(hospitalId: hospital.id),
+                  icon: Icon(Icons.groups),
+                  page: HospitalCampsPage.open(),
                 ),
-                MenuTile(
+                const MenuTile(
                   label: 'Records',
                   hint: 'Past donations',
-                  icon: const Icon(Icons.fact_check),
-                  page: HospitalCampsPage.records(hospitalId: hospital.id),
+                  icon: Icon(Icons.fact_check),
+                  page: HospitalCampsPage.records(),
                 ),
               ],
             ),

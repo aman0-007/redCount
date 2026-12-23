@@ -11,11 +11,11 @@ class BrandHeader extends StatelessWidget {
           CircleAvatar(
             radius: 64,
             backgroundColor: Colors.white,
-            child: Image.asset('assets/blood_drop.png', height: 92),
+            child: Image.asset('assets/logo.png', height: 88),
           ),
           const SizedBox(height: 16),
           const Text(
-            'Blood Help',
+            'RedCount',
             style: TextStyle(
               color: Colors.white,
               fontSize: 32,

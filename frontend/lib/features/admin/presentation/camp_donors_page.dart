@@ -3,12 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../core/excel_export.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/widgets/centered_message.dart';
 import '../../../core/widgets/export_button.dart';
 import '../../../core/widgets/info_card.dart';
-import '../../../core/widgets/load_view.dart';
-import '../../../core/widgets/stream_view.dart';
+import '../../../core/widgets/shared_view.dart';
 import '../../camps/data/camp.dart';
-import '../data/admin_repository.dart';
+import '../../session/session.dart';
 
 class CampDonorsPage extends StatefulWidget {
   const CampDonorsPage({super.key, required this.camp});
@@ -20,8 +20,7 @@ class CampDonorsPage extends StatefulWidget {
 }
 
 class _CampDonorsPageState extends State<CampDonorsPage> {
-  late final _donors =
-      context.read<AdminRepository>().loadCampDonors(widget.camp);
+  late final _donors = context.read<Session>().donorsOf(widget.camp);
 
   static String _result(ApplicantStatus status) => switch (status) {
         ApplicantStatus.pending => 'Not screened yet',
@@ -31,7 +30,7 @@ class _CampDonorsPageState extends State<CampDonorsPage> {
 
   Future<void> _export() async {
     final export = context.read<ExcelExport>();
-    final donors = await _donors;
+    final donors = await _donors.get();
     await export.share(
       fileName: 'Donors ${widget.camp.name}',
       headers: const [
@@ -62,10 +61,13 @@ class _CampDonorsPageState extends State<CampDonorsPage> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
           title: Text(widget.camp.name),
-          actions: [ExportButton(onExport: _export)],
+          actions: [
+            RefreshButton(onRefresh: _donors.refresh),
+            ExportButton(onExport: _export),
+          ],
         ),
-        body: LoadView<List<Applicant>>(
-          future: _donors,
+        body: SharedView<List<Applicant>>(
+          value: _donors,
           builder: (context, donors) => donors.isEmpty
               ? const CenteredMessage('No donors yet.')
               : ListView.builder(

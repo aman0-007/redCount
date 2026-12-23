@@ -7,6 +7,7 @@ import 'package:blood_donor/features/admin/data/admin_repository.dart';
 import 'package:blood_donor/features/auth/data/auth_repository.dart';
 import 'package:blood_donor/features/camps/data/camp.dart';
 import 'package:blood_donor/features/camps/data/camp_repository.dart';
+import 'package:blood_donor/features/donors/data/donation_history.dart';
 import 'package:blood_donor/features/donors/data/donor.dart';
 import 'package:blood_donor/features/donors/data/donor_repository.dart';
 import 'package:blood_donor/features/hospitals/data/hospital.dart';
@@ -101,10 +102,16 @@ void main() {
     recentImmunisation: false,
   );
 
+  /// Must be called by someone else: donors do not find themselves.
   Future<bool> isListed(String name) async {
     final found = await donors.search(_mumbai, bloodGroup: 'O+');
     return found.any((donor) => donor.name == name);
   }
+
+  Future<int> livesSaved(String uid) async => DonationHistory.of(
+        await camps.watchApplications(uid).first,
+        await requests.watchResponses(uid).first,
+      ).count;
 
   test('donor: register, move and check eligibility', () async {
     final name = 'mover$_run';
@@ -112,17 +119,32 @@ void main() {
     await donors.updateLocation(await me(), _mumbai, 'Sion');
     await me((donor) => donor.address == 'Sion');
 
+    final before = await me();
+    expect(
+      await donors.submitEligibility(before, healthy),
+      Eligibility.eligible,
+    );
+    final checked = await me((donor) => donor.eligibilityCheckedAt != null);
+    expect(checked.eligibility, Eligibility.eligible);
+    expect(checked.nextSelfCheck, isNotNull);
+    expect(await isListed(name), isFalse, reason: 'found themselves');
+    // Once refused by the app, and once by the security rules.
+    for (final donor in [checked, before]) {
+      await expectLater(
+        donors.submitEligibility(donor, tattooed),
+        throwsA(isA<AppException>()),
+      );
+    }
+
+    await register('unfit');
+    expect(await isListed(name), isTrue);
     expect(
       await donors.submitEligibility(await me(), tattooed),
       Eligibility.notEligible,
     );
-    await me((donor) => donor.eligibility == Eligibility.notEligible);
-    expect(await isListed(name), isFalse);
     await expectLater(donors.requireMayDonate(), throwsA(isA<AppException>()));
-
-    await donors.submitEligibility(await me(), healthy);
-    await me((donor) => donor.eligibility == Eligibility.eligible);
-    expect(await isListed(name), isTrue);
+    await signIn('mover');
+    expect(await isListed('unfit$_run'), isFalse);
   });
 
   test('camp: approval, applying, walk-ins, screening and closing', () async {
@@ -190,10 +212,10 @@ void main() {
     );
     await camps.apply(camp);
     await until(
-      camps.watchAppliedCamps(visitor),
-      (paths) => paths.contains(camp.path),
+      camps.watchApplications(visitor),
+      (found) => found.any((item) => item.campPath == camp.path),
     );
-    expect(await donors.livesSaved(visitor), 0);
+    expect(await livesSaved(visitor), 0);
 
     await signIn('hospital');
     final applicants = await until(
@@ -231,7 +253,11 @@ void main() {
     await camps.close(camp);
 
     await signIn('visitor');
-    expect(await donors.livesSaved(visitor), 1);
+    await until(
+      camps.watchApplications(visitor),
+      (found) => found.any((item) => item.status == ApplicantStatus.accepted),
+    );
+    expect(await livesSaved(visitor), 1);
     await expectLater(camps.apply(camp), throwsA(isA<AppException>()));
     await expectLater(admin.loadDonors(), throwsA(isA<AppException>()));
 
@@ -304,7 +330,11 @@ void main() {
     await mine('First', RequestStatus.fulfilled);
 
     await signIn('giver');
-    expect(await donors.livesSaved(giver), 1);
+    await until(
+      requests.watchResponses(giver),
+      (found) => found.any((item) => item.hasDonated),
+    );
+    expect(await livesSaved(giver), 1);
   });
 }
 

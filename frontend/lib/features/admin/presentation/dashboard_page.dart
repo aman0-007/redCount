@@ -3,91 +3,88 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/header_panel.dart';
+import '../../../core/widgets/shared_view.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../hospitals/data/hospital.dart';
-import '../data/admin_repository.dart';
+import '../../session/session.dart';
 import 'all_donors_page.dart';
 import 'all_hospitals_page.dart';
 
-class DashboardPage extends StatefulWidget {
+class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
-
-  @override
-  State<DashboardPage> createState() => _DashboardPageState();
-}
-
-class _DashboardPageState extends State<DashboardPage> {
-  late final _donors = context.read<AdminRepository>().countDonors();
-  late final _hospitals = context.read<AdminRepository>().watchHospitals();
-
-  void _open(Widget page) =>
-      Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   static String _count(AsyncSnapshot<Object?> snapshot, int? value) =>
       snapshot.hasError ? '–' : '${value ?? '…'}';
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Admin'),
-          actions: [
-            IconButton(
-              tooltip: 'Sign out',
-              icon: const Icon(Icons.logout),
-              onPressed: context.read<AuthRepository>().signOut,
+  Widget build(BuildContext context) {
+    final session = context.read<Session>();
+    void open(Widget page) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Admin'),
+        actions: [
+          RefreshButton(onRefresh: session.donorCount.refresh),
+          IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: context.read<AuthRepository>().signOut,
+          ),
+        ],
+      ),
+      body: ListView(
+        children: [
+          const HeaderPanel(
+            title: 'Dashboard',
+            subtitle: 'Donors, hospitals and camps',
+            trailing: HeaderCircle(
+              child: Icon(Icons.admin_panel_settings, size: 32),
             ),
-          ],
-        ),
-        body: ListView(
-          children: [
-            const HeaderPanel(
-              title: 'Dashboard',
-              subtitle: 'Donors, hospitals and camps',
-              trailing: HeaderCircle(
-                child: Icon(Icons.admin_panel_settings, size: 32),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  FutureBuilder<int>(
-                    future: _donors,
-                    builder: (context, snapshot) => _StatCard(
-                      icon: Icons.volunteer_activism,
-                      label: 'Donors',
-                      count: _count(snapshot, snapshot.data),
-                      hint: 'See and export all donors',
-                      onTap: () => _open(const AllDonorsPage()),
-                    ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                ValueListenableBuilder(
+                  valueListenable: session.donorCount,
+                  builder: (context, snapshot, _) => _StatCard(
+                    icon: Icons.volunteer_activism,
+                    label: 'Donors',
+                    count: _count(snapshot, snapshot.data),
+                    hint: 'See and export all donors',
+                    onTap: () => open(const AllDonorsPage()),
                   ),
-                  StreamBuilder<List<Hospital>>(
-                    stream: _hospitals,
-                    builder: (context, snapshot) {
-                      final waiting = snapshot.data
-                              ?.where(
-                                (item) => item.status == HospitalStatus.pending,
-                              )
-                              .length ??
-                          0;
-                      return _StatCard(
-                        icon: Icons.local_hospital,
-                        label: 'Hospitals',
-                        count: _count(snapshot, snapshot.data?.length),
-                        hint: waiting > 0
-                            ? '$waiting waiting for approval'
-                            : 'See hospitals, camps and their donors',
-                        highlight: waiting > 0,
-                        onTap: () => _open(const AllHospitalsPage()),
-                      );
-                    },
-                  ),
-                ],
-              ),
+                ),
+                ValueListenableBuilder(
+                  valueListenable: session.allHospitals,
+                  builder: (context, snapshot, _) {
+                    final waiting = snapshot.data
+                            ?.where(
+                              (item) => item.status == HospitalStatus.pending,
+                            )
+                            .length ??
+                        0;
+                    return _StatCard(
+                      icon: Icons.local_hospital,
+                      label: 'Hospitals',
+                      count: _count(snapshot, snapshot.data?.length),
+                      hint: waiting > 0
+                          ? '$waiting waiting for approval'
+                          : 'See hospitals, camps and their donors',
+                      highlight: waiting > 0,
+                      onTap: () => open(const AllHospitalsPage()),
+                    );
+                  },
+                ),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _StatCard extends StatelessWidget {

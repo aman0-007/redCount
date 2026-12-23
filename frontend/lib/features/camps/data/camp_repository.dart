@@ -39,14 +39,18 @@ class CampRepository {
               Applicant.fromMap(doc.id, doc.data()),
           ]);
 
-  /// [Camp.path] of every camp the donor has applied to.
-  Stream<Set<String>> watchAppliedCamps(String donorId) => _db
+  /// Everything the donor has applied to, at any camp.
+  Stream<List<CampApplication>> watchApplications(String donorId) => _db
       .collectionGroup('applicants')
       .where('donorId', isEqualTo: donorId)
       .snapshots()
-      .map((snapshot) => {
-            for (final doc in snapshot.docs) doc.reference.parent.parent!.path,
-          });
+      .map((snapshot) => [
+            for (final doc in snapshot.docs)
+              CampApplication.fromMap(
+                doc.reference.parent.parent!.path,
+                doc.data(),
+              ),
+          ]);
 
   Future<void> create(
     Hospital hospital, {

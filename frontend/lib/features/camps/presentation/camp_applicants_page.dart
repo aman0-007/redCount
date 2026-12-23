@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/backend/app_exception.dart';
+import '../../../core/state/shared_value.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/search_field.dart';
-import '../../../core/widgets/stream_view.dart';
+import '../../../core/widgets/shared_view.dart';
 import '../data/camp.dart';
 import '../data/camp_repository.dart';
 import 'donor_screening_page.dart';
@@ -23,15 +24,21 @@ class CampApplicantsPage extends StatefulWidget {
 }
 
 class _CampApplicantsPageState extends State<CampApplicantsPage> {
+  late final _repository = context.read<CampRepository>();
   late final _applicants =
-      context.read<CampRepository>().watchApplicants(widget.camp);
+      SharedValue.live(() => _repository.watchApplicants(widget.camp));
   String _query = '';
+
+  @override
+  void dispose() {
+    _applicants.dispose();
+    super.dispose();
+  }
 
   void _open(Widget page) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   Future<void> _close() async {
-    final repository = context.read<CampRepository>();
     final confirmed = await confirm(
       context,
       title: 'Close this camp?',
@@ -40,7 +47,7 @@ class _CampApplicantsPageState extends State<CampApplicantsPage> {
     );
     if (!confirmed) return;
     try {
-      await repository.close(widget.camp);
+      await _repository.close(widget.camp);
       if (mounted) Navigator.pop(context);
     } on Exception catch (error) {
       if (mounted) showMessage(context, userMessage(error), isError: true);
@@ -71,8 +78,8 @@ class _CampApplicantsPageState extends State<CampApplicantsPage> {
               onChanged: (value) => setState(() => _query = value),
             ),
             Expanded(
-              child: StreamListView<Applicant>(
-                stream: _applicants,
+              child: SharedListView<Applicant>(
+                value: _applicants,
                 where: (item) =>
                     item.status == ApplicantStatus.pending &&
                     item.matches(_query),

@@ -5,21 +5,18 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/search_field.dart';
-import '../../../core/widgets/stream_view.dart';
+import '../../../core/widgets/shared_view.dart';
+import '../../session/session.dart';
 import '../data/camp.dart';
-import '../data/camp_repository.dart';
 import 'camp_applicants_page.dart';
 import 'camp_records_page.dart';
 
 /// A hospital's own camps: open ones to work in, or all of them as records.
 class HospitalCampsPage extends StatefulWidget {
-  const HospitalCampsPage.open({super.key, required this.hospitalId})
-      : showRecords = false;
+  const HospitalCampsPage.open({super.key}) : showRecords = false;
 
-  const HospitalCampsPage.records({super.key, required this.hospitalId})
-      : showRecords = true;
+  const HospitalCampsPage.records({super.key}) : showRecords = true;
 
-  final String hospitalId;
   final bool showRecords;
 
   @override
@@ -27,8 +24,6 @@ class HospitalCampsPage extends StatefulWidget {
 }
 
 class _HospitalCampsPageState extends State<HospitalCampsPage> {
-  late final _camps =
-      context.read<CampRepository>().watchForHospital(widget.hospitalId);
   String _query = '';
 
   @override
@@ -43,8 +38,8 @@ class _HospitalCampsPageState extends State<HospitalCampsPage> {
               onChanged: (value) => setState(() => _query = value),
             ),
             Expanded(
-              child: StreamListView<Camp>(
-                stream: _camps,
+              child: SharedListView<Camp>(
+                value: context.read<Session>().hospitalCamps,
                 where: (camp) =>
                     (widget.showRecords || camp.isOpen) &&
                     camp.name.toLowerCase().contains(_query),

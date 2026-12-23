@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../utils/validators.dart';
 import 'geo_location.dart';
-import 'location_picker_page.dart';
+import 'pick_location.dart';
 
 /// Map button plus an editable address. Both are required.
 class LocationFormField extends StatelessWidget {
@@ -33,12 +33,8 @@ class LocationFormField extends StatelessWidget {
                   field.value == null ? 'Select location' : 'Change location',
                 ),
                 onPressed: () async {
-                  final picked = await Navigator.push<PickedLocation>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => LocationPickerPage(initial: field.value),
-                    ),
-                  );
+                  final picked =
+                      await pickLocation(context, initial: field.value);
                   if (picked == null) return;
                   field.didChange(picked.location);
                   onChanged(picked.location);

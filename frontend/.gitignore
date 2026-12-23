@@ -28,7 +28,7 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
+build/
 
 # Symbolication related
 app.*.symbols
@@ -43,3 +43,6 @@ app.*.map.json
 
 # Local secrets
 /android/key.properties
+
+# The app's own pubspec.lock decides the versions.
+packages/*/pubspec.lock

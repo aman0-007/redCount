@@ -2,64 +2,62 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/location/geo_location.dart';
-import '../../../core/location/location_service.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/messages.dart';
-import '../../../core/widgets/stream_view.dart';
+import '../../../core/widgets/shared_view.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../session/session.dart';
 import '../data/blood_request.dart';
 import '../data/request_repository.dart';
 import 'request_donors_page.dart';
 
-class RequestsPage extends StatefulWidget {
-  const RequestsPage({super.key});
+class RequestsPage extends StatelessWidget {
+  const RequestsPage({super.key, this.showMine = false});
+
+  /// Opens the user's own requests first.
+  final bool showMine;
 
   @override
-  State<RequestsPage> createState() => _RequestsPageState();
-}
-
-class _RequestsPageState extends State<RequestsPage> {
-  late final String _uid = context.read<AuthRepository>().userId;
-  late final _open = context.read<RequestRepository>().watchOpen();
-  late final _mine = context.read<RequestRepository>().watchMine(_uid);
-  late final _position = context.read<LocationService>().current();
-
-  @override
-  Widget build(BuildContext context) => DefaultTabController(
-        length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text('Blood requests'),
-            bottom: const TabBar(
-              tabs: [Tab(text: 'Received'), Tab(text: 'My requests')],
-            ),
-          ),
-          body: TabBarView(
-            children: [
-              FutureBuilder<GeoLocation?>(
-                future: _position,
-                builder: (context, position) => StreamListView<BloodRequest>(
-                  stream: _open,
-                  where: (request) => request.requesterId != _uid,
-                  emptyMessage: 'No one needs blood right now.',
-                  itemBuilder: (_, request) => _ReceivedRequestCard(
-                    request: request,
-                    accepted: request.acceptedBy.contains(_uid),
-                    distance: distanceLabel(position.data, request.location),
-                  ),
-                ),
-              ),
-              StreamListView<BloodRequest>(
-                stream: _mine,
-                emptyMessage: 'You have not posted any requests.',
-                itemBuilder: (_, request) => _MyRequestCard(request: request),
-              ),
-            ],
+  Widget build(BuildContext context) {
+    final session = context.read<Session>();
+    final uid = context.read<AuthRepository>().userId;
+    return DefaultTabController(
+      length: 2,
+      initialIndex: showMine ? 1 : 0,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Blood requests'),
+          bottom: const TabBar(
+            tabs: [Tab(text: 'Received'), Tab(text: 'My requests')],
           ),
         ),
-      );
+        body: TabBarView(
+          children: [
+            ValueListenableBuilder(
+              valueListenable: session.position,
+              builder: (context, position, _) => SharedListView<BloodRequest>(
+                value: session.openRequests,
+                where: (request) => request.requesterId != uid,
+                emptyMessage: 'No one needs blood right now.',
+                itemBuilder: (_, request) => _ReceivedRequestCard(
+                  request: request,
+                  accepted: request.acceptedBy.contains(uid),
+                  distance: distanceLabel(position.data, request.location),
+                ),
+              ),
+            ),
+            SharedListView<BloodRequest>(
+              value: session.myRequests,
+              emptyMessage: 'You have not posted any requests.',
+              itemBuilder: (_, request) => _MyRequestCard(request: request),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 List<InfoLine> _requestLines(BloodRequest request) => [
