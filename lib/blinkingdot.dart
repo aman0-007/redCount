@@ -6,14 +6,15 @@ class BlinkingDot extends StatefulWidget {
 
   const BlinkingDot({
     required this.size,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   _BlinkingDotState createState() => _BlinkingDotState();
 }
 
-class _BlinkingDotState extends State<BlinkingDot> with SingleTickerProviderStateMixin {
+class _BlinkingDotState extends State<BlinkingDot>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   late final Animation<Color?> _animation;
 
@@ -63,14 +64,15 @@ class BlinkingText extends StatefulWidget {
   const BlinkingText({
     required this.text,
     required this.style,
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   _BlinkingTextState createState() => _BlinkingTextState();
 }
 
-class _BlinkingTextState extends State<BlinkingText> with SingleTickerProviderStateMixin {
+class _BlinkingTextState extends State<BlinkingText>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
   late final Animation<Color?> _animation;
 

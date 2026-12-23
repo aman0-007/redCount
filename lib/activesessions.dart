@@ -15,18 +15,19 @@ class Activesessions extends StatefulWidget {
 
 class _ActivesessionsState extends State<Activesessions> {
   Position _userPosition = Position(
-    latitude: 0.0,
-    longitude: 0.0,
-    timestamp: DateTime.now(),
-    altitude: 0.0,
-    accuracy: 0.0,
-    heading: 0.0,
-    speed: 0.0,
-    speedAccuracy: 0.0, altitudeAccuracy: 0.0, headingAccuracy: 0.0
-  );
+      latitude: 0.0,
+      longitude: 0.0,
+      timestamp: DateTime.now(),
+      altitude: 0.0,
+      accuracy: 0.0,
+      heading: 0.0,
+      speed: 0.0,
+      speedAccuracy: 0.0,
+      altitudeAccuracy: 0.0,
+      headingAccuracy: 0.0);
 
   late Future<List<Map<String, dynamic>>> _sessionsFuture;
-  Set<String> _appliedSessions = Set<String>(); // To track applied sessions
+  final Set<String> _appliedSessions = <String>{}; // To track applied sessions
 
   @override
   void initState() {
@@ -37,7 +38,8 @@ class _ActivesessionsState extends State<Activesessions> {
 
   Future<void> _getUserLocation() async {
     try {
-      Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high);
       if (mounted) {
         setState(() {
           _userPosition = position;
@@ -65,7 +67,10 @@ class _ActivesessionsState extends State<Activesessions> {
       final userDoc = firestore.collection('users').doc(currentUser.uid);
       final userSnap = await userDoc.get();
       final userData = userSnap.data();
-      Map<String, dynamic> userDonations = userData != null && userData.containsKey('donations') ? userData['donations'] : {};
+      Map<String, dynamic> userDonations =
+          userData != null && userData.containsKey('donations')
+              ? userData['donations']
+              : {};
 
       // Step 2: Fetch sessions from each hospital
       for (var hospitalDoc in hospitalsSnapshot.docs) {
@@ -76,21 +81,25 @@ class _ActivesessionsState extends State<Activesessions> {
             .collection('hospital')
             .doc(hospitalId)
             .collection('sessions')
-            .where('status', isEqualTo: 'on') // Filter sessions with status 'on'
+            .where('status',
+                isEqualTo: 'on') // Filter sessions with status 'on'
             .get();
 
         // Map sessions data
-        final List<Future<Map<String, dynamic>>> sessionFutures = sessionsSnapshot.docs.map((doc) async {
+        final List<Future<Map<String, dynamic>>> sessionFutures =
+            sessionsSnapshot.docs.map((doc) async {
           final data = doc.data();
 
           final geoPoint = data['currentPosition'] as GeoPoint;
           final sessionName = data['name'];
-          final sessionKey = '${hospitalId}_${sessionName}';
+          final sessionKey = '${hospitalId}_$sessionName';
           bool isApplied = false;
           String operation = 'apply'; // Default to apply
 
           // Check if session is applied
-          if (userDonations.containsKey(sessionKey) && (userDonations[sessionKey]['donationStatus'] == 'pending' || userDonations[sessionKey]['donationStatus'] == 'donated'  )) {
+          if (userDonations.containsKey(sessionKey) &&
+              (userDonations[sessionKey]['donationStatus'] == 'pending' ||
+                  userDonations[sessionKey]['donationStatus'] == 'donated')) {
             isApplied = true;
             operation = 'applied';
           }
@@ -127,13 +136,16 @@ class _ActivesessionsState extends State<Activesessions> {
     }
   }
 
-  double _calculateDistance(double startLatitude, double startLongitude, double endLatitude, double endLongitude) {
+  double _calculateDistance(double startLatitude, double startLongitude,
+      double endLatitude, double endLongitude) {
     const int earthRadius = 6371; // Radius of the earth in km
     double latDistance = _toRadians(endLatitude - startLatitude);
     double lonDistance = _toRadians(endLongitude - startLongitude);
     double a = sin(latDistance / 2) * sin(latDistance / 2) +
-        cos(_toRadians(startLatitude)) * cos(_toRadians(endLatitude)) *
-            sin(lonDistance / 2) * sin(lonDistance / 2);
+        cos(_toRadians(startLatitude)) *
+            cos(_toRadians(endLatitude)) *
+            sin(lonDistance / 2) *
+            sin(lonDistance / 2);
     double c = 2 * atan2(sqrt(a), sqrt(1 - a));
     double distance = earthRadius * c; // Distance in km
     return distance;
@@ -147,8 +159,11 @@ class _ActivesessionsState extends State<Activesessions> {
     final now = DateTime.now();
 
     // Check if the current date is the same as or after the session date
-    bool isSameOrAfterDate = now.isAfter(DateTime(date.year, date.month, date.day)) ||
-        (now.year == date.year && now.month == date.month && now.day == date.day);
+    bool isSameOrAfterDate =
+        now.isAfter(DateTime(date.year, date.month, date.day)) ||
+            (now.year == date.year &&
+                now.month == date.month &&
+                now.day == date.day);
 
     // Check if the current time is after the session start time
     bool isAfterStartTime = now.isAfter(startTime);
@@ -160,7 +175,6 @@ class _ActivesessionsState extends State<Activesessions> {
     }
   }
 
-
   Future<void> _saveDonationData(Map<String, dynamic> session) async {
     try {
       final firestore = FirebaseFirestore.instance;
@@ -170,14 +184,16 @@ class _ActivesessionsState extends State<Activesessions> {
       }
 
       // Fetch current user details from the 'users' collection
-      final userDoc = await firestore.collection('users').doc(currentUser.uid).get();
+      final userDoc =
+          await firestore.collection('users').doc(currentUser.uid).get();
       final userData = userDoc.data();
       if (userData == null) {
         throw Exception('User data not found');
       }
 
       // Fetch hospital details from the 'hospital' collection
-      final hospitalDoc = await firestore.collection('hospital').doc(session['hosId']).get();
+      final hospitalDoc =
+          await firestore.collection('hospital').doc(session['hosId']).get();
       final hospitalData = hospitalDoc.data();
       if (hospitalData == null) {
         throw Exception('Hospital data not found');
@@ -234,13 +250,13 @@ class _ActivesessionsState extends State<Activesessions> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15), // Rounded corners
         ),
-        title: Text(
+        title: const Text(
           'Donate at this Camp',
           style: TextStyle(
             color: Colors.black, // Title color
           ),
         ),
-        content: Text(
+        content: const Text(
           'Do you want to donate at this camp?',
           style: TextStyle(
             color: Colors.black, // Content color
@@ -249,7 +265,7 @@ class _ActivesessionsState extends State<Activesessions> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(
+            child: const Text(
               'No',
               style: TextStyle(
                 color: Colors.red, // No button text color
@@ -264,29 +280,29 @@ class _ActivesessionsState extends State<Activesessions> {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red, // Red color button
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10), // Rounded button corners
+                borderRadius:
+                    BorderRadius.circular(10), // Rounded button corners
               ),
             ),
-            child: Text('Yes'),
+            child: const Text('Yes'),
           ),
         ],
       ),
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.redAccent,
-        title: Text(
+        title: const Text(
           'Active Camps',
           style: TextStyle(color: Colors.black),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -296,22 +312,21 @@ class _ActivesessionsState extends State<Activesessions> {
           future: _sessionsFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator());
             } else if (snapshot.hasError) {
-              return Center(child: Text('Error fetching sessions'));
+              return const Center(child: Text('Error fetching sessions'));
             } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-              return Center(child: Text('No active sessions found'));
+              return const Center(child: Text('No active sessions found'));
             } else {
               final sessions = snapshot.data!;
               return ListView.builder(
-                padding: EdgeInsets.all(8.0),
+                padding: const EdgeInsets.all(8.0),
                 itemCount: sessions.length,
                 itemBuilder: (context, index) {
                   final session = sessions[index];
                   return _buildSessionCard(session);
                 },
               );
-
             }
           },
         ),
@@ -323,13 +338,13 @@ class _ActivesessionsState extends State<Activesessions> {
     final sessionPosition = session['currentPosition'] as GeoPoint;
     final distance = _userPosition != null
         ? _calculateDistance(
-      _userPosition.latitude,
-      _userPosition.longitude,
-      sessionPosition.latitude,
-      sessionPosition.longitude,
-    )
+            _userPosition.latitude,
+            _userPosition.longitude,
+            sessionPosition.latitude,
+            sessionPosition.longitude,
+          )
         : 0;
-    final status = _getSessionStatus(session['startTime'],session['date']);
+    final status = _getSessionStatus(session['startTime'], session['date']);
     final isApplied = session['isApplied'];
     final operation = session['operation'];
 
@@ -347,12 +362,13 @@ class _ActivesessionsState extends State<Activesessions> {
               color: Colors.grey.withOpacity(0.2),
               spreadRadius: 2,
               blurRadius: 6,
-              offset: Offset(0, 4), // Change shadow position for better effect
+              offset: const Offset(
+                  0, 4), // Change shadow position for better effect
             ),
           ],
         ),
-        padding: EdgeInsets.all(16.0),
-        margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+        padding: const EdgeInsets.all(16.0),
+        margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -362,7 +378,7 @@ class _ActivesessionsState extends State<Activesessions> {
                 Expanded(
                   child: Text(
                     session['name'] ?? '',
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                       color: Colors.black87,
@@ -372,21 +388,21 @@ class _ActivesessionsState extends State<Activesessions> {
                 Row(
                   children: [
                     if (status == 'Live')
-                      BlinkingDot(size: 10.0)
+                      const BlinkingDot(size: 10.0)
                     else
                       Container(
                         width: 10.0,
                         height: 10.0,
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           color: Colors.transparent,
                           shape: BoxShape.circle,
                         ),
                       ),
-                    SizedBox(width: 6.0),
+                    const SizedBox(width: 6.0),
                     if (status == 'Live')
                       BlinkingText(
                         text: status,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                           color: Colors.red,
@@ -395,7 +411,7 @@ class _ActivesessionsState extends State<Activesessions> {
                     else
                       Text(
                         status,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.black54,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
@@ -405,11 +421,11 @@ class _ActivesessionsState extends State<Activesessions> {
                 ),
               ],
             ),
-            SizedBox(height: 12.0),
+            const SizedBox(height: 12.0),
             RichText(
               text: TextSpan(
                 children: [
-                  TextSpan(
+                  const TextSpan(
                     text: 'Address: ',
                     style: TextStyle(
                       color: Colors.black87,
@@ -426,11 +442,11 @@ class _ActivesessionsState extends State<Activesessions> {
                 ],
               ),
             ),
-            SizedBox(height: 8.0),
+            const SizedBox(height: 8.0),
             RichText(
               text: TextSpan(
                 children: [
-                  TextSpan(
+                  const TextSpan(
                     text: 'Landmark: ',
                     style: TextStyle(
                       color: Colors.black87,
@@ -447,11 +463,11 @@ class _ActivesessionsState extends State<Activesessions> {
                 ],
               ),
             ),
-            SizedBox(height: 8.0),
+            const SizedBox(height: 8.0),
             RichText(
               text: TextSpan(
                 children: [
-                  TextSpan(
+                  const TextSpan(
                     text: 'Date: ',
                     style: TextStyle(
                       color: Colors.black87,
@@ -468,11 +484,11 @@ class _ActivesessionsState extends State<Activesessions> {
                 ],
               ),
             ),
-            SizedBox(height: 8.0),
+            const SizedBox(height: 8.0),
             RichText(
               text: TextSpan(
                 children: [
-                  TextSpan(
+                  const TextSpan(
                     text: 'Start Time: ',
                     style: TextStyle(
                       color: Colors.black87,
@@ -489,11 +505,11 @@ class _ActivesessionsState extends State<Activesessions> {
                 ],
               ),
             ),
-            SizedBox(height: 8.0),
+            const SizedBox(height: 8.0),
             RichText(
               text: TextSpan(
                 children: [
-                  TextSpan(
+                  const TextSpan(
                     text: 'Distance: ',
                     style: TextStyle(
                       color: Colors.black87,
@@ -510,22 +526,21 @@ class _ActivesessionsState extends State<Activesessions> {
                 ],
               ),
             ),
-            SizedBox(height: 12.0),
+            const SizedBox(height: 12.0),
             ElevatedButton(
               onPressed: operation == 'applied'
                   ? null // Applied, so no onPressed function
                   : () => _showDonationDialog(session),
               style: ElevatedButton.styleFrom(
-                backgroundColor: operation == 'applied'
-                    ? Colors.grey
-                    : Colors.redAccent,
+                backgroundColor:
+                    operation == 'applied' ? Colors.grey : Colors.redAccent,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.0),
                 ),
               ),
               child: Text(
                 operation == 'applied' ? 'Applied' : 'Apply',
-                style: TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: 16),
               ),
             ),
           ],
@@ -533,5 +548,4 @@ class _ActivesessionsState extends State<Activesessions> {
       ),
     );
   }
-
 }

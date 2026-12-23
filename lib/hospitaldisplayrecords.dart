@@ -34,7 +34,8 @@ class _DisplayrecordsState extends State<Displayrecords> {
           .collection('hospital')
           .doc(currentUser.uid) // Using the current user's ID as hosId
           .collection('sessions')
-          .doc(widget.sessionName) // Using the session name passed from the previous page
+          .doc(widget
+              .sessionName) // Using the session name passed from the previous page
           .get();
 
       if (!sessionDoc.exists) {
@@ -54,7 +55,8 @@ class _DisplayrecordsState extends State<Displayrecords> {
         return donor['status'] == 'accepted'; // Adjust status condition here
       }).toList();
 
-      return filteredDonors.cast<Map<String, dynamic>>(); // Ensure proper casting
+      return filteredDonors
+          .cast<Map<String, dynamic>>(); // Ensure proper casting
     } catch (e) {
       print('Error fetching session data: $e');
       return [];
@@ -65,7 +67,7 @@ class _DisplayrecordsState extends State<Displayrecords> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Donor Records'),
+        title: const Text('Donor Records'),
         backgroundColor: Colors.red,
       ),
       body: Container(
@@ -78,17 +80,20 @@ class _DisplayrecordsState extends State<Displayrecords> {
                 future: _sessionFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator());
                   } else if (snapshot.hasError) {
                     return Center(child: Text('Error: ${snapshot.error}'));
                   } else if (snapshot.data == null || snapshot.data!.isEmpty) {
-                    return Text('Total Donors: 0', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold));
+                    return const Text('Total Donors: 0',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold));
                   } else {
                     final filteredDonors = snapshot.data!;
 
                     return Text(
                       'Total Donors: ${filteredDonors.length}',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold),
                     );
                   }
                 },
@@ -108,11 +113,12 @@ class _DisplayrecordsState extends State<Displayrecords> {
                     });
                   },
                   decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.search, color: Colors.grey.withOpacity(0.7)),
+                    prefixIcon:
+                        Icon(Icons.search, color: Colors.grey.withOpacity(0.7)),
                     hintText: 'Search',
                     hintStyle: TextStyle(color: Colors.grey.withOpacity(0.7)),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 12.0),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12.0),
                   ),
                 ),
               ),
@@ -122,18 +128,21 @@ class _DisplayrecordsState extends State<Displayrecords> {
                 future: _sessionFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator());
                   } else if (snapshot.hasError) {
                     return Center(child: Text('Error: ${snapshot.error}'));
                   } else if (snapshot.data == null || snapshot.data!.isEmpty) {
-                    return Center(child: Text('No donor records found.'));
+                    return const Center(child: Text('No donor records found.'));
                   } else {
                     final filteredDonors = snapshot.data!;
 
                     final displayedDonors = filteredDonors.where((donor) {
-                      final name = (donor['name'] as String?)?.toLowerCase() ?? '';
-                      final email = (donor['email'] as String?)?.toLowerCase() ?? '';
-                      return name.contains(searchQuery) || email.contains(searchQuery);
+                      final name =
+                          (donor['name'] as String?)?.toLowerCase() ?? '';
+                      final email =
+                          (donor['email'] as String?)?.toLowerCase() ?? '';
+                      return name.contains(searchQuery) ||
+                          email.contains(searchQuery);
                     }).toList();
 
                     return ListView.builder(
@@ -142,22 +151,29 @@ class _DisplayrecordsState extends State<Displayrecords> {
                         final donor = displayedDonors[index];
 
                         return Card(
-                          margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
-                          color: Colors.white, // Set ListTile card color to white
+                          margin: const EdgeInsets.symmetric(
+                              vertical: 8.0, horizontal: 16.0),
+                          color:
+                              Colors.white, // Set ListTile card color to white
                           child: ListTile(
-                            contentPadding: EdgeInsets.all(16.0),
+                            contentPadding: const EdgeInsets.all(16.0),
                             title: Text(
                               donor['name'] ?? 'Unknown',
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
                             ),
                             subtitle: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Email: ${donor['email'] ?? 'Not provided'}'),
-                                Text('Phone: ${donor['phone'] ?? 'Not provided'}'),
-                                Text('Blood Group: ${donor['bloodGroup'] ?? 'Not provided'}'),
+                                Text(
+                                    'Email: ${donor['email'] ?? 'Not provided'}'),
+                                Text(
+                                    'Phone: ${donor['phone'] ?? 'Not provided'}'),
+                                Text(
+                                    'Blood Group: ${donor['bloodGroup'] ?? 'Not provided'}'),
                                 Text('DOB: ${donor['dob'] ?? 'Not provided'}'),
-                                Text('Gender: ${donor['gender'] ?? 'Not provided'}'),
+                                Text(
+                                    'Gender: ${donor['gender'] ?? 'Not provided'}'),
                               ],
                             ),
                           ),

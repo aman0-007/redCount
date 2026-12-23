@@ -3,7 +3,7 @@ import 'package:blood_donor/startsessionpage.dart';
 import 'package:flutter/material.dart';
 
 class Hospitalcamps extends StatefulWidget {
-  const Hospitalcamps({Key? key}) : super(key: key);
+  const Hospitalcamps({super.key});
 
   @override
   State<Hospitalcamps> createState() => _HospitalcampsState();
@@ -30,7 +30,8 @@ class _HospitalcampsState extends State<Hospitalcamps> {
               onTap: () {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => const Startsessionpage()),
+                  MaterialPageRoute(
+                      builder: (context) => const Startsessionpage()),
                 );
               },
               child: Card(
@@ -45,7 +46,7 @@ class _HospitalcampsState extends State<Hospitalcamps> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.redAccent, width: 2),
                   ),
-                  child: Center(
+                  child: const Center(
                     child: Text(
                       "Start Session",
                       style: TextStyle(
@@ -64,7 +65,8 @@ class _HospitalcampsState extends State<Hospitalcamps> {
               onTap: () {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => const Hospitalactivesessions()),
+                  MaterialPageRoute(
+                      builder: (context) => const Hospitalactivesessions()),
                 );
               },
               child: Card(
@@ -79,7 +81,7 @@ class _HospitalcampsState extends State<Hospitalcamps> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.redAccent, width: 2),
                   ),
-                  child: Center(
+                  child: const Center(
                     child: Text(
                       "Live Session",
                       style: TextStyle(

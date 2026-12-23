@@ -17,7 +17,8 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   TextEditingController dobController = TextEditingController();
   TextEditingController genderController = TextEditingController();
 
@@ -52,14 +53,14 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
   }
 
   bool _validateEmail(String email) {
-    RegExp emailRegExp = RegExp(
-        r'^[a-zA-Z0-9._%+-]+@(gmail\.com|outlook\.com|ves\.ac\.in)$');
+    RegExp emailRegExp =
+        RegExp(r'^[a-zA-Z0-9._%+-]+@(gmail\.com|outlook\.com|ves\.ac\.in)$');
     return emailRegExp.hasMatch(email);
   }
 
   bool _validatePassword(String password) {
-    RegExp passwordRegExp = RegExp(
-        r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*])(.{8,})$');
+    RegExp passwordRegExp =
+        RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*])(.{8,})$');
     return passwordRegExp.hasMatch(password);
   }
 
@@ -70,7 +71,9 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const SizedBox(height: 25,),
+            const SizedBox(
+              height: 25,
+            ),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 40),
               child: Row(
@@ -91,7 +94,7 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(left: 40,top: 40),
+                  padding: EdgeInsets.only(left: 40, top: 40),
                   child: Text(
                     "Name",
                     style: TextStyle(
@@ -113,7 +116,7 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(left: 40,top: 30),
+                  padding: EdgeInsets.only(left: 40, top: 30),
                   child: Text(
                     "Gender",
                     style: TextStyle(
@@ -125,14 +128,16 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 34,),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 34,
+              ),
               child: Row(
                 children: [
                   GestureDetector(
                     onTap: () {
                       setState(() {
                         selectedGender = 'Male';
-                        genderController.text= 'Male';
+                        genderController.text = 'Male';
                       });
                     },
                     child: Container(
@@ -141,7 +146,9 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                       margin: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: selectedGender == 'Male' ? Colors.red.withOpacity(0.5) : Colors.grey,
+                          color: selectedGender == 'Male'
+                              ? Colors.red.withOpacity(0.5)
+                              : Colors.grey,
                           width: 1.5,
                         ),
                         borderRadius: BorderRadius.circular(8),
@@ -150,7 +157,9 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                         child: Text(
                           'Male',
                           style: TextStyle(
-                            color: selectedGender == 'Male' ? Colors.red.withOpacity(0.8) : Colors.grey,
+                            color: selectedGender == 'Male'
+                                ? Colors.red.withOpacity(0.8)
+                                : Colors.grey,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -170,7 +179,9 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                       margin: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: selectedGender == 'Female' ? Colors.red.withOpacity(0.5) : Colors.grey,
+                          color: selectedGender == 'Female'
+                              ? Colors.red.withOpacity(0.5)
+                              : Colors.grey,
                           width: 1.5,
                         ),
                         borderRadius: BorderRadius.circular(8),
@@ -179,7 +190,9 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                         child: Text(
                           'Female',
                           style: TextStyle(
-                            color: selectedGender == 'Female' ? Colors.red.withOpacity(0.8) : Colors.grey,
+                            color: selectedGender == 'Female'
+                                ? Colors.red.withOpacity(0.8)
+                                : Colors.grey,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -189,7 +202,9 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                 ],
               ),
             ),
-            SizedBox(height: 15,),
+            const SizedBox(
+              height: 15,
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40),
               child: Column(
@@ -209,7 +224,7 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                         setState(() {
                           selectedDOB = pickedDate;
                           dobController.text =
-                          "${selectedDOB!.day}/${selectedDOB!.month}/${selectedDOB!.year}";
+                              "${selectedDOB!.day}/${selectedDOB!.month}/${selectedDOB!.year}";
                         });
                       }
                     },
@@ -219,7 +234,9 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
                         border: Border.all(
-                          color: selectedDOB != null ? Colors.red.withOpacity(0.5) : Colors.grey,
+                          color: selectedDOB != null
+                              ? Colors.red.withOpacity(0.5)
+                              : Colors.grey,
                           width: 1.5,
                         ),
                         borderRadius: BorderRadius.circular(8),
@@ -232,7 +249,9 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                                 ? "${selectedDOB!.day}/${selectedDOB!.month}/${selectedDOB!.year}"
                                 : 'Select Date',
                             style: TextStyle(
-                              color: selectedDOB != null ? Colors.red.withOpacity(0.8) : Colors.grey,
+                              color: selectedDOB != null
+                                  ? Colors.red.withOpacity(0.8)
+                                  : Colors.grey,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -258,7 +277,8 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
                   child: Container(
                     width: double.infinity,
                     height: 50,
@@ -432,7 +452,7 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                 if (password != confirmPassword) {
                   // Show an error message
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    const SnackBar(
                       content: Text('Passwords do not match'),
                     ),
                   );
@@ -442,7 +462,7 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                 if (!_validateEmail(email)) {
                   // Show an error message
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    const SnackBar(
                       content: Text('Invalid email format'),
                     ),
                   );
@@ -452,27 +472,31 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                 if (!_validatePassword(password)) {
                   // Show an error message
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character'),
+                    const SnackBar(
+                      content: Text(
+                          'Password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character'),
                     ),
                   );
                   return;
                 }
 
-                final FirebaseAuth _auth = FirebaseAuth.instance;
-
+                final FirebaseAuth auth = FirebaseAuth.instance;
 
                 try {
-                  UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+                  UserCredential userCredential =
+                      await auth.createUserWithEmailAndPassword(
                     email: email,
                     password: password,
                   );
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Registration successful')),
                   );
-                  await FirebaseFirestore.instance.collection('users').doc(userCredential.user?.uid).set({
+                  await FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(userCredential.user?.uid)
+                      .set({
                     'email': email,
-                    'name' : name,
+                    'name': name,
                     'dob': dob,
                     'gender': gender,
                     'phone': phone,
@@ -481,17 +505,23 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                     'BloodGroup': bloodGroup,
                     'eligibilityToDonate': "pending",
                   });
-                  await FirebaseFirestore.instance.collection('donors').doc(userCredential.user?.uid).set({});
+                  await FirebaseFirestore.instance
+                      .collection('donors')
+                      .doc(userCredential.user?.uid)
+                      .set({});
                   if (userCredential.user != null) {
                     // Navigate to the next screen
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (context) => NewActivesessions(userId: userCredential.user!.uid,)), // Adjust the route if needed
+                      MaterialPageRoute(
+                          builder: (context) => NewActivesessions(
+                                userId: userCredential.user!.uid,
+                              )), // Adjust the route if needed
                     );
                   } else {
                     // Show an error message
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
+                      const SnackBar(
                         content: Text('Failed to register. Please try again.'),
                       ),
                     );
@@ -503,7 +533,7 @@ class _NewRegisteScreenState extends State<NewRegisteScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF7E0202),
+                backgroundColor: const Color(0xFF7E0202),
                 fixedSize: const Size(350, 50),
               ),
               child: const Text(

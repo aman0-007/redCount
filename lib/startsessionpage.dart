@@ -60,7 +60,8 @@ class _StartsessionpageState extends State<Startsessionpage> {
     if (_startTime != null) {
       TimeOfDay timeOfDay = _startTime!;
       DateTime now = DateTime.now();
-      startTime = DateTime(now.year, now.month, now.day, timeOfDay.hour, timeOfDay.minute);
+      startTime = DateTime(
+          now.year, now.month, now.day, timeOfDay.hour, timeOfDay.minute);
     }
 
     DateTime? date = _selectedDate;
@@ -89,7 +90,7 @@ class _StartsessionpageState extends State<Startsessionpage> {
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Please fill in all required fields.'),
           backgroundColor: Colors.redAccent,
           duration: Duration(seconds: 3),
@@ -104,18 +105,18 @@ class _StartsessionpageState extends State<Startsessionpage> {
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
         backgroundColor: Colors.redAccent,
-        title: Text('Session Details'),
+        title: const Text('Session Details'),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16.0),
         child: Container(
-          padding: EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(16.0),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12.0),
@@ -124,7 +125,7 @@ class _StartsessionpageState extends State<Startsessionpage> {
                 color: Colors.grey.withOpacity(0.2),
                 spreadRadius: 2,
                 blurRadius: 5,
-                offset: Offset(0, 3),
+                offset: const Offset(0, 3),
               ),
             ],
           ),
@@ -136,20 +137,20 @@ class _StartsessionpageState extends State<Startsessionpage> {
                 controller: _nameController,
                 hintText: 'Enter your name',
               ),
-              SizedBox(height: 16.0),
+              const SizedBox(height: 16.0),
               _buildSectionTitle('Email and Contact'),
               _buildTextField(
                 controller: _emailController,
                 hintText: 'Enter your email',
                 keyboardType: TextInputType.emailAddress,
               ),
-              SizedBox(height: 16.0),
+              const SizedBox(height: 16.0),
               _buildTextField(
                 controller: _contactController,
                 hintText: 'Enter your contact number',
                 keyboardType: TextInputType.phone,
               ),
-              SizedBox(height: 16.0),
+              const SizedBox(height: 16.0),
               Row(
                 children: [
                   Expanded(
@@ -162,13 +163,13 @@ class _StartsessionpageState extends State<Startsessionpage> {
                           hintText: 'Enter address',
                           readOnly: true,
                         ),
-                        SizedBox(height: 8.0),
+                        const SizedBox(height: 8.0),
                         ElevatedButton.icon(
                           onPressed: () async {
                             final result = await Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => GetLocation(),
+                                builder: (context) => const GetLocation(),
                               ),
                             );
                             if (result != null) {
@@ -186,17 +187,18 @@ class _StartsessionpageState extends State<Startsessionpage> {
                                   headingAccuracy: 0.0,
                                 );
                                 _selectedAddress = result['selectedAddress'];
-                                _address1Controller.text = result['selectedAddress'];
+                                _address1Controller.text =
+                                    result['selectedAddress'];
                               });
                             }
                           },
-                          icon: Padding(
-                            padding: const EdgeInsets.only(left: 8.0),
-                            child: const Icon(Icons.location_on),
+                          icon: const Padding(
+                            padding: EdgeInsets.only(left: 8.0),
+                            child: Icon(Icons.location_on),
                           ),
-                          label: Padding(
-                            padding: const EdgeInsets.only(right: 8.0),
-                            child: const Text('Select Location'),
+                          label: const Padding(
+                            padding: EdgeInsets.only(right: 8.0),
+                            child: Text('Select Location'),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.redAccent,
@@ -204,13 +206,13 @@ class _StartsessionpageState extends State<Startsessionpage> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.0),
                             ),
-                            padding: EdgeInsets.symmetric(vertical: 12.0),
+                            padding: const EdgeInsets.symmetric(vertical: 12.0),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(width: 16.0),
+                  const SizedBox(width: 16.0),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,7 +227,7 @@ class _StartsessionpageState extends State<Startsessionpage> {
                   ),
                 ],
               ),
-              SizedBox(height: 16.0),
+              const SizedBox(height: 16.0),
               Row(
                 children: [
                   Expanded(
@@ -237,26 +239,29 @@ class _StartsessionpageState extends State<Startsessionpage> {
                           onPressed: () {
                             _selectTime(context);
                           },
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 8.0, right: 8.0),
-                            child: Text(
-                              _startTime != null ? _startTime!.format(context) : 'Select Time',
-                              style: TextStyle(fontSize: 16.0),
-                            ),
-                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.redAccent,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.0),
                             ),
-                            padding: EdgeInsets.symmetric(vertical: 12.0),
+                            padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          ),
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.only(left: 8.0, right: 8.0),
+                            child: Text(
+                              _startTime != null
+                                  ? _startTime!.format(context)
+                                  : 'Select Time',
+                              style: const TextStyle(fontSize: 16.0),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(width: 16.0),
+                  const SizedBox(width: 16.0),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,20 +271,24 @@ class _StartsessionpageState extends State<Startsessionpage> {
                           onPressed: () {
                             _selectDate(context);
                           },
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 8.0, right: 8.0),
-                            child: Text(
-                              _selectedDate != null ? DateFormat('dd-MM-yyyy').format(_selectedDate!) : 'Select Date',
-                              style: TextStyle(fontSize: 16.0),
-                            ),
-                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.redAccent,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8.0),
                             ),
-                            padding: EdgeInsets.symmetric(vertical: 12.0),
+                            padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          ),
+                          child: Padding(
+                            padding:
+                                const EdgeInsets.only(left: 8.0, right: 8.0),
+                            child: Text(
+                              _selectedDate != null
+                                  ? DateFormat('dd-MM-yyyy')
+                                      .format(_selectedDate!)
+                                  : 'Select Date',
+                              style: const TextStyle(fontSize: 16.0),
+                            ),
                           ),
                         ),
                       ],
@@ -287,21 +296,23 @@ class _StartsessionpageState extends State<Startsessionpage> {
                   ),
                 ],
               ),
-              SizedBox(height: 24.0),
+              const SizedBox(height: 24.0),
               Center(
                 child: ElevatedButton(
                   onPressed: () {
                     _startDonationSession();
                   },
-                  child: Text('Start Session', style: TextStyle(fontSize: 18.0)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.redAccent,
                     foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24.0, vertical: 12.0),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                   ),
+                  child: const Text('Start Session',
+                      style: TextStyle(fontSize: 18.0)),
                 ),
               ),
             ],
@@ -316,7 +327,7 @@ class _StartsessionpageState extends State<Startsessionpage> {
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Text(
         title,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 16.0,
           fontWeight: FontWeight.bold,
           color: Colors.redAccent,
@@ -341,7 +352,8 @@ class _StartsessionpageState extends State<Startsessionpage> {
           borderRadius: BorderRadius.circular(8.0),
           borderSide: BorderSide.none,
         ),
-        contentPadding: EdgeInsets.symmetric(vertical: 14.0, horizontal: 12.0),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 14.0, horizontal: 12.0),
       ),
       readOnly: readOnly,
       keyboardType: keyboardType,

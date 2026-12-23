@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 int score = 0;
+
 class Checkeligibility extends StatefulWidget {
   const Checkeligibility({super.key});
   @override
@@ -14,20 +15,26 @@ class Checkeligibility extends StatefulWidget {
 class _CheckeligibilityState extends State<Checkeligibility> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-
   int _currentIndex = 0;
 
   late List<Widget> _containers;
 
   @override
   void initState() {
-
     super.initState();
     _containers = [
-      ContainerOne(onYesPressed: _increaseScoreAndNavigate, onSkipPressed: _decreaseScoreAndNavigate),
-      ContainerTwo(onYesPressed: _increaseScoreAndNavigate, onSkipPressed: _decreaseScoreAndNavigate),
-      ContainerThree(onYesPressed: _increaseScoreAndNavigate, onSkipPressed: _decreaseScoreAndNavigate),
-      ContainerFour(onYesPressed: _increaseScoreAndNavigate, onSkipPressed: _decreaseScoreAndNavigate),
+      ContainerOne(
+          onYesPressed: _increaseScoreAndNavigate,
+          onSkipPressed: _decreaseScoreAndNavigate),
+      ContainerTwo(
+          onYesPressed: _increaseScoreAndNavigate,
+          onSkipPressed: _decreaseScoreAndNavigate),
+      ContainerThree(
+          onYesPressed: _increaseScoreAndNavigate,
+          onSkipPressed: _decreaseScoreAndNavigate),
+      ContainerFour(
+          onYesPressed: _increaseScoreAndNavigate,
+          onSkipPressed: _decreaseScoreAndNavigate),
       ContainerFive(score: score),
     ];
   }
@@ -118,7 +125,10 @@ class _CheckeligibilityState extends State<Checkeligibility> {
             top: 25,
             left: 90,
             child: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,color: Colors.white,),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: Colors.white,
+              ),
               onPressed: _navigateBackward,
             ),
           ),
@@ -126,7 +136,10 @@ class _CheckeligibilityState extends State<Checkeligibility> {
             top: 25,
             right: 90,
             child: IconButton(
-              icon: const Icon(Icons.arrow_forward_ios_rounded,color: Colors.white,),
+              icon: const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: Colors.white,
+              ),
               onPressed: _navigateForward,
             ),
           ),
@@ -137,8 +150,7 @@ class _CheckeligibilityState extends State<Checkeligibility> {
               style: TextStyle(
                   color: Color(0xFFCB0909),
                   fontSize: 19,
-                  fontWeight: FontWeight.bold
-              ),
+                  fontWeight: FontWeight.bold),
             ),
           ),
           Positioned(
@@ -154,7 +166,6 @@ class _CheckeligibilityState extends State<Checkeligibility> {
               child: _containers[_currentIndex],
             ),
           ),
-
 
           /* Positioned(
  top: 130,
@@ -202,22 +213,21 @@ class _CheckeligibilityState extends State<Checkeligibility> {
  child: _containers[_currentIndex],
  ),
  ),*/
-
         ],
       ),
     );
   }
 }
 
-
 class ContainerOne extends StatelessWidget {
   final VoidCallback onYesPressed;
   final VoidCallback onSkipPressed;
 
-  const ContainerOne({super.key,required this.onYesPressed, required this.onSkipPressed});
+  const ContainerOne(
+      {super.key, required this.onYesPressed, required this.onSkipPressed});
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return Positioned(
       top: 130,
       child: Container(
@@ -243,7 +253,7 @@ class ContainerOne extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                    padding: EdgeInsets.only(top: 25.0,bottom: 20.0,left: 20),
+                    padding: EdgeInsets.only(top: 25.0, bottom: 20.0, left: 20),
                     child: Text.rich(
                       TextSpan(
                         children: [
@@ -265,21 +275,21 @@ class ContainerOne extends StatelessWidget {
                           ),
                         ],
                       ),
-                    )
-                ),
+                    )),
               ],
             ),
             Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 50.0,right: 50,top: 30,bottom: 25),
+                    padding: const EdgeInsets.only(
+                        left: 50.0, right: 50, top: 30, bottom: 25),
                     child: ElevatedButton(
                       onPressed: onSkipPressed,
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -289,8 +299,7 @@ class ContainerOne extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -303,11 +312,11 @@ class ContainerOne extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 50.0),
                     child: ElevatedButton(
-                      onPressed:onYesPressed,
+                      onPressed: onYesPressed,
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -317,8 +326,7 @@ class ContainerOne extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -330,18 +338,17 @@ class ContainerOne extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(right: 4.0,bottom: 10),
+                  padding: EdgeInsets.only(right: 4.0, bottom: 10),
                   child: Text(
                     "Skip",
                     style: TextStyle(
                         color: Color(0xFFCB0909),
                         fontWeight: FontWeight.bold,
-                        fontSize: 17
-                    ),
+                        fontSize: 17),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 10.0,bottom: 9),
+                  padding: const EdgeInsets.only(right: 10.0, bottom: 9),
                   child: IconButton(
                     onPressed: onYesPressed,
                     icon: const Icon(Icons.arrow_forward_rounded),
@@ -357,14 +364,14 @@ class ContainerOne extends StatelessWidget {
   }
 }
 
-
 class ContainerTwo extends StatelessWidget {
   final VoidCallback onYesPressed;
   final VoidCallback onSkipPressed;
-  const ContainerTwo({super.key,required this.onYesPressed, required this.onSkipPressed});
+  const ContainerTwo(
+      {super.key, required this.onYesPressed, required this.onSkipPressed});
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return Positioned(
       top: 130,
       child: Container(
@@ -390,7 +397,7 @@ class ContainerTwo extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                    padding: EdgeInsets.only(top: 25.0,bottom: 20.0,left: 20),
+                    padding: EdgeInsets.only(top: 25.0, bottom: 20.0, left: 20),
                     child: Text.rich(
                       TextSpan(
                         children: [
@@ -412,12 +419,11 @@ class ContainerTwo extends StatelessWidget {
                           ),
                         ],
                       ),
-                    )
-                ),
+                    )),
               ],
             ),
             const Padding(
-              padding: EdgeInsets.only(left: 25.0,top: 10),
+              padding: EdgeInsets.only(left: 25.0, top: 10),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
@@ -426,10 +432,8 @@ class ContainerTwo extends StatelessWidget {
                     children: [
                       Text(
                         " * Transmittable disease",
-                        style: TextStyle(
-                            color: Color(0xFF810404),
-                            fontSize: 13
-                        ),
+                        style:
+                            TextStyle(color: Color(0xFF810404), fontSize: 13),
                       ),
                     ],
                   ),
@@ -438,10 +442,8 @@ class ContainerTwo extends StatelessWidget {
                     children: [
                       Text(
                         " * Asthma",
-                        style: TextStyle(
-                            color: Color(0xFF810404),
-                            fontSize: 13
-                        ),
+                        style:
+                            TextStyle(color: Color(0xFF810404), fontSize: 13),
                       ),
                     ],
                   ),
@@ -450,10 +452,8 @@ class ContainerTwo extends StatelessWidget {
                     children: [
                       Text(
                         " * Cardiac arrest",
-                        style: TextStyle(
-                            color: Color(0xFF810404),
-                            fontSize: 13
-                        ),
+                        style:
+                            TextStyle(color: Color(0xFF810404), fontSize: 13),
                       ),
                     ],
                   ),
@@ -462,10 +462,8 @@ class ContainerTwo extends StatelessWidget {
                     children: [
                       Text(
                         " * Hypertension",
-                        style: TextStyle(
-                            color: Color(0xFF810404),
-                            fontSize: 13
-                        ),
+                        style:
+                            TextStyle(color: Color(0xFF810404), fontSize: 13),
                       ),
                     ],
                   ),
@@ -474,10 +472,8 @@ class ContainerTwo extends StatelessWidget {
                     children: [
                       Text(
                         " * Blood Preasure",
-                        style: TextStyle(
-                            color: Color(0xFF810404),
-                            fontSize: 13
-                        ),
+                        style:
+                            TextStyle(color: Color(0xFF810404), fontSize: 13),
                       ),
                     ],
                   ),
@@ -486,10 +482,8 @@ class ContainerTwo extends StatelessWidget {
                     children: [
                       Text(
                         " * Diabetes",
-                        style: TextStyle(
-                            color: Color(0xFF810404),
-                            fontSize: 13
-                        ),
+                        style:
+                            TextStyle(color: Color(0xFF810404), fontSize: 13),
                       ),
                     ],
                   ),
@@ -498,10 +492,8 @@ class ContainerTwo extends StatelessWidget {
                     children: [
                       Text(
                         " * Cancer",
-                        style: TextStyle(
-                            color: Color(0xFF810404),
-                            fontSize: 13
-                        ),
+                        style:
+                            TextStyle(color: Color(0xFF810404), fontSize: 13),
                       ),
                     ],
                   ),
@@ -512,13 +504,14 @@ class ContainerTwo extends StatelessWidget {
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 50.0,right: 50,top: 30,bottom: 25),
+                    padding: const EdgeInsets.only(
+                        left: 50.0, right: 50, top: 30, bottom: 25),
                     child: ElevatedButton(
                       onPressed: onSkipPressed,
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -528,8 +521,7 @@ class ContainerTwo extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -546,7 +538,7 @@ class ContainerTwo extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -556,8 +548,7 @@ class ContainerTwo extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -569,18 +560,17 @@ class ContainerTwo extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(right: 4.0,bottom: 10),
+                  padding: EdgeInsets.only(right: 4.0, bottom: 10),
                   child: Text(
                     "Skip",
                     style: TextStyle(
                         color: Color(0xFFCB0909),
                         fontWeight: FontWeight.bold,
-                        fontSize: 17
-                    ),
+                        fontSize: 17),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 10.0,bottom: 9),
+                  padding: const EdgeInsets.only(right: 10.0, bottom: 9),
                   child: IconButton(
                     onPressed: onYesPressed,
                     icon: const Icon(Icons.arrow_forward_rounded),
@@ -596,14 +586,14 @@ class ContainerTwo extends StatelessWidget {
   }
 }
 
-
 class ContainerThree extends StatelessWidget {
   final VoidCallback onYesPressed;
   final VoidCallback onSkipPressed;
-  const ContainerThree({super.key,required this.onYesPressed, required this.onSkipPressed});
+  const ContainerThree(
+      {super.key, required this.onYesPressed, required this.onSkipPressed});
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return Positioned(
       top: 130,
       child: Container(
@@ -629,7 +619,7 @@ class ContainerThree extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                    padding: EdgeInsets.only(top: 25.0,bottom: 20.0,left: 20),
+                    padding: EdgeInsets.only(top: 25.0, bottom: 20.0, left: 20),
                     child: Text.rich(
                       TextSpan(
                         children: [
@@ -651,21 +641,21 @@ class ContainerThree extends StatelessWidget {
                           ),
                         ],
                       ),
-                    )
-                ),
+                    )),
               ],
             ),
             Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 50.0,right: 50,top: 30,bottom: 25),
+                    padding: const EdgeInsets.only(
+                        left: 50.0, right: 50, top: 30, bottom: 25),
                     child: ElevatedButton(
                       onPressed: onSkipPressed,
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -675,8 +665,7 @@ class ContainerThree extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -693,7 +682,7 @@ class ContainerThree extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -703,8 +692,7 @@ class ContainerThree extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -716,18 +704,17 @@ class ContainerThree extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(right: 4.0,bottom: 10),
+                  padding: EdgeInsets.only(right: 4.0, bottom: 10),
                   child: Text(
                     "Skip",
                     style: TextStyle(
                         color: Color(0xFFCB0909),
                         fontWeight: FontWeight.bold,
-                        fontSize: 17
-                    ),
+                        fontSize: 17),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 10.0,bottom: 9),
+                  padding: const EdgeInsets.only(right: 10.0, bottom: 9),
                   child: IconButton(
                     onPressed: onYesPressed,
                     icon: const Icon(Icons.arrow_forward_rounded),
@@ -743,14 +730,14 @@ class ContainerThree extends StatelessWidget {
   }
 }
 
-
 class ContainerFour extends StatelessWidget {
   final VoidCallback onYesPressed;
   final VoidCallback onSkipPressed;
-  const ContainerFour({super.key,required this.onYesPressed, required this.onSkipPressed});
+  const ContainerFour(
+      {super.key, required this.onYesPressed, required this.onSkipPressed});
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return Positioned(
       top: 130,
       child: Container(
@@ -776,7 +763,7 @@ class ContainerFour extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                    padding: EdgeInsets.only(top: 25.0,bottom: 20.0,left: 20),
+                    padding: EdgeInsets.only(top: 25.0, bottom: 20.0, left: 20),
                     child: Text.rich(
                       TextSpan(
                         children: [
@@ -806,21 +793,21 @@ class ContainerFour extends StatelessWidget {
                           ),
                         ],
                       ),
-                    )
-                ),
+                    )),
               ],
             ),
             Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 50.0,right: 50,top: 30,bottom: 25),
+                    padding: const EdgeInsets.only(
+                        left: 50.0, right: 50, top: 30, bottom: 25),
                     child: ElevatedButton(
                       onPressed: onSkipPressed,
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -830,8 +817,7 @@ class ContainerFour extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -848,7 +834,7 @@ class ContainerFour extends StatelessWidget {
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -858,8 +844,7 @@ class ContainerFour extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -871,18 +856,17 @@ class ContainerFour extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 const Padding(
-                  padding: EdgeInsets.only(right: 4.0,bottom: 10),
+                  padding: EdgeInsets.only(right: 4.0, bottom: 10),
                   child: Text(
                     "Skip",
                     style: TextStyle(
                         color: Color(0xFFCB0909),
                         fontWeight: FontWeight.bold,
-                        fontSize: 17
-                    ),
+                        fontSize: 17),
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right: 10.0,bottom: 9),
+                  padding: const EdgeInsets.only(right: 10.0, bottom: 9),
                   child: IconButton(
                     onPressed: onYesPressed,
                     icon: const Icon(Icons.arrow_forward_rounded),
@@ -898,14 +882,12 @@ class ContainerFour extends StatelessWidget {
   }
 }
 
-
 class ContainerFive extends StatelessWidget {
-
   final int score;
-  const ContainerFive({super.key,required this.score});
+  const ContainerFive({super.key, required this.score});
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return Positioned(
       top: 130,
       child: Container(
@@ -931,7 +913,7 @@ class ContainerFive extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                    padding: EdgeInsets.only(top: 25.0,bottom: 20.0,left: 20),
+                    padding: EdgeInsets.only(top: 25.0, bottom: 20.0, left: 20),
                     child: Text.rich(
                       TextSpan(
                         children: [
@@ -953,32 +935,34 @@ class ContainerFive extends StatelessWidget {
                           ),
                         ],
                       ),
-                    )
-                ),
+                    )),
               ],
             ),
             Row(
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 50.0,right: 50,top: 30,bottom: 25),
+                    padding: const EdgeInsets.only(
+                        left: 50.0, right: 50, top: 30, bottom: 25),
                     child: ElevatedButton(
                       onPressed: () async {
-                        final Authentication _auth = Authentication();
+                        final Authentication auth = Authentication();
                         print(score);
-                        final eligibilityStatus = score >= 4 ? "eligible" : "notEligible";
+                        final eligibilityStatus =
+                            score >= 4 ? "eligible" : "notEligible";
                         await FirebaseFirestore.instance
                             .collection('users')
-                            .doc(_auth.getCurrentUser()?.uid)
+                            .doc(auth.getCurrentUser()?.uid)
                             .update({'eligibilityToDonate': eligibilityStatus});
-                        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const Bottomnavigationpage()));
+                        Navigator.of(context).pushReplacement(MaterialPageRoute(
+                            builder: (_) => const Bottomnavigationpage()));
 
                         //Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
                       },
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -988,8 +972,7 @@ class ContainerFive extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),
@@ -1003,12 +986,13 @@ class ContainerFive extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 50.0),
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const Bottomnavigationpage()));
+                        Navigator.of(context).pushReplacement(MaterialPageRoute(
+                            builder: (_) => const Bottomnavigationpage()));
                       },
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 60),
                         backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2.5),
+                        side: const BorderSide(color: Colors.red, width: 2.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
@@ -1018,8 +1002,7 @@ class ContainerFive extends StatelessWidget {
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
-                            fontSize: 19
-                        ),
+                            fontSize: 19),
                       ),
                     ),
                   ),

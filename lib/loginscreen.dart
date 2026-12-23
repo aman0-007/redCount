@@ -21,12 +21,12 @@ class _LoginScreenState extends State<LoginScreen> {
       backgroundColor: Colors.white,
       body: Center(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 50),
-              Text(
+              const Text(
                 "Welcome Back!",
                 style: TextStyle(
                   color: Color(0xFF7E0202),
@@ -37,10 +37,11 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 30),
               TextField(
                 controller: emailController,
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   labelText: "E-mail/Phone Number",
                   border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                 ),
               ),
               const SizedBox(height: 20),
@@ -49,8 +50,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: _obscureText,
                 decoration: InputDecoration(
                   labelText: "Password",
-                  border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                  border: const OutlineInputBorder(),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscureText ? Icons.visibility : Icons.visibility_off,
@@ -65,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              Align(
+              const Align(
                 alignment: Alignment.centerRight,
                 child: Text(
                   "Forgot password?",
@@ -81,10 +83,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: () {
                   String email = emailController.text;
                   String password = passwordController.text;
-                  _authentication.signInWithEmailAndPassword(context, email, password);
+                  _authentication.signInWithEmailAndPassword(
+                      context, email, password);
                 },
                 style: ElevatedButton.styleFrom(
-                  minimumSize: Size(double.infinity, 50),
+                  minimumSize: const Size(double.infinity, 50),
                   backgroundColor: Colors.red,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(25),
@@ -100,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 30),
-              Text(
+              const Text(
                 "OR",
                 style: TextStyle(
                   color: Colors.grey,
@@ -132,7 +135,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 10),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -164,10 +168,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   GestureDetector(
-                    onTap: (){
+                    onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const RegisteScreen()),
+                        MaterialPageRoute(
+                            builder: (context) => const RegisteScreen()),
                       );
                     },
                     child: const Text(

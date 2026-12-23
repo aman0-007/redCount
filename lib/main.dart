@@ -16,7 +16,7 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({Key? key}) : super(key: key);
+  const MyHomePage({super.key});
 
   @override
   _MyHomePageState createState() => _MyHomePageState();
@@ -49,8 +49,11 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<void> fetchUserData() async {
     User? user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      DocumentSnapshot<Map<String, dynamic>> userData =
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      DocumentSnapshot<Map<String, dynamic>> userData = await FirebaseFirestore
+          .instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
       if (userData.exists) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('userId', user.uid);
@@ -59,7 +62,10 @@ class _MyHomePageState extends State<MyHomePage> {
         await prefs.setString('email', userData['email'] ?? '');
         await prefs.setString('phone', userData['phone'] ?? '');
         await prefs.setString('dob', userData['dob'] ?? '');
-        await prefs.setString('lifeSaved', (userData['lifeSaved'] ?? '').toString()); // Convert number to string
+        await prefs.setString(
+            'lifeSaved',
+            (userData['lifeSaved'] ?? '')
+                .toString()); // Convert number to string
         await prefs.setString('bloodGroup', userData['BloodGroup'] ?? '');
       }
     }
@@ -69,13 +75,14 @@ class _MyHomePageState extends State<MyHomePage> {
     // Simulating a delay for demonstration purposes
     await Future.delayed(const Duration(seconds: 2));
 
-    final Authentication _auth = Authentication();
+    final Authentication auth = Authentication();
 
     // Check Firebase authentication state
-    User? user = _auth.getCurrentUser();
+    User? user = auth.getCurrentUser();
     if (user != null) {
       // User is authenticated, check Firestore for donor status
-      final docRef = FirebaseFirestore.instance.collection('donors').doc(user.uid);
+      final docRef =
+          FirebaseFirestore.instance.collection('donors').doc(user.uid);
       final docSnapshot = await docRef.get();
 
       // Navigate based on donor status
@@ -95,7 +102,8 @@ class _MyHomePageState extends State<MyHomePage> {
       }
     } else {
       // User not authenticated, navigate to login page
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AccountOptionPage()));
+      Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const AccountOptionPage()));
     }
   }
 

@@ -6,7 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 
 class Bloodbanks extends StatefulWidget {
-  const Bloodbanks({Key? key}) : super(key: key);
+  const Bloodbanks({super.key});
 
   @override
   State<Bloodbanks> createState() => _BloodbanksState();
@@ -25,8 +25,10 @@ class _BloodbanksState extends State<Bloodbanks> {
 
   Future<void> _getUserLocation() async {
     try {
-      Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-      if (mounted) { // Check if the widget is still mounted before setting state
+      Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high);
+      if (mounted) {
+        // Check if the widget is still mounted before setting state
         setState(() {
           _userPosition = position;
         });
@@ -38,13 +40,16 @@ class _BloodbanksState extends State<Bloodbanks> {
   }
 
   // Function to calculate distance between two geo points (in kilometers)
-  double _calculateDistance(double startLatitude, double startLongitude, double endLatitude, double endLongitude) {
+  double _calculateDistance(double startLatitude, double startLongitude,
+      double endLatitude, double endLongitude) {
     const int earthRadius = 6371; // Radius of the earth in km
     double latDistance = _toRadians(endLatitude - startLatitude);
     double lonDistance = _toRadians(endLongitude - startLongitude);
     double a = sin(latDistance / 2) * sin(latDistance / 2) +
-        cos(_toRadians(startLatitude)) * cos(_toRadians(endLatitude)) *
-            sin(lonDistance / 2) * sin(lonDistance / 2);
+        cos(_toRadians(startLatitude)) *
+            cos(_toRadians(endLatitude)) *
+            sin(lonDistance / 2) *
+            sin(lonDistance / 2);
     double c = 2 * atan2(sqrt(a), sqrt(1 - a));
     double distance = earthRadius * c; // Distance in km
     return distance;
@@ -60,9 +65,9 @@ class _BloodbanksState extends State<Bloodbanks> {
     if (_userPosition == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text('Loading...'),
+          title: const Text('Loading...'),
         ),
-        body: Center(
+        body: const Center(
           child: CircularProgressIndicator(),
         ),
       );
@@ -73,12 +78,12 @@ class _BloodbanksState extends State<Bloodbanks> {
       appBar: AppBar(
         backgroundColor: Colors.redAccent,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
-        title: Text(
+        title: const Text(
           'Blood Banks',
           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
@@ -109,15 +114,15 @@ class _BloodbanksState extends State<Bloodbanks> {
           ),
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: FirebaseFirestore.instance
-                  .collection('hospital')
-                  .snapshots(),
-              builder: (context, AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot) {
+              stream:
+                  FirebaseFirestore.instance.collection('hospital').snapshots(),
+              builder: (context,
+                  AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(child: CircularProgressIndicator());
+                  return const Center(child: CircularProgressIndicator());
                 }
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return Center(child: Text('No blood banks found.'));
+                  return const Center(child: Text('No blood banks found.'));
                 }
 
                 // Filter blood banks based on search query
@@ -133,9 +138,12 @@ class _BloodbanksState extends State<Bloodbanks> {
                     var bloodbankData = bloodbanks[index].data();
 
                     // Accessing fields assuming they are present in your Firestore document
-                    var name = bloodbankData['name'] as String? ?? 'Name not available';
-                    var location = bloodbankData['email'] as String? ?? 'Email not available';
-                    var geoPoint = bloodbankData['currentPosition'] as GeoPoint?;
+                    var name = bloodbankData['name'] as String? ??
+                        'Name not available';
+                    var location = bloodbankData['email'] as String? ??
+                        'Email not available';
+                    var geoPoint =
+                        bloodbankData['currentPosition'] as GeoPoint?;
                     double hospitalLatitude = geoPoint?.latitude ?? 0.0;
                     double hospitalLongitude = geoPoint?.longitude ?? 0.0;
 
@@ -144,26 +152,28 @@ class _BloodbanksState extends State<Bloodbanks> {
                         _userPosition!.latitude,
                         _userPosition!.longitude,
                         hospitalLatitude,
-                        hospitalLongitude
-                    );
+                        hospitalLongitude);
 
                     // Display blood bank details in ListTile with distance
                     return Card(
-                      margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+                      margin: const EdgeInsets.symmetric(
+                          vertical: 8.0, horizontal: 16.0),
                       elevation: 5.0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12.0),
                       ),
                       child: ListTile(
-                        contentPadding: EdgeInsets.all(16.0),
-                        tileColor: Colors.white, // Set ListTile background color to white
-                        leading: CircleAvatar(
+                        contentPadding: const EdgeInsets.all(16.0),
+                        tileColor: Colors
+                            .white, // Set ListTile background color to white
+                        leading: const CircleAvatar(
                           backgroundColor: Colors.redAccent,
-                          child: Icon(Icons.local_hospital, color: Colors.white),
+                          child:
+                              Icon(Icons.local_hospital, color: Colors.white),
                         ),
                         title: Text(
                           name,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.bold,
                             fontSize: 16.0,
@@ -172,15 +182,17 @@ class _BloodbanksState extends State<Bloodbanks> {
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SizedBox(height: 4.0),
+                            const SizedBox(height: 4.0),
                             Text(
                               location,
-                              style: TextStyle(color: Colors.grey[600], fontSize: 14.0),
+                              style: TextStyle(
+                                  color: Colors.grey[600], fontSize: 14.0),
                             ),
-                            SizedBox(height: 4.0),
+                            const SizedBox(height: 4.0),
                             Text(
                               'Distance: ${distance.toStringAsFixed(2)} km',
-                              style: TextStyle(color: Colors.grey[500], fontSize: 14.0),
+                              style: TextStyle(
+                                  color: Colors.grey[500], fontSize: 14.0),
                             ),
                           ],
                         ),

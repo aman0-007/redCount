@@ -36,7 +36,7 @@ class _HospitaldashboardState extends State<Hospitaldashboard> {
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: GridView(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             crossAxisSpacing: 16.0,
             mainAxisSpacing: 16.0,
@@ -47,13 +47,13 @@ class _HospitaldashboardState extends State<Hospitaldashboard> {
               context,
               "Donation Camps",
               "assets/blooddonationcamp.png",
-              Hospitalcamps(),
+              const Hospitalcamps(),
             ),
             _buildDashboardItem(
               context,
               "Records",
               "assets/blood-type.png",
-              Hospitalrecords(),
+              const Hospitalrecords(),
             ),
           ],
         ),
@@ -62,12 +62,14 @@ class _HospitaldashboardState extends State<Hospitaldashboard> {
         padding: const EdgeInsets.all(16.0),
         child: ElevatedButton(
           onPressed: () {
-            _auth.signOut(context); // Call sign-out function from Authentication class
+            _auth.signOut(
+                context); // Call sign-out function from Authentication class
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.redAccent, // Button color
-            foregroundColor: Colors.white,    // Text color
-            minimumSize: Size(double.infinity, 50), // Increase button width and height
+            foregroundColor: Colors.white, // Text color
+            minimumSize: const Size(
+                double.infinity, 50), // Increase button width and height
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -79,7 +81,8 @@ class _HospitaldashboardState extends State<Hospitaldashboard> {
     );
   }
 
-  Widget _buildDashboardItem(BuildContext context, String title, String imagePath, Widget destination) {
+  Widget _buildDashboardItem(BuildContext context, String title,
+      String imagePath, Widget destination) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -96,7 +99,7 @@ class _HospitaldashboardState extends State<Hospitaldashboard> {
               color: Colors.black.withOpacity(0.1),
               spreadRadius: 1,
               blurRadius: 4,
-              offset: Offset(0, 4),
+              offset: const Offset(0, 4),
             ),
           ],
         ),

@@ -18,7 +18,8 @@ class _TakebloodState extends State<Takeblood> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _searchController = TextEditingController();
 
-  Future<List<Map<String, dynamic>>> _fetchDonorDetails({String? searchQuery}) async {
+  Future<List<Map<String, dynamic>>> _fetchDonorDetails(
+      {String? searchQuery}) async {
     User? currentUser = _auth.currentUser;
     List<Map<String, dynamic>> donorDetails = [];
 
@@ -38,10 +39,8 @@ class _TakebloodState extends State<Takeblood> {
       // Iterate over each donor subdocument
       donors.forEach((donorId, donorData) {
         if (donorData['status'] == 'pending') {
-          donorDetails.add({
-            'id': donorId,
-            ...donorData as Map<String, dynamic>
-          });
+          donorDetails
+              .add({'id': donorId, ...donorData as Map<String, dynamic>});
         }
       });
 
@@ -62,7 +61,8 @@ class _TakebloodState extends State<Takeblood> {
     DateTime birthDate = DateFormat('dd/MM/yyyy').parse(dob);
     int age = DateTime.now().year - birthDate.year;
     if (DateTime.now().month < birthDate.month ||
-        (DateTime.now().month == birthDate.month && DateTime.now().day < birthDate.day)) {
+        (DateTime.now().month == birthDate.month &&
+            DateTime.now().day < birthDate.day)) {
       age--;
     }
     return age >= 18 ? 'Eligible' : 'Not Eligible';
@@ -88,25 +88,25 @@ class _TakebloodState extends State<Takeblood> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.redAccent,
-        title: Text(
+        title: const Text(
           'Donors',
           style: TextStyle(color: Colors.black),
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.of(context).pop(),
         ),
         centerTitle: true,
         actions: [
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: Colors.black),
+            icon: const Icon(Icons.more_vert, color: Colors.black),
             onSelected: (value) {
               if (value == 'close') {
                 _closeSession();
               }
             },
             itemBuilder: (BuildContext context) => [
-              PopupMenuItem<String>(
+              const PopupMenuItem<String>(
                 value: 'close',
                 child: Text('Close Session'),
               ),
@@ -135,11 +135,14 @@ class _TakebloodState extends State<Takeblood> {
                           setState(() {}); // Trigger rebuild on text change
                         },
                         decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.search, color: Colors.grey.withOpacity(0.7)),
+                          prefixIcon: Icon(Icons.search,
+                              color: Colors.grey.withOpacity(0.7)),
                           hintText: 'Search',
-                          hintStyle: TextStyle(color: Colors.grey.withOpacity(0.7)),
+                          hintStyle:
+                              TextStyle(color: Colors.grey.withOpacity(0.7)),
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(vertical: 12.0),
+                          contentPadding:
+                              const EdgeInsets.symmetric(vertical: 12.0),
                         ),
                       ),
                     ),
@@ -152,11 +155,12 @@ class _TakebloodState extends State<Takeblood> {
                 future: _fetchDonorDetails(searchQuery: _searchController.text),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator());
+                    return const Center(child: CircularProgressIndicator());
                   } else if (snapshot.hasError) {
-                    return Center(child: Text('Error fetching donor details'));
+                    return const Center(
+                        child: Text('Error fetching donor details'));
                   } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                    return Center(child: Text('No donors found'));
+                    return const Center(child: Text('No donors found'));
                   }
 
                   List<Map<String, dynamic>> donorDetails = snapshot.data!;
@@ -167,38 +171,48 @@ class _TakebloodState extends State<Takeblood> {
                       String dob = donorDetails[index]['dob'] ?? 'No DOB';
                       String eligibility = _calculateEligibility(dob);
                       String userId = donorDetails[index]['id'];
-                      String bloodGroup = donorDetails[index]['bloodGroup'] ?? 'No Blood Group';
+                      String bloodGroup =
+                          donorDetails[index]['bloodGroup'] ?? 'No Blood Group';
                       String status = donorDetails[index]['status'];
 
                       bool isEligible = eligibility == 'Eligible';
 
                       return Card(
-                        margin: EdgeInsets.symmetric(vertical: 8.0),
+                        margin: const EdgeInsets.symmetric(vertical: 8.0),
                         elevation: 4,
                         child: isEligible
                             ? ListTile(
-                          contentPadding: EdgeInsets.all(16.0),
-                          title: Text(name, style: TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Text('DOB: $dob\nEligibility: $eligibility\nBlood Group: $bloodGroup'),
-                          tileColor: Colors.white,
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => Donorhealthdetails(userId: userId, sessionName: widget.sessionName),
-                              ),
-                            );
-                          },
-                        )
+                                contentPadding: const EdgeInsets.all(16.0),
+                                title: Text(name,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold)),
+                                subtitle: Text(
+                                    'DOB: $dob\nEligibility: $eligibility\nBlood Group: $bloodGroup'),
+                                tileColor: Colors.white,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => Donorhealthdetails(
+                                          userId: userId,
+                                          sessionName: widget.sessionName),
+                                    ),
+                                  );
+                                },
+                              )
                             : Container(
-                          color: Colors.grey[300],
-                          child: ListTile(
-                            contentPadding: EdgeInsets.all(16.0),
-                            title: Text(name, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
-                            subtitle: Text('DOB: $dob\nEligibility: $eligibility\nBlood Group: $bloodGroup'),
-                            onTap: null,
-                          ),
-                        ),
+                                color: Colors.grey[300],
+                                child: ListTile(
+                                  contentPadding: const EdgeInsets.all(16.0),
+                                  title: Text(name,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.grey)),
+                                  subtitle: Text(
+                                      'DOB: $dob\nEligibility: $eligibility\nBlood Group: $bloodGroup'),
+                                  onTap: null,
+                                ),
+                              ),
                       );
                     },
                   );
@@ -212,11 +226,11 @@ class _TakebloodState extends State<Takeblood> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => NewRegisteScreen()),
+            MaterialPageRoute(builder: (context) => const NewRegisteScreen()),
           );
         },
         backgroundColor: Colors.redAccent,
-        child: Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }

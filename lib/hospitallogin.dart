@@ -5,7 +5,7 @@ import 'package:blood_donor/authentication.dart';
 import 'package:blood_donor/loginscreen.dart';
 
 class Hospitallogin extends StatefulWidget {
-  const Hospitallogin({Key? key}) : super(key: key);
+  const Hospitallogin({super.key});
 
   @override
   State<Hospitallogin> createState() => _HospitalloginState();
@@ -16,9 +16,9 @@ class _HospitalloginState extends State<Hospitallogin> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   final TextEditingController _address1Controller = TextEditingController();
-
 
   Position? _currentPosition;
   String _selectedAddress = '';
@@ -27,14 +27,14 @@ class _HospitalloginState extends State<Hospitallogin> {
   bool _obscureConfirmPassword = true;
 
   bool _validateEmail(String email) {
-    RegExp emailRegExp = RegExp(
-        r'^[a-zA-Z0-9._%+-]+@(gmail\.com|outlook\.com|ves\.ac\.in)$');
+    RegExp emailRegExp =
+        RegExp(r'^[a-zA-Z0-9._%+-]+@(gmail\.com|outlook\.com|ves\.ac\.in)$');
     return emailRegExp.hasMatch(email);
   }
 
   bool _validatePassword(String password) {
-    RegExp passwordRegExp = RegExp(
-        r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*])(.{8,})$');
+    RegExp passwordRegExp =
+        RegExp(r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[!@#$&*])(.{8,})$');
     return passwordRegExp.hasMatch(password);
   }
 
@@ -90,14 +90,13 @@ class _HospitalloginState extends State<Hospitallogin> {
             ),
             const SizedBox(height: 10.0),
             Padding(
-              padding: const EdgeInsets.only(
-                  left: 40.0, top: 20.0, right: 40),
+              padding: const EdgeInsets.only(left: 40.0, top: 20.0, right: 40),
               child: ElevatedButton.icon(
                 onPressed: () async {
                   final result = await Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => GetLocation(),
+                      builder: (context) => const GetLocation(),
                     ),
                   );
                   if (result != null) {
@@ -208,7 +207,9 @@ class _HospitalloginState extends State<Hospitallogin> {
                 decoration: InputDecoration(
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                      _obscurePassword
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       color: Colors.grey,
                     ),
                     onPressed: () {
@@ -243,7 +244,9 @@ class _HospitalloginState extends State<Hospitallogin> {
                 decoration: InputDecoration(
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscureConfirmPassword ? Icons.visibility : Icons.visibility_off,
+                      _obscureConfirmPassword
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                       color: Colors.grey,
                     ),
                     onPressed: () {
@@ -275,29 +278,32 @@ class _HospitalloginState extends State<Hospitallogin> {
                             _currentPosition != null &&
                             _selectedAddress.isNotEmpty) {
                           try {
-                            _authentication.registerHospitalWithEmailAndPassword(
-                                context,
-                                name,
-                                email,
-                                password,
-                                _currentPosition!,
-                                _selectedAddress);
+                            _authentication
+                                .registerHospitalWithEmailAndPassword(
+                                    context,
+                                    name,
+                                    email,
+                                    password,
+                                    _currentPosition!,
+                                    _selectedAddress);
                           } catch (e) {
                             print('Error: $e');
                           }
                         } else {
-                          String errorMessage = 'Please correct the following:\n';
+                          String errorMessage =
+                              'Please correct the following:\n';
                           if (!_validateEmail(email)) {
                             errorMessage +=
-                            '- Email should be a valid Gmail, Outlook, or VES domain address.\n';
+                                '- Email should be a valid Gmail, Outlook, or VES domain address.\n';
                           }
                           if (!_validatePassword(password)) {
                             errorMessage +=
-                            '- Password must contain at least 8 characters including at least one uppercase letter, one lowercase letter, one number, and one special character.\n';
+                                '- Password must contain at least 8 characters including at least one uppercase letter, one lowercase letter, one number, and one special character.\n';
                           }
-                          if (_currentPosition == null || _selectedAddress.isEmpty) {
+                          if (_currentPosition == null ||
+                              _selectedAddress.isEmpty) {
                             errorMessage +=
-                            '- Please select a valid location from the map.\n';
+                                '- Please select a valid location from the map.\n';
                           }
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -326,7 +332,7 @@ class _HospitalloginState extends State<Hospitallogin> {
                 ),
               ],
             ),
-            Text(
+            const Text(
               "----------------------------------------------------------   OR   ----------------------------------------------------------",
               style: TextStyle(
                 color: Colors.grey,

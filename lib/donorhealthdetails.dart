@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 class Donorhealthdetails extends StatefulWidget {
   final String userId;
   final String sessionName;
-  const Donorhealthdetails({Key? key, required this.userId, required this.sessionName}) : super(key: key);
+  const Donorhealthdetails(
+      {super.key, required this.userId, required this.sessionName});
 
   @override
   State<Donorhealthdetails> createState() => _DonorhealthdetailsState();
@@ -31,6 +32,7 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
         _hadCancer != null &&
         _hadVaccination != null;
   }
+
   Future<void> _showAdditionalDetailsDialog() async {
     await showDialog(
       context: context,
@@ -40,7 +42,7 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
             borderRadius: BorderRadius.circular(15.0),
           ),
           backgroundColor: Colors.white, // Set background color to white
-          title: Text(
+          title: const Text(
             'Additional Details',
             style: TextStyle(
               fontWeight: FontWeight.bold,
@@ -49,7 +51,8 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
             ),
           ),
           content: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -61,7 +64,7 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
                     });
                   },
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 _buildTextField(
                   label: 'BDC Source',
                   onChanged: (value) {
@@ -70,7 +73,7 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
                     });
                   },
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 _buildTextField(
                   label: 'Reference',
                   onChanged: (value) {
@@ -87,25 +90,24 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: Text(
+              child: const Text(
                 'Cancel',
                 style: TextStyle(color: Colors.redAccent),
               ),
             ),
             ElevatedButton(
               onPressed: () {
-
-
                 Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.redAccent, // Background color for button
+                backgroundColor:
+                    Colors.redAccent, // Background color for button
                 foregroundColor: Colors.white, // Text color for button
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15.0),
                 ),
               ),
-              child: Text('Submit'),
+              child: const Text('Submit'),
             ),
           ],
         );
@@ -120,33 +122,31 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
     return TextField(
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.black54),
+        labelStyle: const TextStyle(color: Colors.black54),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.0),
-          borderSide: BorderSide(color: Colors.black26),
+          borderSide: const BorderSide(color: Colors.black26),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.blue, width: 2.0),
+          borderSide: const BorderSide(color: Colors.blue, width: 2.0),
           borderRadius: BorderRadius.circular(8.0),
         ),
-        contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
       ),
       onChanged: onChanged,
     );
   }
 
-
-
-
   @override
   Widget build(BuildContext context) {
-    void _toggleVerification() {
+    void toggleVerification() {
       setState(() {
         _isVerified = !_isVerified;
       });
     }
 
-    bool _isVerificationComplete() {
+    bool isVerificationComplete() {
       return _areAllQuestionsAnswered() && _isVerified;
     }
 
@@ -171,14 +171,20 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
             child: Column(
               children: [
                 const SizedBox(height: 7.0),
-                Text(
+                const Text(
                   "Questionnaires",
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.black),
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                      color: Colors.black),
                 ),
                 SizedBox(height: deviceHeight * 0.01),
-                Text(
+                const Text(
                   "Fill up the following questionnaires and become a donor",
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey),
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                      color: Colors.grey),
                 ),
                 const Divider(
                   color: Colors.blueGrey,
@@ -188,55 +194,77 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
                 _buildQuestion(
                   question: "Do you have diabetes?",
                   groupValue: _hasDiabetes,
-                  onChanged: (value) => setState(() { _hasDiabetes = value; }),
+                  onChanged: (value) => setState(() {
+                    _hasDiabetes = value;
+                  }),
                 ),
                 const Divider(color: Colors.grey, thickness: 1),
                 _buildQuestion(
-                  question: "Have you ever had problems with your heart or lungs?",
+                  question:
+                      "Have you ever had problems with your heart or lungs?",
                   groupValue: _heartOrLungProblems,
-                  onChanged: (value) => setState(() { _heartOrLungProblems = value; }),
+                  onChanged: (value) => setState(() {
+                    _heartOrLungProblems = value;
+                  }),
                 ),
                 const Divider(color: Colors.grey, thickness: 1),
                 _buildQuestion(
                   question: "In the last 28 days have you had COVID-19?",
                   groupValue: _hadCovid19,
-                  onChanged: (value) => setState(() { _hadCovid19 = value; }),
+                  onChanged: (value) => setState(() {
+                    _hadCovid19 = value;
+                  }),
                 ),
                 const Divider(color: Colors.grey, thickness: 1),
                 _buildQuestion(
-                  question: "Have you ever had a positive test for HIV/AIDS virus?",
+                  question:
+                      "Have you ever had a positive test for HIV/AIDS virus?",
                   groupValue: _hivAidsPositive,
-                  onChanged: (value) => setState(() { _hivAidsPositive = value; }),
+                  onChanged: (value) => setState(() {
+                    _hivAidsPositive = value;
+                  }),
                 ),
                 const Divider(color: Colors.grey, thickness: 1),
                 _buildQuestion(
                   question: "Have you ever had cancer?",
                   groupValue: _hadCancer,
-                  onChanged: (value) => setState(() { _hadCancer = value; }),
+                  onChanged: (value) => setState(() {
+                    _hadCancer = value;
+                  }),
                 ),
                 const Divider(color: Colors.grey, thickness: 1),
                 _buildQuestion(
                   question: "In the last 3 months have you had a vaccination?",
                   groupValue: _hadVaccination,
-                  onChanged: (value) => setState(() { _hadVaccination = value; }),
+                  onChanged: (value) => setState(() {
+                    _hadVaccination = value;
+                  }),
                 ),
                 const Divider(color: Colors.grey, thickness: 1),
                 Padding(
-                  padding: EdgeInsets.only(left: deviceWidth * 0.02, right: deviceWidth * 0.02),
+                  padding: EdgeInsets.only(
+                      left: deviceWidth * 0.02, right: deviceWidth * 0.02),
                   child: Row(
                     children: [
                       GestureDetector(
-                          onTap: _toggleVerification,
-                          child: Image.asset(_isVerified ? "assets/verified.png" : "assets/verify.png")
-                      ),
+                          onTap: toggleVerification,
+                          child: Image.asset(_isVerified
+                              ? "assets/verified.png"
+                              : "assets/verify.png")),
                       SizedBox(width: deviceWidth * 0.007),
-                      Flexible(child: Text("By clicking you agree to our terms and conditions", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold))),
+                      const Flexible(
+                          child: Text(
+                              "By clicking you agree to our terms and conditions",
+                              style: TextStyle(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.bold))),
                     ],
                   ),
                 ),
                 SizedBox(height: deviceHeight * 0.01),
                 Padding(
-                  padding: EdgeInsets.only(left: deviceWidth * 0.02, right: deviceWidth * 0.02),
+                  padding: EdgeInsets.only(
+                      left: deviceWidth * 0.02, right: deviceWidth * 0.02),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -244,82 +272,93 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.redAccent,
                           elevation: 5,
-                          minimumSize: Size(deviceWidth * 0.7, deviceHeight * 0.057),
+                          minimumSize:
+                              Size(deviceWidth * 0.7, deviceHeight * 0.057),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        onPressed: _isVerificationComplete()
+                        onPressed: isVerificationComplete()
                             ? () async {
-                          await _showAdditionalDetailsDialog();
+                                await _showAdditionalDetailsDialog();
 
-                          var currentUser = FirebaseAuth.instance.currentUser;
-                          if (currentUser == null) return;
+                                var currentUser =
+                                    FirebaseAuth.instance.currentUser;
+                                if (currentUser == null) return;
 
-                          // Reference to Firestore
-                          var firestore = FirebaseFirestore.instance;
+                                // Reference to Firestore
+                                var firestore = FirebaseFirestore.instance;
 
-                          // Construct the session ID in the format `${hospitalId}_${sessionName}`
-                          var sessionId = '${currentUser.uid}_${widget.sessionName}';
+                                // Construct the session ID in the format `${hospitalId}_${sessionName}`
+                                var sessionId =
+                                    '${currentUser.uid}_${widget.sessionName}';
 
-                          // Save selected options to sessions collection
-                          await firestore
-                              .collection('hospital')
-                              .doc(currentUser.uid)
-                              .collection('sessions')
-                              .doc(widget.sessionName) // Use sessionName to identify the session
-                              .update({
-                            'donors.${widget.userId}.status': 'accepted',
-                            'donors.${widget.userId}.questions': {
-                              'hasDiabetes': _hasDiabetes,
-                              'heartOrLungProblems': _heartOrLungProblems,
-                              'hadCovid19': _hadCovid19,
-                              'hivAidsPositive': _hivAidsPositive,
-                              'hadCancer': _hadCancer,
-                              'hadVaccination': _hadVaccination,
-                            },
-                            'donors.${widget.userId}.additionalDetails': {
-                              'vesascAutonomous': _vesascAutonomous,
-                              'bdcSource': _bdcSource,
-                              'reference': _reference,
-                            },
-                          });
+                                // Save selected options to sessions collection
+                                await firestore
+                                    .collection('hospital')
+                                    .doc(currentUser.uid)
+                                    .collection('sessions')
+                                    .doc(widget
+                                        .sessionName) // Use sessionName to identify the session
+                                    .update({
+                                  'donors.${widget.userId}.status': 'accepted',
+                                  'donors.${widget.userId}.questions': {
+                                    'hasDiabetes': _hasDiabetes,
+                                    'heartOrLungProblems': _heartOrLungProblems,
+                                    'hadCovid19': _hadCovid19,
+                                    'hivAidsPositive': _hivAidsPositive,
+                                    'hadCancer': _hadCancer,
+                                    'hadVaccination': _hadVaccination,
+                                  },
+                                  'donors.${widget.userId}.additionalDetails': {
+                                    'vesascAutonomous': _vesascAutonomous,
+                                    'bdcSource': _bdcSource,
+                                    'reference': _reference,
+                                  },
+                                });
 
-                          var userDoc = await firestore.collection('users').doc(widget.userId).get();
-                          var userData = userDoc.data();
+                                var userDoc = await firestore
+                                    .collection('users')
+                                    .doc(widget.userId)
+                                    .get();
+                                var userData = userDoc.data();
 
-                          if (userData == null) return;
+                                if (userData == null) return;
 
-                          await firestore
-                              .collection('Donation at VES')
-                              .doc(widget.userId)
-                              .set({
-                            'userId': widget.userId,
-                            'name': userData['name'],
-                            'phone': userData['phone'],
-                            'bloodGroup': userData['BloodGroup'],
-                            'vesascAutonomous': _vesascAutonomous,
-                            'bdcSource': _bdcSource,
-                            'reference': _reference,
-                          });
-                          // Update donation status for user
-                          await firestore
-                              .collection('users')
-                              .doc(widget.userId)
-                              .update({
-                            'donations.$sessionId.donationStatus': 'donated',
-                            'lastDonationDate': FieldValue.serverTimestamp(), // Set the current datetime
-                            'lifeSaved': FieldValue.increment(1) // Increment lifeSaved by 1
-                          });
+                                await firestore
+                                    .collection('Donation at VES')
+                                    .doc(widget.userId)
+                                    .set({
+                                  'userId': widget.userId,
+                                  'name': userData['name'],
+                                  'phone': userData['phone'],
+                                  'bloodGroup': userData['BloodGroup'],
+                                  'vesascAutonomous': _vesascAutonomous,
+                                  'bdcSource': _bdcSource,
+                                  'reference': _reference,
+                                });
+                                // Update donation status for user
+                                await firestore
+                                    .collection('users')
+                                    .doc(widget.userId)
+                                    .update({
+                                  'donations.$sessionId.donationStatus':
+                                      'donated',
+                                  'lastDonationDate': FieldValue
+                                      .serverTimestamp(), // Set the current datetime
+                                  'lifeSaved': FieldValue.increment(
+                                      1) // Increment lifeSaved by 1
+                                });
 
-                          Navigator.of(context).pop();
-                        }
+                                Navigator.of(context).pop();
+                              }
                             : null,
-
-
-                        child: Text(
+                        child: const Text(
                           'Become a donor',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17),
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17),
                         ),
                       ),
                     ],
@@ -340,15 +379,18 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
     required ValueChanged<bool?> onChanged,
   }) {
     return Padding(
-      padding: EdgeInsets.only(left: MediaQuery.of(context).size.width * 0.02, right: MediaQuery.of(context).size.width * 0.02),
+      padding: EdgeInsets.only(
+          left: MediaQuery.of(context).size.width * 0.02,
+          right: MediaQuery.of(context).size.width * 0.02),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             question,
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, color: Colors.grey),
           ),
-          SizedBox(height: 8.0),
+          const SizedBox(height: 8.0),
           Row(
             children: [
               Row(
@@ -359,7 +401,12 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
                     onChanged: onChanged,
                     activeColor: Colors.redAccent,
                   ),
-                  Text("Yes", style: TextStyle(fontWeight: FontWeight.bold, color: groupValue == true ? Colors.redAccent : Colors.grey)),
+                  Text("Yes",
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: groupValue == true
+                              ? Colors.redAccent
+                              : Colors.grey)),
                 ],
               ),
               SizedBox(width: MediaQuery.of(context).size.width * 0.009),
@@ -371,7 +418,12 @@ class _DonorhealthdetailsState extends State<Donorhealthdetails> {
                     onChanged: onChanged,
                     activeColor: Colors.redAccent,
                   ),
-                  Text("No", style: TextStyle(fontWeight: FontWeight.bold, color: groupValue == false ? Colors.redAccent : Colors.grey)),
+                  Text("No",
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: groupValue == false
+                              ? Colors.redAccent
+                              : Colors.grey)),
                 ],
               ),
             ],

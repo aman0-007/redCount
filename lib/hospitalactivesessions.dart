@@ -21,8 +21,8 @@ class _HospitalactivesessionsState extends State<Hospitalactivesessions> {
   }
 
   Future<void> _loadSessions() async {
-    final FirebaseAuth _auth = FirebaseAuth.instance;
-    final hospitalId = _auth.currentUser?.uid;
+    final FirebaseAuth auth = FirebaseAuth.instance;
+    final hospitalId = auth.currentUser?.uid;
     final names = await _fetchSessionNames(hospitalId!);
     setState(() {
       sessionNames = names;
@@ -54,7 +54,7 @@ class _HospitalactivesessionsState extends State<Hospitalactivesessions> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text('Active Sessions'),
+        title: const Text('Active Sessions'),
         backgroundColor: Colors.red, // Customize the AppBar color as needed
       ),
       body: Padding(
@@ -76,11 +76,12 @@ class _HospitalactivesessionsState extends State<Hospitalactivesessions> {
                     });
                   },
                   decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.search, color: Colors.grey.withOpacity(0.7)),
+                    prefixIcon:
+                        Icon(Icons.search, color: Colors.grey.withOpacity(0.7)),
                     hintText: 'Search',
                     hintStyle: TextStyle(color: Colors.grey.withOpacity(0.7)),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(vertical: 12.0),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12.0),
                   ),
                 ),
               ),
@@ -94,17 +95,18 @@ class _HospitalactivesessionsState extends State<Hospitalactivesessions> {
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8.0),
                     child: ListTile(
-                      contentPadding: EdgeInsets.all(16.0),
+                      contentPadding: const EdgeInsets.all(16.0),
                       title: Text(
                         sessionName,
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       tileColor: Colors.white, // Set ListTile background color
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => Takeblood(sessionName: sessionName),
+                            builder: (context) =>
+                                Takeblood(sessionName: sessionName),
                           ),
                         );
                       },

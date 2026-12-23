@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
 class Requestspage extends StatefulWidget {
-  const Requestspage({Key? key}) : super(key: key);
+  const Requestspage({super.key});
 
   @override
   _RequestspageState createState() => _RequestspageState();
@@ -14,11 +14,11 @@ class Requestspage extends StatefulWidget {
 class _RequestspageState extends State<Requestspage> {
   String selectedBloodGroup = '';
   int numberOfUnits = 1;
-  TextEditingController _dateController = TextEditingController();
-  TextEditingController _genderController = TextEditingController();
-  TextEditingController _address1Controller = TextEditingController();
-  TextEditingController _patientNameController = TextEditingController();
-  TextEditingController _mobileController = TextEditingController();
+  final TextEditingController _dateController = TextEditingController();
+  final TextEditingController _genderController = TextEditingController();
+  final TextEditingController _address1Controller = TextEditingController();
+  final TextEditingController _patientNameController = TextEditingController();
+  final TextEditingController _mobileController = TextEditingController();
 
   Position? _currentPosition;
   String _selectedAddress = '';
@@ -50,23 +50,22 @@ class _RequestspageState extends State<Requestspage> {
       'address': _address1Controller.text,
       'patientName': _patientNameController.text,
       'mobile': _mobileController.text,
-      'currentPosition': _currentPosition != null ? {
-        'latitude': _currentPosition!.latitude,
-        'longitude': _currentPosition!.longitude,
-      } : null,
+      'currentPosition': _currentPosition != null
+          ? {
+              'latitude': _currentPosition!.latitude,
+              'longitude': _currentPosition!.longitude,
+            }
+          : null,
       'selectedBloodGroup': selectedBloodGroup,
       'numberOfUnits': numberOfUnits,
       'userId': userId,
-      'solved':'No',
-      'accepted':'No'
+      'solved': 'No',
+      'accepted': 'No'
     };
 
     try {
-
       // Save data to Firestore in the specified structure
-      await FirebaseFirestore.instance
-          .collection('notifications')
-          .add(data);
+      await FirebaseFirestore.instance.collection('notifications').add(data);
 
       // Clear all the controller values
       _dateController.clear();
@@ -83,7 +82,6 @@ class _RequestspageState extends State<Requestspage> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -92,19 +90,21 @@ class _RequestspageState extends State<Requestspage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            padding: EdgeInsets.only(top: 35, left: 16, right: 16, bottom: 15),
+            padding:
+                const EdgeInsets.only(top: 35, left: 16, right: 16, bottom: 15),
             decoration: BoxDecoration(
               color: Colors.redAccent,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
+              borderRadius:
+                  const BorderRadius.vertical(bottom: Radius.circular(15)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.grey.withOpacity(0.5),
                   blurRadius: 4,
-                  offset: Offset(0, 4),
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: Row(
+            child: const Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
@@ -120,25 +120,26 @@ class _RequestspageState extends State<Requestspage> {
           ),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
                     buildInputLabel("Select Patient Name"),
-                    SizedBox(height: 6),
-                    buildInputFieldWithIcon("Patient Name", Icons.person, _patientNameController),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 6),
+                    buildInputFieldWithIcon(
+                        "Patient Name", Icons.person, _patientNameController),
+                    const SizedBox(height: 20),
                     buildInputLabel("Select Blood Group"),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     buildBloodGroupSelector(),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
                     buildInputLabel("Number of Units"),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     buildUnitSlider(),
                     buildSelectedUnitsDisplay(),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14.0),
                       child: ElevatedButton.icon(
@@ -146,7 +147,7 @@ class _RequestspageState extends State<Requestspage> {
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => GetLocation(),
+                              builder: (context) => const GetLocation(),
                             ),
                           );
                           if (result != null) {
@@ -154,7 +155,8 @@ class _RequestspageState extends State<Requestspage> {
                               _currentPosition = Position(
                                 latitude: result['position'].latitude,
                                 longitude: result['position'].longitude,
-                                accuracy: 0.0, // provide an appropriate accuracy value
+                                accuracy:
+                                    0.0, // provide an appropriate accuracy value
                                 altitude: 0.0,
                                 heading: 0.0,
                                 speed: 0.0,
@@ -164,22 +166,27 @@ class _RequestspageState extends State<Requestspage> {
                                 headingAccuracy: 0.0,
                               );
                               _selectedAddress = result['selectedAddress'];
-                              _address1Controller.text = result['selectedAddress'];
+                              _address1Controller.text =
+                                  result['selectedAddress'];
                             });
                           }
                         },
                         icon: const Icon(Icons.location_on),
                         label: const Text('Select Location'),
                         style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all<Color>(Colors.redAccent),
-                          foregroundColor: WidgetStateProperty.all<Color>(Colors.white),
-                          shape: WidgetStateProperty.all<RoundedRectangleBorder>(
+                          backgroundColor:
+                              WidgetStateProperty.all<Color>(Colors.redAccent),
+                          foregroundColor:
+                              WidgetStateProperty.all<Color>(Colors.white),
+                          shape:
+                              WidgetStateProperty.all<RoundedRectangleBorder>(
                             RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(5.0),
                             ),
                           ),
                           padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
-                            const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                            const EdgeInsets.symmetric(
+                                vertical: 12.0, horizontal: 16.0),
                           ),
                           minimumSize: WidgetStateProperty.all<Size>(
                             const Size(double.infinity, 0),
@@ -187,15 +194,17 @@ class _RequestspageState extends State<Requestspage> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
                     buildInputLabel("Enter Address"),
-                    SizedBox(height: 6),
-                    buildInputFieldWithIcon("Address", Icons.location_on, _address1Controller),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 6),
+                    buildInputFieldWithIcon(
+                        "Address", Icons.location_on, _address1Controller),
+                    const SizedBox(height: 20),
                     buildInputLabel("Enter Mobile Number"),
-                    SizedBox(height: 10),
-                    buildMobileFieldWithIcon("Mobile Number", Icons.phone, _mobileController),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 10),
+                    buildMobileFieldWithIcon(
+                        "Mobile Number", Icons.phone, _mobileController),
+                    const SizedBox(height: 20),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -204,21 +213,21 @@ class _RequestspageState extends State<Requestspage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               buildInputLabel("Gender"),
-                              SizedBox(height: 10),
+                              const SizedBox(height: 10),
                               buildGenderDropdown(),
-                              SizedBox(height: 20),
+                              const SizedBox(height: 20),
                             ],
                           ),
                         ),
-                        SizedBox(width: 20),
+                        const SizedBox(width: 20),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               buildInputLabel("Date"),
-                              SizedBox(height: 10),
+                              const SizedBox(height: 10),
                               buildDateField(),
-                              SizedBox(height: 20),
+                              const SizedBox(height: 20),
                             ],
                           ),
                         ),
@@ -229,13 +238,13 @@ class _RequestspageState extends State<Requestspage> {
                         _saveDataToFirestore();
                       },
                       style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 15),
+                        padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
                         backgroundColor: Colors.red,
                       ),
-                      child: Text(
+                      child: const Text(
                         'Submit',
                         style: TextStyle(
                           color: Colors.white,
@@ -257,7 +266,7 @@ class _RequestspageState extends State<Requestspage> {
   Widget buildInputLabel(String label) {
     return Text(
       label,
-      style: TextStyle(
+      style: const TextStyle(
         color: Colors.black,
         fontSize: 17,
         fontWeight: FontWeight.bold,
@@ -265,7 +274,8 @@ class _RequestspageState extends State<Requestspage> {
     );
   }
 
-  Widget buildInputFieldWithIcon(String hintText, IconData icon, TextEditingController controller) {
+  Widget buildInputFieldWithIcon(
+      String hintText, IconData icon, TextEditingController controller) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.grey.withOpacity(0.1),
@@ -303,7 +313,7 @@ class _RequestspageState extends State<Requestspage> {
             buildBloodGroupOption("AB+"),
           ],
         ),
-        SizedBox(height: 10),
+        const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
@@ -331,7 +341,8 @@ class _RequestspageState extends State<Requestspage> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: isSelected ? Colors.white : null,
-          border: Border.all(color: isSelected ? Colors.redAccent : Colors.grey),
+          border:
+              Border.all(color: isSelected ? Colors.redAccent : Colors.grey),
         ),
         child: Center(
           child: Text(
@@ -366,11 +377,11 @@ class _RequestspageState extends State<Requestspage> {
 
   Widget buildSelectedUnitsDisplay() {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       alignment: Alignment.center,
       child: Text(
         '$numberOfUnits unit${numberOfUnits > 1 ? 's' : ''} ',
-        style: TextStyle(
+        style: const TextStyle(
           color: Colors.black,
           fontSize: 16,
           fontWeight: FontWeight.bold,
@@ -379,7 +390,8 @@ class _RequestspageState extends State<Requestspage> {
     );
   }
 
-  Widget buildMobileFieldWithIcon(String hintText, IconData icon, TextEditingController controller) {
+  Widget buildMobileFieldWithIcon(
+      String hintText, IconData icon, TextEditingController controller) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.grey.withOpacity(0.1),
@@ -420,12 +432,12 @@ class _RequestspageState extends State<Requestspage> {
           decoration: InputDecoration(
             hintText: 'DD/MM/YYYY',
             hintStyle: TextStyle(color: Colors.grey.shade700),
-            icon: Icon(Icons.calendar_today, color: Colors.black),
+            icon: const Icon(Icons.calendar_today, color: Colors.black),
             border: InputBorder.none,
           ),
           readOnly: true,
           onTap: () {
-            FocusScope.of(context).requestFocus(new FocusNode());
+            FocusScope.of(context).requestFocus(FocusNode());
 
             showDatePicker(
               context: context,
@@ -434,7 +446,8 @@ class _RequestspageState extends State<Requestspage> {
               lastDate: DateTime.now(),
             ).then((selectedDate) {
               if (selectedDate != null) {
-                _dateController.text = "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
+                _dateController.text =
+                    "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
               }
             });
           },
@@ -453,11 +466,11 @@ class _RequestspageState extends State<Requestspage> {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            Icon(
+            const Icon(
               Icons.person,
               color: Colors.black,
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: DropdownButtonFormField<String>(
                 decoration: InputDecoration(
@@ -465,13 +478,16 @@ class _RequestspageState extends State<Requestspage> {
                   hintStyle: TextStyle(color: Colors.grey.shade700),
                   border: InputBorder.none,
                 ),
-                value: _genderController.text.isNotEmpty ? _genderController.text : null,
+                value: _genderController.text.isNotEmpty
+                    ? _genderController.text
+                    : null,
                 onChanged: (value) {
                   setState(() {
                     _genderController.text = value!;
                   });
                 },
-                items: ['Male', 'Female', 'Other'].map<DropdownMenuItem<String>>((String value) {
+                items: ['Male', 'Female', 'Other']
+                    .map<DropdownMenuItem<String>>((String value) {
                   return DropdownMenuItem<String>(
                     value: value,
                     child: Text(value),

@@ -4,7 +4,9 @@ import 'package:blood_donor/register.dart';
 import 'package:flutter/material.dart';
 
 class AccountOptionPage extends StatefulWidget {
-  const AccountOptionPage({super.key,});
+  const AccountOptionPage({
+    super.key,
+  });
 
   @override
   State<AccountOptionPage> createState() => _AccountOptionPageState();
@@ -45,7 +47,9 @@ class _AccountOptionPageState extends State<AccountOptionPage> {
               ],
             ),
           ),
-          const SizedBox(height: 90,),
+          const SizedBox(
+            height: 90,
+          ),
           Padding(
             padding: const EdgeInsets.all(0),
             child: Image.asset('assets/blood_drop.png'),
@@ -69,24 +73,27 @@ class _AccountOptionPageState extends State<AccountOptionPage> {
               color: Colors.black,
             ),
           ),
-          const SizedBox(height: 40,),
+          const SizedBox(
+            height: 40,
+          ),
           Row(
             children: [
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 70.0),
                   child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
-                      },
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                        backgroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.red,width: 2),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
+                    onPressed: () {
+                      Navigator.of(context).pushReplacement(MaterialPageRoute(
+                          builder: (_) => const LoginScreen()));
+                    },
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.red, width: 2),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
                       ),
+                    ),
                     child: const Text(
                       'Login',
                       style: TextStyle(
@@ -98,7 +105,9 @@ class _AccountOptionPageState extends State<AccountOptionPage> {
               ),
             ],
           ),
-          const SizedBox(height: 10,),
+          const SizedBox(
+            height: 10,
+          ),
           Row(
             children: [
               Expanded(
@@ -106,7 +115,8 @@ class _AccountOptionPageState extends State<AccountOptionPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 70.0),
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisteScreen()));
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => const RegisteScreen()));
                     },
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 50),
@@ -132,7 +142,10 @@ class _AccountOptionPageState extends State<AccountOptionPage> {
             children: [
               SizedBox(
                 width: double.infinity,
-                child: Image.asset("assets/bottomimageaccountpage.png",fit: BoxFit.fitHeight,),
+                child: Image.asset(
+                  "assets/bottomimageaccountpage.png",
+                  fit: BoxFit.fitHeight,
+                ),
               ),
             ],
           )

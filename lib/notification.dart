@@ -14,7 +14,8 @@ class NotificationPage extends StatefulWidget {
   State<NotificationPage> createState() => _NotificationPageState();
 }
 
-class _NotificationPageState extends State<NotificationPage> with TickerProviderStateMixin {
+class _NotificationPageState extends State<NotificationPage>
+    with TickerProviderStateMixin {
   late TabController _tabController;
   final userId = FirebaseAuth.instance.currentUser?.uid;
 
@@ -52,11 +53,14 @@ class _NotificationPageState extends State<NotificationPage> with TickerProvider
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(left: 17.0, top: 16, right: 12),
+                        padding: const EdgeInsets.only(
+                            left: 17.0, top: 16, right: 12),
                         child: GestureDetector(
                           onTap: () {
                             Navigator.of(context).pushReplacement(
-                              MaterialPageRoute(builder: (context) => const Bottomnavigationpage()), // Make sure BottomNavigationPage is defined
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      const Bottomnavigationpage()), // Make sure BottomNavigationPage is defined
                             );
                           },
                           child: const Text(
@@ -111,15 +115,15 @@ class _NotificationPageState extends State<NotificationPage> with TickerProvider
             indicatorColor: Colors.redAccent,
             labelColor: Colors.redAccent,
             unselectedLabelColor: Colors.grey,
-            tabs: [
-              const Tab(text: "Received Requests"),
-              const Tab(text: "My Requests"),
+            tabs: const [
+              Tab(text: "Received Requests"),
+              Tab(text: "My Requests"),
             ],
           ),
           Expanded(
             child: TabBarView(
               controller: _tabController,
-              children: [
+              children: const [
                 ReceivedRequestsPage(),
                 MyRequestsPage(),
               ],
@@ -132,6 +136,8 @@ class _NotificationPageState extends State<NotificationPage> with TickerProvider
 }
 
 class ReceivedRequestsPage extends StatefulWidget {
+  const ReceivedRequestsPage({super.key});
+
   @override
   _ReceivedRequestsPageState createState() => _ReceivedRequestsPageState();
 }
@@ -162,10 +168,8 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
     final selectedBloodGroup = data['selectedBloodGroup'] ?? '';
 
     // Fetch current user details from Firestore
-    final userDoc = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(userId)
-        .get();
+    final userDoc =
+        await FirebaseFirestore.instance.collection('users').doc(userId).get();
 
     if (!userDoc.exists) {
       // Handle case where user details are not found
@@ -197,7 +201,7 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
 
       for (var doc in querySnapshot.docs) {
         var docRef = doc.reference;
-        var docData = doc.data() as Map<String, dynamic>;
+        var docData = doc.data();
 
         // Retrieve the existing donors map or create a new one if it doesn't exist
         Map<String, dynamic> donors = docData['donors'] != null
@@ -239,13 +243,16 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
     }
   }
 
-  double _calculateDistance(double startLatitude, double startLongitude, double endLatitude, double endLongitude) {
+  double _calculateDistance(double startLatitude, double startLongitude,
+      double endLatitude, double endLongitude) {
     const int earthRadius = 6371; // Radius of the earth in km
     double latDistance = _toRadians(endLatitude - startLatitude);
     double lonDistance = _toRadians(endLongitude - startLongitude);
     double a = sin(latDistance / 2) * sin(latDistance / 2) +
-        cos(_toRadians(startLatitude)) * cos(_toRadians(endLatitude)) *
-            sin(lonDistance / 2) * sin(lonDistance / 2);
+        cos(_toRadians(startLatitude)) *
+            cos(_toRadians(endLatitude)) *
+            sin(lonDistance / 2) *
+            sin(lonDistance / 2);
     double c = 2 * atan2(sqrt(a), sqrt(1 - a));
     double distance = earthRadius * c; // Distance in km
     return distance;
@@ -262,9 +269,9 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
     if (userId == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text("Received Requests"),
+          title: const Text("Received Requests"),
         ),
-        body: Center(
+        body: const Center(
           child: Text("User not logged in."),
         ),
       );
@@ -273,40 +280,43 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('notifications')
-            .snapshots(),
+        stream:
+            FirebaseFirestore.instance.collection('notifications').snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return Center(
+            return const Center(
               child: Text("No requests found."),
             );
           }
 
           final documents = snapshot.data!.docs.where((doc) {
             var data = doc.data() as Map<String, dynamic>;
-            return data['userId'] != userId; // Exclude documents with matching userId
+            return data['userId'] !=
+                userId; // Exclude documents with matching userId
           }).toList();
 
           if (documents.isEmpty) {
-            return Center(
+            return const Center(
               child: Text("No requests found."),
             );
           }
 
           return Padding(
-            padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+            padding:
+                const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
             child: ListView.builder(
               itemCount: documents.length,
               itemBuilder: (context, index) {
                 var data = documents[index].data() as Map<String, dynamic>;
 
                 // Extracting location data from the document
-                double currentLatitude = data['currentPosition']?['latitude']?.toDouble() ?? 0.0;
-                double currentLongitude = data['currentPosition']?['longitude']?.toDouble() ?? 0.0;
+                double currentLatitude =
+                    data['currentPosition']?['latitude']?.toDouble() ?? 0.0;
+                double currentLongitude =
+                    data['currentPosition']?['longitude']?.toDouble() ?? 0.0;
                 double distance = _calculateDistance(
                   _userPosition.latitude,
                   _userPosition.longitude,
@@ -315,20 +325,24 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                 );
 
                 // Check if current user ID is in the 'donors' map
-                Map<String, dynamic>? donors = data['donors'] != null ? Map<String, dynamic>.from(data['donors']) : {};
-                bool isAccepted = donors.containsKey(FirebaseAuth.instance.currentUser?.uid);
+                Map<String, dynamic>? donors = data['donors'] != null
+                    ? Map<String, dynamic>.from(data['donors'])
+                    : {};
+                bool isAccepted =
+                    donors.containsKey(FirebaseAuth.instance.currentUser?.uid);
 
-                String statusText = isAccepted ? 'Request Accepted' : 'Request Pending';
+                String statusText =
+                    isAccepted ? 'Request Accepted' : 'Request Pending';
                 Widget statusIcon = isAccepted
-                    ? Icon(Icons.check_circle, color: Colors.green)
-                    : Icon(Icons.cancel, color: Colors.grey);
+                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    : const Icon(Icons.cancel, color: Colors.grey);
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
                           color: Colors.black26,
                           blurRadius: 8.0,
@@ -351,28 +365,28 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                                 children: [
                                   Text(
                                     "${data['patientName'] ?? 'N/A'}",
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Text(
                                     "${data['gender'] ?? 'N/A'}",
-                                    style: TextStyle(fontSize: 14),
+                                    style: const TextStyle(fontSize: 14),
                                   ),
                                 ],
                               ),
                             ),
                             Container(
-                              padding: EdgeInsets.all(10.0),
+                              padding: const EdgeInsets.all(10.0),
                               decoration: BoxDecoration(
                                 color: Colors.redAccent.withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
                                 "${data['selectedBloodGroup'] ?? 'N/A'}",
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: Colors.redAccent,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -381,37 +395,38 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           "${data['address'] ?? 'N/A'}",
-                          style: TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: 16),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           "Number of Units: ${data['numberOfUnits'] ?? 'N/A'}",
-                          style: TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: 16),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           "Distance: ${distance.toStringAsFixed(2)} km",
-                          style: TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: 16),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Row(
                           children: [
-                            Text(
+                            const Text(
                               "Time limit: ",
                               style: TextStyle(fontSize: 16),
                             ),
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0, vertical: 4.0),
                               decoration: BoxDecoration(
                                 color: Colors.green,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 "${data['date'] ?? 'N/A'}",
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
                                 ),
@@ -419,9 +434,9 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 16),
+                        const SizedBox(height: 16),
                         Divider(thickness: 1, color: Colors.grey[300]),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
@@ -430,7 +445,7 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                                 onTap: () {
                                   // Implement share functionality here
                                 },
-                                child: Row(
+                                child: const Row(
                                   children: [
                                     Icon(Icons.share, color: Colors.blue),
                                     SizedBox(width: 6.0),
@@ -445,15 +460,18 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                                   ],
                                 ),
                               ),
-                              SizedBox(width: 20,),
+                              const SizedBox(
+                                width: 20,
+                              ),
                               InkWell(
                                 onTap: () {
                                   _acceptRequest(data);
                                 },
                                 child: Row(
                                   children: [
-                                    Icon(Icons.check_circle, color: Colors.grey[200]),
-                                    SizedBox(width: 6.0),
+                                    Icon(Icons.check_circle,
+                                        color: Colors.grey[200]),
+                                    const SizedBox(width: 6.0),
                                     Text(
                                       'Accept',
                                       style: TextStyle(
@@ -477,7 +495,7 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                                 child: Row(
                                   children: [
                                     Icon(Icons.person, color: Colors.grey[700]),
-                                    SizedBox(width: 6.0),
+                                    const SizedBox(width: 6.0),
                                     Text(
                                       'Info',
                                       style: TextStyle(
@@ -489,8 +507,10 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                                   ],
                                 ),
                               ),
-                              SizedBox(width: 20,),
-                              Row(
+                              const SizedBox(
+                                width: 20,
+                              ),
+                              const Row(
                                 children: [
                                   Icon(Icons.check_circle, color: Colors.green),
                                   SizedBox(width: 6.0),
@@ -514,13 +534,13 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
               },
             ),
           );
-
         },
       ),
     );
   }
 
-  Future<Map<String, dynamic>?> _fetchRequestDetails(String userId, String patientName) async {
+  Future<Map<String, dynamic>?> _fetchRequestDetails(
+      String userId, String patientName) async {
     try {
       final querySnapshot = await FirebaseFirestore.instance
           .collection('notifications')
@@ -530,7 +550,7 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        return querySnapshot.docs.first.data() as Map<String, dynamic>;
+        return querySnapshot.docs.first.data();
       }
     } catch (e) {
       print("Error fetching request details: $e");
@@ -538,7 +558,8 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
     return null;
   }
 
-  void _showDonorInfo(BuildContext context, String userId, String patientName) async {
+  void _showDonorInfo(
+      BuildContext context, String userId, String patientName) async {
     final requestDetails = await _fetchRequestDetails(userId, patientName);
 
     showDialog(
@@ -564,7 +585,7 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
                     _buildDetailRow("Phone", requestDetails['mobile']),
                     _buildDetailRow("Address", requestDetails['address']),
                   ] else ...[
-                    Text(
+                    const Text(
                       "Could not fetch request details.",
                       style: TextStyle(color: Colors.red),
                     ),
@@ -578,7 +599,7 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: Text(
+              child: const Text(
                 "Close",
                 style: TextStyle(
                   color: Colors.blue,
@@ -601,7 +622,7 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
             flex: 1,
             child: Text(
               "$label:",
-              style: TextStyle(
+              style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
                 color: Colors.black87,
@@ -612,7 +633,7 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
             flex: 2,
             child: Text(
               value ?? 'N/A',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 color: Colors.black54,
               ),
@@ -623,10 +644,11 @@ class _ReceivedRequestsPageState extends State<ReceivedRequestsPage> {
       ),
     );
   }
-
 }
 
 class MyRequestsPage extends StatelessWidget {
+  const MyRequestsPage({super.key});
+
   @override
   Widget build(BuildContext context) {
     final userId = FirebaseAuth.instance.currentUser?.uid;
@@ -634,9 +656,9 @@ class MyRequestsPage extends StatelessWidget {
     if (userId == null) {
       return Scaffold(
         appBar: AppBar(
-          title: Text("My Requests"),
+          title: const Text("My Requests"),
         ),
-        body: Center(
+        body: const Center(
           child: Text("User not logged in."),
         ),
       );
@@ -645,15 +667,14 @@ class MyRequestsPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('notifications')
-            .snapshots(),
+        stream:
+            FirebaseFirestore.instance.collection('notifications').snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
           if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return Center(
+            return const Center(
               child: Text("No requests found."),
             );
           }
@@ -664,13 +685,14 @@ class MyRequestsPage extends StatelessWidget {
           }).toList();
 
           if (documents.isEmpty) {
-            return Center(
+            return const Center(
               child: Text("No requests found."),
             );
           }
 
           return Padding(
-            padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+            padding:
+                const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
             child: ListView.builder(
               itemCount: documents.length,
               itemBuilder: (context, index) {
@@ -682,7 +704,7 @@ class MyRequestsPage extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
                           color: Colors.black26,
                           blurRadius: 8.0,
@@ -705,28 +727,28 @@ class MyRequestsPage extends StatelessWidget {
                                 children: [
                                   Text(
                                     "${data['patientName'] ?? 'N/A'}",
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Text(
                                     "${data['gender'] ?? 'N/A'}",
-                                    style: TextStyle(fontSize: 14),
+                                    style: const TextStyle(fontSize: 14),
                                   ),
                                 ],
                               ),
                             ),
                             Container(
-                              padding: EdgeInsets.all(10.0),
+                              padding: const EdgeInsets.all(10.0),
                               decoration: BoxDecoration(
                                 color: Colors.redAccent.withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
                                 "${data['selectedBloodGroup'] ?? 'N/A'}",
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: Colors.redAccent,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -735,32 +757,33 @@ class MyRequestsPage extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           "${data['address'] ?? 'N/A'}",
-                          style: TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: 16),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
                           "Number of Units: ${data['numberOfUnits'] ?? 'N/A'}",
-                          style: TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: 16),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Row(
                           children: [
-                            Text(
+                            const Text(
                               "Time limit: ",
                               style: TextStyle(fontSize: 16),
                             ),
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0, vertical: 4.0),
                               decoration: BoxDecoration(
                                 color: Colors.green,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 "${data['date'] ?? 'N/A'}",
-                                style: TextStyle(
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
                                 ),
@@ -768,14 +791,14 @@ class MyRequestsPage extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(height: 16),
+                        const SizedBox(height: 16),
                         Divider(thickness: 1, color: Colors.grey[300]),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             if (accepted == 'No') ...[
-                              Row(
+                              const Row(
                                 children: [
                                   BlinkingDot(size: 10.0),
                                   SizedBox(width: 6.0),
@@ -789,7 +812,9 @@ class MyRequestsPage extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              SizedBox(width: 20,),
+                              const SizedBox(
+                                width: 20,
+                              ),
                               InkWell(
                                 onTap: () {
                                   _cancelRequest(
@@ -800,7 +825,7 @@ class MyRequestsPage extends StatelessWidget {
                                     data['selectedBloodGroup'],
                                   );
                                 },
-                                child: Row(
+                                child: const Row(
                                   children: [
                                     Text(
                                       'Cancel',
@@ -816,7 +841,7 @@ class MyRequestsPage extends StatelessWidget {
                                 ),
                               ),
                             ] else ...[
-                              Row(
+                              const Row(
                                 children: [
                                   Icon(Icons.check_circle, color: Colors.green),
                                   SizedBox(width: 6.0),
@@ -830,10 +855,13 @@ class MyRequestsPage extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              SizedBox(width: 20,),
+                              const SizedBox(
+                                width: 20,
+                              ),
                               InkWell(
                                 onTap: () {
-                                  final donors = data['donors'] as Map<String, dynamic>?;
+                                  final donors =
+                                      data['donors'] as Map<String, dynamic>?;
 
                                   if (donors != null && donors.isNotEmpty) {
                                     _showDonorInfo(context, donors, data);
@@ -842,14 +870,15 @@ class MyRequestsPage extends StatelessWidget {
                                       context: context,
                                       builder: (context) {
                                         return AlertDialog(
-                                          title: Text("Error"),
-                                          content: Text("No donors found."),
+                                          title: const Text("Error"),
+                                          content:
+                                              const Text("No donors found."),
                                           actions: [
                                             TextButton(
                                               onPressed: () {
                                                 Navigator.of(context).pop();
                                               },
-                                              child: Text("Close"),
+                                              child: const Text("Close"),
                                             ),
                                           ],
                                         );
@@ -857,7 +886,7 @@ class MyRequestsPage extends StatelessWidget {
                                     );
                                   }
                                 },
-                                child: Row(
+                                child: const Row(
                                   children: [
                                     Icon(Icons.person, color: Colors.black54),
                                     SizedBox(width: 8),
@@ -887,13 +916,14 @@ class MyRequestsPage extends StatelessWidget {
     );
   }
 
-  void _showDonorInfo(BuildContext context, Map<String, dynamic> donors, Map<String, dynamic> data) {
+  void _showDonorInfo(BuildContext context, Map<String, dynamic> donors,
+      Map<String, dynamic> data) {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           backgroundColor: Colors.white,
-          title: Text(
+          title: const Text(
             "Donor Information",
             style: TextStyle(
               fontWeight: FontWeight.bold,
@@ -915,26 +945,29 @@ class MyRequestsPage extends StatelessWidget {
                       _buildDetailRow("Email", donorDetails['email']),
                       _buildDetailRow("Gender", donorDetails['gender']),
                       _buildDetailRow("DOB", donorDetails['dob']),
-                      _buildDetailRow("Blood Group", donorDetails['bloodGroup']),
-                      SizedBox(height: 8),
+                      _buildDetailRow(
+                          "Blood Group", donorDetails['bloodGroup']),
+                      const SizedBox(height: 8),
                       ElevatedButton(
                         onPressed: () {
                           final donorId = donorDetails['donorId'];
-                          if (donorId != null && donorId.isNotEmpty && data != null) {
+                          if (donorId != null && donorId.isNotEmpty) {
                             _handleBloodTaken(context, donorId, data);
                           } else {
                             showDialog(
                               context: context,
                               builder: (context) {
                                 return AlertDialog(
-                                  title: Text("Error"),
-                                  content: Text("Donor ID or data is missing."),
+                                  title: const Text("Error"),
+                                  content: const Text(
+                                      "Donor ID or data is missing."),
                                   actions: [
                                     TextButton(
                                       onPressed: () {
-                                        Navigator.of(context).pop(); // Close the dialog
+                                        Navigator.of(context)
+                                            .pop(); // Close the dialog
                                       },
-                                      child: Text("Close"),
+                                      child: const Text("Close"),
                                     ),
                                   ],
                                 );
@@ -942,17 +975,18 @@ class MyRequestsPage extends StatelessWidget {
                             );
                           }
                         },
-                        child: Text("Blood Taken"),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.redAccent,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8.0),
                           ),
-                          padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12.0, horizontal: 16.0),
                         ),
+                        child: const Text("Blood Taken"),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Divider(thickness: 1, color: Colors.grey[300]),
                     ],
                   ),
@@ -965,7 +999,7 @@ class MyRequestsPage extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: Text(
+              child: const Text(
                 "Close",
                 style: TextStyle(
                   color: Colors.blue,
@@ -988,7 +1022,7 @@ class MyRequestsPage extends StatelessWidget {
             flex: 1,
             child: Text(
               "$label:",
-              style: TextStyle(
+              style: const TextStyle(
                 fontWeight: FontWeight.w600,
                 fontSize: 16,
               ),
@@ -1011,20 +1045,21 @@ class MyRequestsPage extends StatelessWidget {
     );
   }
 
-  void _handleBloodTaken(BuildContext context, String? donorId, Map<String, dynamic>? data) {
+  void _handleBloodTaken(
+      BuildContext context, String? donorId, Map<String, dynamic>? data) {
     if (donorId == null || donorId.isEmpty || data == null) {
       showDialog(
         context: context,
         builder: (context) {
           return AlertDialog(
-            title: Text("Error"),
-            content: Text("Invalid data provided. Please try again."),
+            title: const Text("Error"),
+            content: const Text("Invalid data provided. Please try again."),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop(); // Close the dialog
                 },
-                child: Text("Close"),
+                child: const Text("Close"),
               ),
             ],
           );
@@ -1036,35 +1071,38 @@ class MyRequestsPage extends StatelessWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text("Confirmation"),
-          content: Text("Blood taken from this user successfully. Are you sure?"),
+          title: const Text("Confirmation"),
+          content: const Text(
+              "Blood taken from this user successfully. Are you sure?"),
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
               },
-              child: Text("No"),
+              child: const Text("No"),
             ),
             TextButton(
               onPressed: () async {
                 Navigator.of(context).pop(); // Close the dialog
 
                 try {
-                  await _updateBloodStatus(donorId, FirebaseAuth.instance.currentUser?.uid ?? '', data);
+                  await _updateBloodStatus(donorId,
+                      FirebaseAuth.instance.currentUser?.uid ?? '', data);
 
                   // Show success dialog
                   showDialog(
                     context: context,
                     builder: (context) {
                       return AlertDialog(
-                        title: Text("Success"),
-                        content: Text("Blood taken from this user has been successfully updated."),
+                        title: const Text("Success"),
+                        content: const Text(
+                            "Blood taken from this user has been successfully updated."),
                         actions: [
                           TextButton(
                             onPressed: () {
                               Navigator.of(context).pop(); // Close the dialog
                             },
-                            child: Text("Close"),
+                            child: const Text("Close"),
                           ),
                         ],
                       );
@@ -1076,14 +1114,14 @@ class MyRequestsPage extends StatelessWidget {
                     context: context,
                     builder: (context) {
                       return AlertDialog(
-                        title: Text("Error"),
+                        title: const Text("Error"),
                         content: Text("An error occurred: $e"),
                         actions: [
                           TextButton(
                             onPressed: () {
                               Navigator.of(context).pop(); // Close the dialog
                             },
-                            child: Text("Close"),
+                            child: const Text("Close"),
                           ),
                         ],
                       );
@@ -1091,7 +1129,7 @@ class MyRequestsPage extends StatelessWidget {
                   );
                 }
               },
-              child: Text("Yes"),
+              child: const Text("Yes"),
             ),
           ],
         );
@@ -1099,10 +1137,12 @@ class MyRequestsPage extends StatelessWidget {
     );
   }
 
-  Future<void> _updateBloodStatus(String donorId, String currentUserId, Map<String, dynamic> data) async {
+  Future<void> _updateBloodStatus(
+      String donorId, String currentUserId, Map<String, dynamic> data) async {
     try {
       final usersCollection = FirebaseFirestore.instance.collection('users');
-      final notificationsCollection = FirebaseFirestore.instance.collection('notifications');
+      final notificationsCollection =
+          FirebaseFirestore.instance.collection('notifications');
 
       final userDocRef = usersCollection.doc(donorId);
 
@@ -1138,8 +1178,12 @@ class MyRequestsPage extends StatelessWidget {
     }
   }
 
-  Future<void> _cancelRequest(BuildContext context, String? userId, String? patientName, String? mobile, String? selectedBloodGroup) async {
-    if (userId == null || patientName == null || mobile == null || selectedBloodGroup == null) {
+  Future<void> _cancelRequest(BuildContext context, String? userId,
+      String? patientName, String? mobile, String? selectedBloodGroup) async {
+    if (userId == null ||
+        patientName == null ||
+        mobile == null ||
+        selectedBloodGroup == null) {
       return;
     }
 
@@ -1147,7 +1191,7 @@ class MyRequestsPage extends StatelessWidget {
     final snapshot = await collection.get();
 
     for (final doc in snapshot.docs) {
-      var data = doc.data() as Map<String, dynamic>;
+      var data = doc.data();
       if (data['userId'] == userId &&
           data['patientName'] == patientName &&
           data['mobile'] == mobile &&

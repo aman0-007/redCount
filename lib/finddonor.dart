@@ -2,14 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Finddonor extends StatefulWidget {
-  const Finddonor({Key? key}) : super(key: key);
+  const Finddonor({super.key});
 
   @override
   State<Finddonor> createState() => _FinddonorState();
 }
 
 class _FinddonorState extends State<Finddonor> {
-  final List<String> bloodGroups = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+  final List<String> bloodGroups = [
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'O+',
+    'O-',
+    'AB+',
+    'AB-'
+  ];
   final String placeholderValue = 'Select';
   String? selectedBloodGroup;
   List<Map<String, dynamic>> donors = [];
@@ -23,17 +32,18 @@ class _FinddonorState extends State<Finddonor> {
   Future<void> fetchDonors() async {
     try {
       // Replace 'users' with your Firestore collection name
-      var querySnapshot = await FirebaseFirestore.instance.collection('users')
+      var querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
           .where('BloodGroup', isEqualTo: selectedBloodGroup)
           .get();
 
       List<Map<String, dynamic>> tempDonors = [];
-      querySnapshot.docs.forEach((doc) {
+      for (var doc in querySnapshot.docs) {
         String name = doc['name'];
         String phone = doc['phone'];
         // Create a map to hold donor details
         tempDonors.add({'name': name, 'phone': phone});
-      });
+      }
 
       setState(() {
         donors = tempDonors; // Update state with fetched donors
@@ -104,12 +114,14 @@ class _FinddonorState extends State<Finddonor> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 22.0, right: 22.0, top: 7),
+                    padding:
+                        const EdgeInsets.only(left: 22.0, right: 22.0, top: 7),
                     child: InputDecorator(
                       decoration: InputDecoration(
                         filled: true,
                         fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 5.0),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 5.0),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10.0),
                           borderSide: BorderSide.none,
@@ -131,24 +143,27 @@ class _FinddonorState extends State<Finddonor> {
                                 style: const TextStyle(color: Colors.grey),
                               ),
                             ),
-                            ...bloodGroups.map<DropdownMenuItem<String>>((String value) {
+                            ...bloodGroups
+                                .map<DropdownMenuItem<String>>((String value) {
                               return DropdownMenuItem<String>(
                                 value: value,
                                 child: Text(value),
                               );
-                            }).toList(),
+                            }),
                           ],
                         ),
                       ),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 22.0, right: 22.0, top: 20, bottom: 15),
+                    padding: const EdgeInsets.only(
+                        left: 22.0, right: 22.0, top: 20, bottom: 15),
                     child: ElevatedButton(
                       onPressed: fetchDonors,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 17, horizontal: 20),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 17, horizontal: 20),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20.0),
                           side: BorderSide(
@@ -184,7 +199,8 @@ class _FinddonorState extends State<Finddonor> {
                 itemCount: donors.length,
                 itemBuilder: (context, index) {
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     child: Card(
                       color: Colors.white,
                       elevation: 3,
@@ -192,10 +208,11 @@ class _FinddonorState extends State<Finddonor> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: ListTile(
-                        contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 10),
                         title: Text(
                           donors[index]['name'],
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16, // Adjust font size if needed
                             color: Colors.black, // Text color
@@ -227,5 +244,3 @@ class _FinddonorState extends State<Finddonor> {
     );
   }
 }
-
-

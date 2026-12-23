@@ -3,11 +3,8 @@ import 'package:blood_donor/authentication.dart';
 import 'package:blood_donor/bloodbanks.dart';
 import 'package:blood_donor/bloodinfo.dart';
 import 'package:blood_donor/checkeligibility.dart';
-import 'package:blood_donor/getinfo.dart';
-import 'package:blood_donor/hospitallist.dart';
 import 'package:blood_donor/nearbydonors.dart';
 import 'package:blood_donor/notification.dart';
-import 'package:blood_donor/qr/user_id_card_page.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -33,8 +30,6 @@ class _HomePageState extends State<HomePage> {
     '"A bottle of blood saved my life.\nWas it yours?"',
   ];
 
-
-
   late Future<String> _eligibilityStatusFuture;
 
   @override
@@ -45,17 +40,19 @@ class _HomePageState extends State<HomePage> {
 
   Future<String> getUserEligibilityStatus() async {
     // Replace with your actual logic to get the user's eligibility status from Firestore
-    final String userId = await Authentication().getCurrentUser()?.uid ?? '';
-    final DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(userId).get();
+    final String userId = Authentication().getCurrentUser()?.uid ?? '';
+    final DocumentSnapshot userDoc =
+        await FirebaseFirestore.instance.collection('users').doc(userId).get();
     return userDoc['eligibilityToDonate'] ?? 'unknown';
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         leading: InkWell(
-          onTap: (){
+          onTap: () {
             //Navigator.of(context).push(MaterialPageRoute(builder: (_) => IdCardPage()));
           },
           child: Image.asset(
@@ -74,7 +71,8 @@ class _HomePageState extends State<HomePage> {
         actions: [
           GestureDetector(
             onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => NotificationPage()));
+              Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const NotificationPage()));
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -90,11 +88,14 @@ class _HomePageState extends State<HomePage> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const SizedBox(height: 30,),
+            const SizedBox(
+              height: 30,
+            ),
             Container(
               height: 200, // Adjusted height
               decoration: BoxDecoration(
-                color: Color(0xFFF5EFED), // Background color of the container
+                color: const Color(
+                    0xFFF5EFED), // Background color of the container
                 borderRadius: BorderRadius.circular(20.0),
                 boxShadow: [
                   BoxShadow(
@@ -152,7 +153,8 @@ class _HomePageState extends State<HomePage> {
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.all(16.0),
-                            color: Colors.transparent, // Text background color with opacity
+                            color: Colors
+                                .transparent, // Text background color with opacity
                             child: Text(
                               texts[index],
                               style: textStyles[index % textStyles.length],
@@ -171,7 +173,8 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 45, vertical: 5),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(40),
@@ -188,20 +191,24 @@ class _HomePageState extends State<HomePage> {
                       child: FutureBuilder<String>(
                         future: _eligibilityStatusFuture,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return const Center(child: CircularProgressIndicator());
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Center(
+                                child: CircularProgressIndicator());
                           } else if (snapshot.hasError) {
-                            return const Center(child: Text('Error fetching data'));
+                            return const Center(
+                                child: Text('Error fetching data'));
                           } else if (snapshot.hasData) {
                             String status = snapshot.data!;
                             if (status == 'eligible') {
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                              return const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
                                 child: Row(
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.only(top: 8.0,bottom: 8.0),
-                                      child: const Text(
+                                      padding: EdgeInsets.only(
+                                          top: 8.0, bottom: 8.0),
+                                      child: Text(
                                         "You are eligible to donate blood",
                                         style: TextStyle(
                                           color: Colors.green,
@@ -209,8 +216,8 @@ class _HomePageState extends State<HomePage> {
                                         ),
                                       ),
                                     ),
-                                    const Spacer(),
-                                    const Icon(
+                                    Spacer(),
+                                    Icon(
                                       Icons.check_circle_rounded,
                                       color: Colors.green,
                                     ),
@@ -218,13 +225,14 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               );
                             } else if (status == 'notEligible') {
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                              return const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
                                 child: Row(
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.only(top: 8.0,bottom: 8.0),
-                                      child: const Text(
+                                      padding: EdgeInsets.only(
+                                          top: 8.0, bottom: 8.0),
+                                      child: Text(
                                         "Not eligible to donate blood",
                                         style: TextStyle(
                                           color: Colors.red,
@@ -232,8 +240,8 @@ class _HomePageState extends State<HomePage> {
                                         ),
                                       ),
                                     ),
-                                    const Spacer(),
-                                    const Icon(
+                                    Spacer(),
+                                    Icon(
                                       Icons.cancel_rounded,
                                       color: Colors.red,
                                     ),
@@ -242,7 +250,8 @@ class _HomePageState extends State<HomePage> {
                               );
                             } else {
                               return Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 15),
                                 child: Row(
                                   children: [
                                     const Text(
@@ -254,13 +263,15 @@ class _HomePageState extends State<HomePage> {
                                     ),
                                     const Spacer(),
                                     IconButton(
-                                      icon: const Icon(Icons.arrow_forward_ios_rounded),
+                                      icon: const Icon(
+                                          Icons.arrow_forward_ios_rounded),
                                       color: Colors.black,
                                       onPressed: () {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (context) => const Checkeligibility(),
+                                            builder: (context) =>
+                                                const Checkeligibility(),
                                           ),
                                         );
                                       },
@@ -270,7 +281,8 @@ class _HomePageState extends State<HomePage> {
                               );
                             }
                           } else {
-                            return const Center(child: Text('No data available'));
+                            return const Center(
+                                child: Text('No data available'));
                           }
                         },
                       ),
@@ -281,7 +293,7 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 30),
             GestureDetector(
-              onTap: (){
+              onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -312,7 +324,8 @@ class _HomePageState extends State<HomePage> {
                         children: [
                           Container(
                             child: Padding(
-                              padding: const EdgeInsets.only(top: 45, bottom: 45, left: 20, right: 40),
+                              padding: const EdgeInsets.only(
+                                  top: 45, bottom: 45, left: 20, right: 40),
                               child: Image.asset(
                                 "assets/blooddonationlocation.png",
                                 width: 70,
@@ -341,14 +354,16 @@ class _HomePageState extends State<HomePage> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 8, left: 30, right: 15),
+                padding: const EdgeInsets.only(
+                    top: 8, bottom: 8, left: 30, right: 15),
                 child: Row(
                   children: [
                     GestureDetector(
-                      onTap: (){
+                      onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => Activesessions()),
+                          MaterialPageRoute(
+                              builder: (context) => const Activesessions()),
                         );
                       },
                       child: Padding(
@@ -360,13 +375,16 @@ class _HomePageState extends State<HomePage> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               border: Border.all(
-                                color: Colors.grey.withOpacity(0.5), // Border color
+                                color: Colors.grey
+                                    .withOpacity(0.5), // Border color
                                 width: 1, // Border width
                               ),
-                              borderRadius: BorderRadius.circular(10), // Border radius
+                              borderRadius:
+                                  BorderRadius.circular(10), // Border radius
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.1), // Shadow color
+                                  color: Colors.black
+                                      .withOpacity(0.1), // Shadow color
                                   spreadRadius: 1, // Spread radius
                                   blurRadius: 2, // Blur radius
                                   offset: const Offset(0, 2), // Offset
@@ -394,12 +412,12 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
-
                     GestureDetector(
-                      onTap: (){
+                      onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => Bloodbanks()),
+                          MaterialPageRoute(
+                              builder: (context) => const Bloodbanks()),
                         );
                       },
                       child: Padding(
@@ -411,13 +429,16 @@ class _HomePageState extends State<HomePage> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               border: Border.all(
-                                color: Colors.grey.withOpacity(0.5), // Border color
+                                color: Colors.grey
+                                    .withOpacity(0.5), // Border color
                                 width: 1, // Border width
                               ),
-                              borderRadius: BorderRadius.circular(10), // Border radius
+                              borderRadius:
+                                  BorderRadius.circular(10), // Border radius
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.1), // Shadow color
+                                  color: Colors.black
+                                      .withOpacity(0.1), // Shadow color
                                   spreadRadius: 1, // Spread radius
                                   blurRadius: 2, // Blur radius
                                   offset: const Offset(0, 2), // Offset
@@ -446,10 +467,11 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     GestureDetector(
-                      onTap: (){
+                      onTap: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) => Hospitallist()),
+                          MaterialPageRoute(
+                              builder: (context) => const bloodInfo()),
                         );
                       },
                       child: Padding(
@@ -461,63 +483,16 @@ class _HomePageState extends State<HomePage> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               border: Border.all(
-                                color: Colors.grey.withOpacity(0.5), // Border color
+                                color: Colors.grey
+                                    .withOpacity(0.5), // Border color
                                 width: 1, // Border width
                               ),
-                              borderRadius: BorderRadius.circular(10), // Border radius
+                              borderRadius:
+                                  BorderRadius.circular(10), // Border radius
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.1), // Shadow color
-                                  spreadRadius: 1, // Spread radius
-                                  blurRadius: 2, // Blur radius
-                                  offset: const Offset(0, 2), // Offset
-                                ),
-                              ],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(20.0),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset("assets/bloodhospital.png"),
-                                  const SizedBox(height: 7),
-                                  const Text(
-                                    "Hospital",
-                                    style: TextStyle(
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: (){
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => bloodInfo()),
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 30.0),
-                        child: SizedBox(
-                          height: 150,
-                          width: 150,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(
-                                color: Colors.grey.withOpacity(0.5), // Border color
-                                width: 1, // Border width
-                              ),
-                              borderRadius: BorderRadius.circular(10), // Border radius
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1), // Shadow color
+                                  color: Colors.black
+                                      .withOpacity(0.1), // Shadow color
                                   spreadRadius: 1, // Spread radius
                                   blurRadius: 2, // Blur radius
                                   offset: const Offset(0, 2), // Offset
@@ -545,56 +520,6 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                     ),
-                    GestureDetector(
-                      onTap: (){
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => Getinfo()),
-                        );
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 30.0),
-                        child: SizedBox(
-                          height: 150,
-                          width: 150,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(
-                                color: Colors.grey.withOpacity(0.5), // Border color
-                                width: 1, // Border width
-                              ),
-                              borderRadius: BorderRadius.circular(10), // Border radius
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1), // Shadow color
-                                  spreadRadius: 1, // Spread radius
-                                  blurRadius: 2, // Blur radius
-                                  offset: const Offset(0, 2), // Offset
-                                ),
-                              ],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(20.0),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset("assets/bloodinfo.png"),
-                                  const SizedBox(height: 7),
-                                  const Text(
-                                    "Get Info",
-                                    style: TextStyle(
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -605,16 +530,15 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
+
 Future<String> getUserEligibilityStatus() async {
   final User? user = FirebaseAuth.instance.currentUser;
   if (user == null) {
     return 'pending'; // Handle user not signed in
   }
 
-  final DocumentSnapshot userDoc = await FirebaseFirestore.instance
-      .collection('users')
-      .doc(user.uid)
-      .get();
+  final DocumentSnapshot userDoc =
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
 
   if (userDoc.exists) {
     final eligibilityStatus = userDoc.get('eligibilityToDonate') as String;
@@ -622,4 +546,4 @@ Future<String> getUserEligibilityStatus() async {
   } else {
     return 'pending'; // Default to pending if no document is found
   }
-  }
+}

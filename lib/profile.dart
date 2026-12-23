@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart'; // Import shared_pr
 import 'package:blood_donor/authentication.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({Key? key}) : super(key: key);
+  const ProfilePage({super.key});
 
   @override
   _ProfilePageState createState() => _ProfilePageState();
@@ -33,12 +33,14 @@ class _ProfilePageState extends State<ProfilePage> {
       emailController.text = prefs.getString('email') ?? '';
       phoneController.text = prefs.getString('phone') ?? '';
       dobController.text = prefs.getString('dob') ?? '';
-      lifeSavedController.text = prefs.getString('lifeSaved') ?? ''; // Use empty string if not found
+      lifeSavedController.text =
+          prefs.getString('lifeSaved') ?? ''; // Use empty string if not found
       bloodGroupController.text = prefs.getString('bloodGroup') ?? '';
     });
   }
 
-  Widget buildTextField({required String label, required TextEditingController controller}) {
+  Widget buildTextField(
+      {required String label, required TextEditingController controller}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
       child: TextField(
@@ -46,7 +48,7 @@ class _ProfilePageState extends State<ProfilePage> {
         readOnly: true,
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: TextStyle(color: Colors.grey, fontSize: 12),
+          labelStyle: const TextStyle(color: Colors.grey, fontSize: 12),
           enabledBorder: OutlineInputBorder(
             borderSide: BorderSide(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(10),
@@ -70,13 +72,14 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            SizedBox(height: 60),
+            const SizedBox(height: 60),
             Container(
               width: MediaQuery.of(context).size.width * 0.9,
               height: MediaQuery.of(context).size.height * 0.25,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20.0),
-                border: Border.all(width: 2.0, color: Colors.grey.withOpacity(0.5)),
+                border:
+                    Border.all(width: 2.0, color: Colors.grey.withOpacity(0.5)),
                 color: Colors.white,
                 boxShadow: [
                   BoxShadow(
@@ -102,11 +105,17 @@ class _ProfilePageState extends State<ProfilePage> {
                       const SizedBox(height: 8),
                       Text(
                         lifeSavedController.text,
-                        style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 20),
+                        style: const TextStyle(
+                            color: Colors.grey,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20),
                       ),
                       const Text(
                         "Life saved",
-                        style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 14),
+                        style: TextStyle(
+                            color: Colors.grey,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14),
                       ),
                     ],
                   ),
@@ -121,11 +130,17 @@ class _ProfilePageState extends State<ProfilePage> {
                       const SizedBox(height: 8),
                       Text(
                         bloodGroupController.text,
-                        style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 20),
+                        style: const TextStyle(
+                            color: Colors.grey,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20),
                       ),
                       const Text(
                         "Blood Group",
-                        style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 14),
+                        style: TextStyle(
+                            color: Colors.grey,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14),
                       ),
                     ],
                   ),
@@ -143,12 +158,14 @@ class _ProfilePageState extends State<ProfilePage> {
               padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
               child: ElevatedButton(
                 onPressed: () {
-                  _auth.signOut(context); // Call sign-out function from Authentication class
+                  _auth.signOut(
+                      context); // Call sign-out function from Authentication class
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.redAccent, // Button color
                   foregroundColor: Colors.white, // Text color
-                  minimumSize: Size(double.infinity, 50), // Increase button width and height
+                  minimumSize: const Size(
+                      double.infinity, 50), // Increase button width and height
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
