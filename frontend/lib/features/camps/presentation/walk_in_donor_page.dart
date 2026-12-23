@@ -1,17 +1,17 @@
-import 'package:blood_donor/authentication.dart';
-import 'package:blood_donor/googlemap/getlocation.dart';
-import 'package:blood_donor/loginscreen.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
+import 'package:blood_donor/features/camps/presentation/walk_in_camps_page.dart'; // Adjust the import if needed
 
-class RegisteScreen extends StatefulWidget {
-  const RegisteScreen({super.key});
+class NewRegisteScreen extends StatefulWidget {
+  const NewRegisteScreen({super.key});
 
   @override
-  State<RegisteScreen> createState() => _RegisteScreenState();
+  State<NewRegisteScreen> createState() => _NewRegisteScreenState();
 }
 
-class _RegisteScreenState extends State<RegisteScreen> {
+class _NewRegisteScreenState extends State<NewRegisteScreen> {
   final Authentication _authentication = Authentication();
   final TextEditingController nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
@@ -21,10 +21,6 @@ class _RegisteScreenState extends State<RegisteScreen> {
       TextEditingController();
   TextEditingController dobController = TextEditingController();
   TextEditingController genderController = TextEditingController();
-  final TextEditingController _address1Controller = TextEditingController();
-
-  Position? _currentPosition;
-  String _selectedAddress = '';
 
   final List<String> _bloodGroups = [
     'A+',
@@ -113,7 +109,7 @@ class _RegisteScreenState extends State<RegisteScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 40),
               child: TextField(
                 controller: nameController,
-                keyboardType: TextInputType.emailAddress,
+                keyboardType: TextInputType.text,
               ),
             ),
             const Row(
@@ -284,36 +280,34 @@ class _RegisteScreenState extends State<RegisteScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
                   child: Container(
-                    margin: const EdgeInsets.only(top: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    width: double.infinity,
+                    height: 50,
                     decoration: BoxDecoration(
-                      border: Border.all(
-                        color: _selectedBloodGroup != null
-                            ? Colors.red.withOpacity(0.5)
-                            : Colors.grey,
-                        width: 1.5,
-                      ),
+                      border: Border.all(color: Colors.grey, width: 1.5),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: DropdownButtonFormField<String>(
-                      decoration: const InputDecoration(
-                        labelText: 'Select Blood Group',
-                        border: InputBorder.none,
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedBloodGroup,
+                        hint: const Padding(
+                          padding: EdgeInsets.only(left: 10),
+                          child: Text('Select Blood Group'),
+                        ),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _selectedBloodGroup = newValue;
+                          });
+                        },
+                        items: _bloodGroups.map((String bloodGroup) {
+                          return DropdownMenuItem<String>(
+                            value: bloodGroup,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 10),
+                              child: Text(bloodGroup),
+                            ),
+                          );
+                        }).toList(),
                       ),
-                      value: _selectedBloodGroup,
-                      items: _bloodGroups.map((String value) {
-                        return DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
-                        );
-                      }).toList(),
-                      onChanged: (String? newValue) {
-                        setState(() {
-                          _selectedBloodGroup = newValue;
-                        });
-                      },
-                      validator: (value) =>
-                          value == null ? 'Please select a blood group' : null,
                     ),
                   ),
                 ),
@@ -323,31 +317,9 @@ class _RegisteScreenState extends State<RegisteScreen> {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(left: 40, top: 10),
+                  padding: EdgeInsets.only(left: 40, top: 30),
                   child: Text(
-                    "Phone Number",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: TextField(
-                controller: _phoneController,
-                keyboardType: TextInputType.emailAddress,
-              ),
-            ),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 40, top: 20),
-                  child: Text(
-                    "E-mail",
+                    "Email",
                     style: TextStyle(
                       color: Colors.grey,
                       fontSize: 12,
@@ -361,56 +333,8 @@ class _RegisteScreenState extends State<RegisteScreen> {
               child: TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 40.0, top: 20.0, right: 40),
-              child: ElevatedButton.icon(
-                onPressed: () async {
-                  final result = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const GetLocation(),
-                    ),
-                  );
-                  if (result != null) {
-                    setState(() {
-                      _currentPosition = Position(
-                        latitude: result['position'].latitude,
-                        longitude: result['position'].longitude,
-                        accuracy: 0.0, // provide an appropriate accuracy value
-                        altitude: 0.0,
-                        heading: 0.0,
-                        speed: 0.0,
-                        speedAccuracy: 0.0,
-                        timestamp: DateTime.now(),
-                        altitudeAccuracy: 0.0,
-                        headingAccuracy: 0.0,
-                      );
-                      _selectedAddress = result['selectedAddress'];
-                      _address1Controller.text = result['selectedAddress'];
-                    });
-                  }
-                },
-                icon: const Icon(Icons.location_on),
-                label: const Text('Select Location'),
-                style: ButtonStyle(
-                  backgroundColor: WidgetStateProperty.all<Color>(
-                      Colors.redAccent), // Background color
-                  foregroundColor: WidgetStateProperty.all<Color>(
-                      Colors.white), // Text color
-                  shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(5.0),
-                    ),
-                  ),
-                  padding: WidgetStateProperty.all<EdgeInsetsGeometry>(
-                    const EdgeInsets.symmetric(
-                        vertical: 12.0, horizontal: 16.0),
-                  ),
-                  minimumSize: WidgetStateProperty.all<Size>(
-                    const Size(double.infinity, 0), // full width available
-                  ),
+                decoration: const InputDecoration(
+                  hintText: 'Enter your email',
                 ),
               ),
             ),
@@ -420,7 +344,7 @@ class _RegisteScreenState extends State<RegisteScreen> {
                 Padding(
                   padding: EdgeInsets.only(left: 40, top: 30),
                   child: Text(
-                    "Address ",
+                    "Phone",
                     style: TextStyle(
                       color: Colors.grey,
                       fontSize: 12,
@@ -432,7 +356,11 @@ class _RegisteScreenState extends State<RegisteScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 40),
               child: TextField(
-                controller: _address1Controller,
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  hintText: 'Enter your phone number',
+                ),
               ),
             ),
             const Row(
@@ -456,12 +384,12 @@ class _RegisteScreenState extends State<RegisteScreen> {
                 controller: _passwordController,
                 obscureText: _obscurePassword,
                 decoration: InputDecoration(
+                  hintText: 'Enter your password',
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility
                           : Icons.visibility_off,
-                      color: Colors.grey,
                     ),
                     onPressed: () {
                       setState(() {
@@ -478,7 +406,7 @@ class _RegisteScreenState extends State<RegisteScreen> {
                 Padding(
                   padding: EdgeInsets.only(left: 40, top: 30),
                   child: Text(
-                    "Conform password",
+                    "Confirm Password",
                     style: TextStyle(
                       color: Colors.grey,
                       fontSize: 12,
@@ -493,12 +421,12 @@ class _RegisteScreenState extends State<RegisteScreen> {
                 controller: _confirmPasswordController,
                 obscureText: _obscureConfirmPassword,
                 decoration: InputDecoration(
+                  hintText: 'Confirm your password',
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscureConfirmPassword
                           ? Icons.visibility
                           : Icons.visibility_off,
-                      color: Colors.grey,
                     ),
                     onPressed: () {
                       setState(() {
@@ -509,114 +437,110 @@ class _RegisteScreenState extends State<RegisteScreen> {
                 ),
               ),
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                        left: 70.0, right: 70, top: 35, bottom: 15),
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        String name = nameController.text;
-                        String email = _emailController.text;
-                        String phone = _phoneController.text;
-                        String password = _passwordController.text;
-                        String confirmPassword =
-                            _confirmPasswordController.text;
-                        String dob = dobController.text.trim();
-                        String gender = genderController.text.trim();
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () async {
+                String name = nameController.text;
+                String email = _emailController.text;
+                String phone = _phoneController.text;
+                String password = _passwordController.text;
+                String confirmPassword = _confirmPasswordController.text;
+                String dob = dobController.text;
+                String gender = genderController.text;
+                String? bloodGroup = _selectedBloodGroup;
 
-                        if (_validateEmail(email) &&
-                            _validatePassword(password) &&
-                            password == confirmPassword) {
-                          try {
-                            _authentication.registerWithEmailAndPassword(
-                                context,
-                                name,
-                                email,
-                                password,
-                                dob,
-                                gender,
-                                phone,
-                                _selectedBloodGroup,
-                                _currentPosition!,
-                                _selectedAddress);
-                          } catch (e) {}
-                        } else {
-                          String errorMessage =
-                              'Please correct the following:\n';
-                          if (!_validateEmail(email)) {
-                            errorMessage +=
-                                '- Email should be a valid Gmail, Outlook, or VES domain address.\n';
-                          }
-                          if (!_validatePassword(password)) {
-                            errorMessage +=
-                                '- Password must contain at least 8 characters including at least one uppercase letter, one lowercase letter, one number, and one special character.\n';
-                          }
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(errorMessage),
-                              backgroundColor: Colors.red,
-                              duration: const Duration(seconds: 5),
-                            ),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                        backgroundColor: Colors.red,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                      child: const Text(
-                        'Create Account',
-                        style: TextStyle(
-                          color: Colors.white,
-                        ),
-                      ),
+                if (password != confirmPassword) {
+                  // Show an error message
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Passwords do not match'),
                     ),
-                  ),
-                ),
-              ],
-            ),
-            const Text(
-              "----------------------------------------------------------   OR   ----------------------------------------------------------",
-              style: TextStyle(color: Colors.grey, fontSize: 10.0),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    "Already have an account?  ",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
+                  );
+                  return;
+                }
+
+                if (!_validateEmail(email)) {
+                  // Show an error message
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Invalid email format'),
                     ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => const LoginScreen()),
-                      );
-                    },
-                    child: const Text(
-                      "Sign In",
-                      style: TextStyle(
-                        color: Color(0xFF7E0202),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
+                  );
+                  return;
+                }
+
+                if (!_validatePassword(password)) {
+                  // Show an error message
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'Password must be at least 8 characters long and include an uppercase letter, a lowercase letter, a number, and a special character'),
+                    ),
+                  );
+                  return;
+                }
+
+                final FirebaseAuth auth = FirebaseAuth.instance;
+
+                try {
+                  UserCredential userCredential =
+                      await auth.createUserWithEmailAndPassword(
+                    email: email,
+                    password: password,
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Registration successful')),
+                  );
+                  await FirebaseFirestore.instance
+                      .collection('users')
+                      .doc(userCredential.user?.uid)
+                      .set({
+                    'email': email,
+                    'name': name,
+                    'dob': dob,
+                    'gender': gender,
+                    'phone': phone,
+                    'userId': userCredential.user?.uid,
+                    'lifeSaved': 0,
+                    'BloodGroup': bloodGroup,
+                    'eligibilityToDonate': "pending",
+                  });
+                  await FirebaseFirestore.instance
+                      .collection('donors')
+                      .doc(userCredential.user?.uid)
+                      .set({});
+                  if (userCredential.user != null) {
+                    // Navigate to the next screen
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => NewActivesessions(
+                                userId: userCredential.user!.uid,
+                              )), // Adjust the route if needed
+                    );
+                  } else {
+                    // Show an error message
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Failed to register. Please try again.'),
                       ),
-                    ),
-                  ),
-                ],
+                    );
+                  }
+                } catch (error) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Failed to register')),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF7E0202),
+                fixedSize: const Size(350, 50),
               ),
-            )
+              child: const Text(
+                "Sign Up",
+                style: TextStyle(fontSize: 18),
+              ),
+            ),
           ],
         ),
       ),

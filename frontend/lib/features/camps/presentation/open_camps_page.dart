@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:blood_donor/blinkingdot.dart';
+import 'package:blood_donor/core/widgets/blinking_dot.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';

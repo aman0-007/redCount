@@ -1,5 +1,5 @@
-import 'package:blood_donor/authentication.dart';
-import 'package:blood_donor/bottomnavigationpage.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
+import 'package:blood_donor/features/home/presentation/donor_shell.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';

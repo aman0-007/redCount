@@ -1,5 +1,5 @@
-import 'package:blood_donor/authentication.dart';
-import 'package:blood_donor/register.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
+import 'package:blood_donor/features/auth/presentation/donor_register_page.dart';
 import 'package:flutter/material.dart';
 
 class LoginScreen extends StatefulWidget {

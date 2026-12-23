@@ -1,4 +1,4 @@
-import 'package:blood_donor/googlemap/getlocation.dart';
+import 'package:blood_donor/core/location/location_picker_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';

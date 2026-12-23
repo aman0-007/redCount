@@ -1,6 +1,6 @@
-import 'package:blood_donor/hospitallogin.dart';
-import 'package:blood_donor/loginscreen.dart';
-import 'package:blood_donor/register.dart';
+import 'package:blood_donor/features/auth/presentation/hospital_register_page.dart';
+import 'package:blood_donor/features/auth/presentation/login_page.dart';
+import 'package:blood_donor/features/auth/presentation/donor_register_page.dart';
 import 'package:flutter/material.dart';
 
 class AccountOptionPage extends StatefulWidget {

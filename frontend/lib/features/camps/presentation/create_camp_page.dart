@@ -1,7 +1,7 @@
-import 'package:blood_donor/googlemap/getlocation.dart';
+import 'package:blood_donor/core/location/location_picker_page.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:blood_donor/authentication.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
 import 'package:intl/intl.dart';
 
 class Startsessionpage extends StatefulWidget {

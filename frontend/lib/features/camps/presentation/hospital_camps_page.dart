@@ -1,5 +1,5 @@
-import 'package:blood_donor/hospitalactivesessions.dart';
-import 'package:blood_donor/startsessionpage.dart';
+import 'package:blood_donor/features/camps/presentation/active_camps_page.dart';
+import 'package:blood_donor/features/camps/presentation/create_camp_page.dart';
 import 'package:flutter/material.dart';
 
 class Hospitalcamps extends StatefulWidget {

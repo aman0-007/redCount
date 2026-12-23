@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:blood_donor/blinkingdot.dart';
-import 'package:blood_donor/bottomnavigationpage.dart';
+import 'package:blood_donor/core/widgets/blinking_dot.dart';
+import 'package:blood_donor/features/home/presentation/donor_shell.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';

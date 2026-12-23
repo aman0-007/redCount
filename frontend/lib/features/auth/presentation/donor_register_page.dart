@@ -1,30 +1,60 @@
-import 'package:blood_donor/googlemap/getlocation.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
+import 'package:blood_donor/core/location/location_picker_page.dart';
+import 'package:blood_donor/features/auth/presentation/login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:blood_donor/authentication.dart';
-import 'package:blood_donor/loginscreen.dart';
 
-class Hospitallogin extends StatefulWidget {
-  const Hospitallogin({super.key});
+class RegisteScreen extends StatefulWidget {
+  const RegisteScreen({super.key});
 
   @override
-  State<Hospitallogin> createState() => _HospitalloginState();
+  State<RegisteScreen> createState() => _RegisteScreenState();
 }
 
-class _HospitalloginState extends State<Hospitallogin> {
+class _RegisteScreenState extends State<RegisteScreen> {
   final Authentication _authentication = Authentication();
   final TextEditingController nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  TextEditingController dobController = TextEditingController();
+  TextEditingController genderController = TextEditingController();
   final TextEditingController _address1Controller = TextEditingController();
 
   Position? _currentPosition;
   String _selectedAddress = '';
 
+  final List<String> _bloodGroups = [
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'AB+',
+    'AB-',
+    'O+',
+    'O-'
+  ];
+  String? _selectedBloodGroup;
+
+  String? selectedGender;
+  DateTime? selectedDOB;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+
+  Future<DateTime?> _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDOB ?? DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != selectedDOB) {
+      return picked;
+    }
+    return selectedDOB;
+  }
 
   bool _validateEmail(String email) {
     RegExp emailRegExp =
@@ -46,12 +76,10 @@ class _HospitalloginState extends State<Hospitallogin> {
         child: Column(
           children: [
             const SizedBox(
-              height: 45,
+              height: 25,
             ),
             const Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 40,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 40),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
@@ -72,7 +100,7 @@ class _HospitalloginState extends State<Hospitallogin> {
                 Padding(
                   padding: EdgeInsets.only(left: 40, top: 40),
                   child: Text(
-                    "Hospital Name",
+                    "Name",
                     style: TextStyle(
                       color: Colors.grey,
                       fontSize: 12,
@@ -88,7 +116,253 @@ class _HospitalloginState extends State<Hospitallogin> {
                 keyboardType: TextInputType.emailAddress,
               ),
             ),
-            const SizedBox(height: 10.0),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(left: 40, top: 30),
+                  child: Text(
+                    "Gender",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 34,
+              ),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        selectedGender = 'Male';
+                        genderController.text = 'Male';
+                      });
+                    },
+                    child: Container(
+                      width: 100,
+                      height: 50,
+                      margin: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: selectedGender == 'Male'
+                              ? Colors.red.withOpacity(0.5)
+                              : Colors.grey,
+                          width: 1.5,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Male',
+                          style: TextStyle(
+                            color: selectedGender == 'Male'
+                                ? Colors.red.withOpacity(0.8)
+                                : Colors.grey,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        selectedGender = 'Female';
+                        genderController.text = 'Female';
+                      });
+                    },
+                    child: Container(
+                      width: 100,
+                      height: 50,
+                      margin: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: selectedGender == 'Female'
+                              ? Colors.red.withOpacity(0.5)
+                              : Colors.grey,
+                          width: 1.5,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Female',
+                          style: TextStyle(
+                            color: selectedGender == 'Female'
+                                ? Colors.red.withOpacity(0.8)
+                                : Colors.grey,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(
+              height: 15,
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "DOB",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 12,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () async {
+                      DateTime? pickedDate = await _selectDate(context);
+                      if (pickedDate != null) {
+                        setState(() {
+                          selectedDOB = pickedDate;
+                          dobController.text =
+                              "${selectedDOB!.day}/${selectedDOB!.month}/${selectedDOB!.year}";
+                        });
+                      }
+                    },
+                    child: Container(
+                      height: 50,
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: selectedDOB != null
+                              ? Colors.red.withOpacity(0.5)
+                              : Colors.grey,
+                          width: 1.5,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            selectedDOB != null
+                                ? "${selectedDOB!.day}/${selectedDOB!.month}/${selectedDOB!.year}"
+                                : 'Select Date',
+                            style: TextStyle(
+                              color: selectedDOB != null
+                                  ? Colors.red.withOpacity(0.8)
+                                  : Colors.grey,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Icon(Icons.calendar_today),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 40),
+                  child: Text(
+                    "Blood Group",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 10),
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: _selectedBloodGroup != null
+                            ? Colors.red.withOpacity(0.5)
+                            : Colors.grey,
+                        width: 1.5,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: DropdownButtonFormField<String>(
+                      decoration: const InputDecoration(
+                        labelText: 'Select Blood Group',
+                        border: InputBorder.none,
+                      ),
+                      value: _selectedBloodGroup,
+                      items: _bloodGroups.map((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(value),
+                        );
+                      }).toList(),
+                      onChanged: (String? newValue) {
+                        setState(() {
+                          _selectedBloodGroup = newValue;
+                        });
+                      },
+                      validator: (value) =>
+                          value == null ? 'Please select a blood group' : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(left: 40, top: 10),
+                  child: Text(
+                    "Phone Number",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: TextField(
+                controller: _phoneController,
+                keyboardType: TextInputType.emailAddress,
+              ),
+            ),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(left: 40, top: 20),
+                  child: Text(
+                    "E-mail",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.only(left: 40.0, top: 20.0, right: 40),
               child: ElevatedButton.icon(
@@ -161,29 +435,6 @@ class _HospitalloginState extends State<Hospitallogin> {
                 controller: _address1Controller,
               ),
             ),
-            const SizedBox(height: 10.0),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 40, top: 20),
-                  child: Text(
-                    "E-mail",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-              ),
-            ),
             const Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
@@ -227,7 +478,7 @@ class _HospitalloginState extends State<Hospitallogin> {
                 Padding(
                   padding: EdgeInsets.only(left: 40, top: 30),
                   child: Text(
-                    "Confirm password",
+                    "Conform password",
                     style: TextStyle(
                       color: Colors.grey,
                       fontSize: 12,
@@ -258,7 +509,6 @@ class _HospitalloginState extends State<Hospitallogin> {
                 ),
               ),
             ),
-            const SizedBox(height: 10.0),
             Row(
               children: [
                 Expanded(
@@ -269,26 +519,29 @@ class _HospitalloginState extends State<Hospitallogin> {
                       onPressed: () async {
                         String name = nameController.text;
                         String email = _emailController.text;
+                        String phone = _phoneController.text;
                         String password = _passwordController.text;
                         String confirmPassword =
                             _confirmPasswordController.text;
+                        String dob = dobController.text.trim();
+                        String gender = genderController.text.trim();
+
                         if (_validateEmail(email) &&
                             _validatePassword(password) &&
-                            password == confirmPassword &&
-                            _currentPosition != null &&
-                            _selectedAddress.isNotEmpty) {
+                            password == confirmPassword) {
                           try {
-                            _authentication
-                                .registerHospitalWithEmailAndPassword(
-                                    context,
-                                    name,
-                                    email,
-                                    password,
-                                    _currentPosition!,
-                                    _selectedAddress);
-                          } catch (e) {
-                            print('Error: $e');
-                          }
+                            _authentication.registerWithEmailAndPassword(
+                                context,
+                                name,
+                                email,
+                                password,
+                                dob,
+                                gender,
+                                phone,
+                                _selectedBloodGroup,
+                                _currentPosition!,
+                                _selectedAddress);
+                          } catch (e) {}
                         } else {
                           String errorMessage =
                               'Please correct the following:\n';
@@ -299,11 +552,6 @@ class _HospitalloginState extends State<Hospitallogin> {
                           if (!_validatePassword(password)) {
                             errorMessage +=
                                 '- Password must contain at least 8 characters including at least one uppercase letter, one lowercase letter, one number, and one special character.\n';
-                          }
-                          if (_currentPosition == null ||
-                              _selectedAddress.isEmpty) {
-                            errorMessage +=
-                                '- Please select a valid location from the map.\n';
                           }
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -334,10 +582,7 @@ class _HospitalloginState extends State<Hospitallogin> {
             ),
             const Text(
               "----------------------------------------------------------   OR   ----------------------------------------------------------",
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 10.0,
-              ),
+              style: TextStyle(color: Colors.grey, fontSize: 10.0),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 8.0),
@@ -357,8 +602,7 @@ class _HospitalloginState extends State<Hospitallogin> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const LoginScreen(),
-                        ),
+                            builder: (context) => const LoginScreen()),
                       );
                     },
                     child: const Text(

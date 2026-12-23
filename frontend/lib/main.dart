@@ -1,11 +1,11 @@
-import 'package:blood_donor/hospital%20dashboard.dart';
+import 'package:blood_donor/features/hospitals/presentation/hospital_home_page.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:blood_donor/accountoptionpage.dart';
-import 'package:blood_donor/bottomnavigationpage.dart';
-import 'package:blood_donor/authentication.dart';
+import 'package:blood_donor/features/auth/presentation/welcome_page.dart';
+import 'package:blood_donor/features/home/presentation/donor_shell.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {

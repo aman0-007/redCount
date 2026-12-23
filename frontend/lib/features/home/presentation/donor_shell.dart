@@ -1,7 +1,7 @@
-import 'package:blood_donor/finddonor.dart';
-import 'package:blood_donor/homepage.dart';
-import 'package:blood_donor/profile.dart';
-import 'package:blood_donor/requestspage.dart';
+import 'package:blood_donor/features/donors/presentation/find_donor_page.dart';
+import 'package:blood_donor/features/home/presentation/home_page.dart';
+import 'package:blood_donor/features/profile/presentation/profile_page.dart';
+import 'package:blood_donor/features/requests/presentation/create_request_page.dart';
 import 'package:flutter/material.dart';
 
 class Bottomnavigationpage extends StatefulWidget {

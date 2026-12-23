@@ -1,10 +1,10 @@
-import 'package:blood_donor/activesessions.dart';
-import 'package:blood_donor/authentication.dart';
-import 'package:blood_donor/bloodbanks.dart';
-import 'package:blood_donor/bloodinfo.dart';
-import 'package:blood_donor/checkeligibility.dart';
-import 'package:blood_donor/nearbydonors.dart';
-import 'package:blood_donor/notification.dart';
+import 'package:blood_donor/features/camps/presentation/open_camps_page.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
+import 'package:blood_donor/features/hospitals/presentation/blood_banks_page.dart';
+import 'package:blood_donor/features/blood_info/presentation/blood_info_page.dart';
+import 'package:blood_donor/features/eligibility/presentation/eligibility_page.dart';
+import 'package:blood_donor/features/donors/presentation/nearby_donors_page.dart';
+import 'package:blood_donor/features/requests/presentation/requests_page.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';

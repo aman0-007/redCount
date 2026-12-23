@@ -1,6 +1,6 @@
-import 'package:blood_donor/Hospitalcamps.dart';
-import 'package:blood_donor/Hospitalrecords.dart';
-import 'package:blood_donor/authentication.dart';
+import 'package:blood_donor/features/camps/presentation/hospital_camps_page.dart';
+import 'package:blood_donor/features/camps/presentation/camp_history_page.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
 import 'package:flutter/material.dart';
 
 class Hospitaldashboard extends StatefulWidget {

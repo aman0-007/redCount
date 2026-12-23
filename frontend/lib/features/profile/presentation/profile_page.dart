@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // Import shared_preferences
-import 'package:blood_donor/authentication.dart';
+import 'package:blood_donor/features/auth/data/authentication.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
