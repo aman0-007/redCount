@@ -27,8 +27,10 @@ class GeoLocation {
   }
 }
 
-/// "Distance: 3.2 km away", or null when either place is unknown.
+/// "About 3.2 km away", or null when either place is unknown.
 String? distanceLabel(GeoLocation? from, GeoLocation? to) =>
     from == null || to == null
         ? null
-        : '${from.distanceKmTo(to).toStringAsFixed(1)} km away';
+        : from.distanceKmTo(to) < 1
+            ? 'Less than 1 km away'
+            : 'About ${from.distanceKmTo(to).toStringAsFixed(1)} km away';

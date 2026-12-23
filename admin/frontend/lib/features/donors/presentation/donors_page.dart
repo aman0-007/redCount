@@ -85,10 +85,16 @@ class _DonorsPageState extends State<DonorsPage> {
                       title: donor.name,
                       badge: donor.bloodGroup,
                       lines: [
-                        [donor.gender, if (age != null) '$age years']
-                            .join(', '),
-                        'Phone: ${donor.phone}',
-                        'Last donation: ${formatDate(donor.lastDonation)}',
+                        InfoLine(
+                          Icons.person,
+                          [donor.gender, if (age != null) '$age years']
+                              .join(', '),
+                        ),
+                        InfoLine(Icons.phone, donor.phone),
+                        InfoLine(
+                          Icons.water_drop,
+                          'Last donation: ${formatDate(donor.lastDonation)}',
+                        ),
                       ],
                     );
                   },

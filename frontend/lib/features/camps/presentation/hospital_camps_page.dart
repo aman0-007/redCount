@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/search_field.dart';
@@ -51,7 +52,11 @@ class _HospitalCampsPageState extends State<HospitalCampsPage> {
                 itemBuilder: (context, camp) => InfoCard(
                   title: camp.name,
                   badge: camp.isOpen ? 'Open' : 'Closed',
-                  lines: [formatDateTime(camp.startsAt), camp.address],
+                  badgeColor: camp.isOpen ? AppColors.success : AppColors.muted,
+                  lines: [
+                    InfoLine(Icons.event, formatDateTime(camp.startsAt)),
+                    InfoLine(Icons.place, camp.address),
+                  ],
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(

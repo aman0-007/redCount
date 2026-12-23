@@ -9,7 +9,7 @@ class SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: TextField(
           onChanged: (value) => onChanged(value.trim().toLowerCase()),
           decoration: InputDecoration(

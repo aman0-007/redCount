@@ -1,6 +1,8 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/header_panel.dart';
 import '../../../core/widgets/menu_tile.dart';
 import '../../blood_info/presentation/blood_info_page.dart';
 import '../../camps/presentation/open_camps_page.dart';
@@ -18,15 +20,11 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          leading: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Image.asset('assets/blooddrop.png'),
-          ),
           title: const Text('Blood Donor'),
           actions: [
             IconButton(
               tooltip: 'Blood requests',
-              icon: Image.asset('assets/nonotification.png', width: 24),
+              icon: const Icon(Icons.notifications),
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const RequestsPage()),
@@ -35,41 +33,56 @@ class HomePage extends StatelessWidget {
           ],
         ),
         body: ListView(
-          padding: const EdgeInsets.all(16),
           children: [
-            const _QuoteCarousel(),
-            const SizedBox(height: 24),
-            EligibilityBanner(donor: donor),
-            const SizedBox(height: 24),
-            GridView.count(
+            HeaderPanel(
+              title: 'Hello, ${donor.name.split(' ').first}',
+              subtitle: 'One donation can save a life',
+              trailing: HeaderCircle(child: Text(donor.bloodGroup)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: EligibilityBanner(donor: donor),
+            ),
+            GridView.extent(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 1.2,
+              padding: const EdgeInsets.all(16),
+              maxCrossAxisExtent: 260,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.1,
               children: [
                 MenuTile(
                   label: 'Nearby donors',
-                  image: 'assets/blooddonationlocation.png',
+                  hint: 'People who can help',
+                  icon: const Image(
+                      image: AssetImage('assets/blooddonationlocation.png')),
                   page: DonorSearchPage(savedLocation: donor.location),
                 ),
                 const MenuTile(
                   label: 'Donation camps',
-                  image: 'assets/blooddonationcamp.png',
+                  hint: 'Give blood near you',
+                  icon:
+                      Image(image: AssetImage('assets/blooddonationcamp.png')),
                   page: OpenCampsPage(),
                 ),
                 const MenuTile(
                   label: 'Blood banks',
-                  image: 'assets/blood-bank.png',
+                  hint: 'Approved hospitals',
+                  icon: Image(image: AssetImage('assets/blood-bank.png')),
                   page: BloodBanksPage(),
                 ),
                 const MenuTile(
                   label: 'Blood groups',
-                  image: 'assets/blood-type.png',
+                  hint: 'Who can give to whom',
+                  icon: Image(image: AssetImage('assets/blood-type.png')),
                   page: BloodInfoPage(),
                 ),
               ],
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: _QuoteCarousel(),
             ),
           ],
         ),
@@ -93,7 +106,7 @@ class _QuoteCarousel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFF5EFED),
+          color: AppColors.tint,
           borderRadius: BorderRadius.circular(20),
         ),
         child: CarouselSlider(

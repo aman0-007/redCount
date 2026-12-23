@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme.dart';
 import 'blood_info_data.dart';
 
 class BloodInfoPage extends StatelessWidget {
@@ -16,7 +17,7 @@ class BloodInfoPage extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: ExpansionTile(
                   leading: CircleAvatar(
-                    backgroundColor: Colors.redAccent,
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     child: Text(info.group),
                   ),

@@ -34,6 +34,7 @@ class _PasswordFieldState extends State<PasswordField> {
         decoration: InputDecoration(
           labelText: widget.label,
           errorMaxLines: 3,
+          prefixIcon: const Icon(Icons.lock_outline),
           suffixIcon: IconButton(
             tooltip: _hidden ? 'Show password' : 'Hide password',
             icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
@@ -58,7 +59,10 @@ class PhoneField extends StatelessWidget {
         controller: controller,
         keyboardType: TextInputType.phone,
         validator: validatePhone,
-        decoration: InputDecoration(labelText: label),
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: const Icon(Icons.phone_outlined),
+        ),
       );
 }
 

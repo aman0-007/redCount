@@ -38,6 +38,19 @@ backend/
   tests/            tests for the rules and the migration
 ```
 
+## Accounts
+
+Both apps use the same Firebase accounts. What an account can do depends on which
+document exists for it:
+
+| Account | How it is created | Document |
+|---|---|---|
+| Donor | "Register as a donor" in the main app | `donors/{uid}` |
+| Hospital | "Register a hospital" in the main app. Waits until an admin approves it | `hospitals/{uid}` with `status` |
+| Admin | `npm run admins -- add <email>` in `admin/backend`. Nobody can register as one | `admins/{uid}` |
+
+Donors and hospitals share one login page: `auth_gate.dart` opens the right screens.
+
 ## Data
 
 Admins can also read donors, hospitals, camps, applicants and responses. The only

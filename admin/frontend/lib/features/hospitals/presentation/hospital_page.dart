@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/info_card.dart';
@@ -52,8 +53,13 @@ class _HospitalPageState extends State<HospitalPage> {
           padding: const EdgeInsets.all(16),
           children: [
             InfoCard(
-              title: _status.label,
-              lines: [widget.hospital.email, widget.hospital.address],
+              title: 'Status',
+              badge: _status.label,
+              badgeColor: _status.color,
+              lines: [
+                InfoLine(Icons.mail, widget.hospital.email),
+                InfoLine(Icons.place, widget.hospital.address),
+              ],
               actions: [
                 if (_status != HospitalStatus.approved)
                   ActionButton(
@@ -87,9 +93,10 @@ class _HospitalPageState extends State<HospitalPage> {
                       InfoCard(
                         title: camp.name,
                         badge: camp.isOpen ? 'Open' : null,
+                        badgeColor: AppColors.success,
                         lines: [
-                          formatDate(camp.startsAt),
-                          'Donors: ${camp.donorCount}',
+                          InfoLine(Icons.event, formatDate(camp.startsAt)),
+                          InfoLine(Icons.groups, 'Donors: ${camp.donorCount}'),
                         ],
                         onTap: () => Navigator.push(
                           context,

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../data/auth_repository.dart';
+import 'account_type.dart';
+import 'auth_layout.dart';
 import 'google_button.dart';
 import 'login_page.dart';
 
@@ -39,55 +40,47 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(),
-        body: Form(
-          key: _form,
-          child: ListView(
-            padding: const EdgeInsets.all(32),
-            children: [
-              const Text(
-                'Hello, Join Us!',
-                style: TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                ),
+  Widget build(BuildContext context) => Form(
+        key: _form,
+        child: AuthLayout(
+          title: 'Create an account',
+          subtitle: 'Step 1 of 2',
+          children: [
+            const AccountTypeSelector(),
+            const SizedBox(height: 24),
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              validator: validateNewEmail,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                prefixIcon: Icon(Icons.mail_outline),
               ),
-              const SizedBox(height: 8),
-              const Text('For donors, hospitals and blood banks.'),
-              const SizedBox(height: 32),
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                validator: validateNewEmail,
-                decoration: const InputDecoration(labelText: 'Email'),
+            ),
+            fieldGap,
+            PasswordField(
+              controller: _password,
+              validator: validateNewPassword,
+            ),
+            fieldGap,
+            PasswordField(
+              controller: _confirmPassword,
+              label: 'Confirm password',
+              validator: (value) =>
+                  value == _password.text ? null : 'Passwords do not match',
+            ),
+            const SizedBox(height: 24),
+            ActionButton(label: 'Create account', onPressed: _signUp),
+            fieldGap,
+            const GoogleButton(),
+            TextButton(
+              onPressed: () => Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
               ),
-              fieldGap,
-              PasswordField(
-                controller: _password,
-                validator: validateNewPassword,
-              ),
-              fieldGap,
-              PasswordField(
-                controller: _confirmPassword,
-                label: 'Confirm password',
-                validator: (value) =>
-                    value == _password.text ? null : 'Passwords do not match',
-              ),
-              const SizedBox(height: 24),
-              ActionButton(label: 'Create account', onPressed: _signUp),
-              fieldGap,
-              const GoogleButton(),
-              TextButton(
-                onPressed: () => Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginPage()),
-                ),
-                child: const Text('Already have an account? Sign in'),
-              ),
-            ],
-          ),
+              child: const Text('Already have an account? Sign in'),
+            ),
+          ],
         ),
       );
 }

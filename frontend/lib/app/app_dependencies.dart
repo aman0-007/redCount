@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../core/location/location_service.dart';
 import '../features/auth/data/auth_repository.dart';
+import '../features/auth/presentation/account_type.dart';
 import '../features/camps/data/camp_repository.dart';
 import '../features/donors/data/donor_repository.dart';
 import '../features/hospitals/data/hospital_repository.dart';
@@ -57,6 +58,7 @@ class AppDependencies extends StatelessWidget {
           Provider.value(value: camps),
           Provider.value(value: requests),
           Provider.value(value: location),
+          ChangeNotifierProvider(create: (_) => AccountTypeChoice()),
         ],
         child: child,
       );

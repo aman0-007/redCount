@@ -37,12 +37,13 @@ class _HospitalsPageState extends State<HospitalsPage> {
                 emptyMessage: 'No hospitals found.',
                 itemBuilder: (context, hospital) => InfoCard(
                   title: hospital.name,
-                  badge:
-                      hospital.status == HospitalStatus.pending ? 'New' : null,
+                  badge: hospital.status == HospitalStatus.pending
+                      ? 'Waiting'
+                      : hospital.status.label,
+                  badgeColor: hospital.status.color,
                   lines: [
-                    hospital.email,
-                    hospital.address,
-                    hospital.status.label,
+                    InfoLine(Icons.mail, hospital.email),
+                    InfoLine(Icons.place, hospital.address),
                   ],
                   onTap: () => Navigator.push(
                     context,

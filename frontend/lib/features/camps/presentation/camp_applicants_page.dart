@@ -52,7 +52,11 @@ class _CampApplicantsPageState extends State<CampApplicantsPage> {
         appBar: AppBar(
           title: Text(widget.camp.name),
           actions: [
-            TextButton(onPressed: _close, child: const Text('Close camp')),
+            TextButton(
+              onPressed: _close,
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              child: const Text('Close camp'),
+            ),
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
@@ -77,8 +81,11 @@ class _CampApplicantsPageState extends State<CampApplicantsPage> {
                   title: applicant.name,
                   badge: applicant.bloodGroup,
                   lines: [
-                    'Born ${formatIsoDate(applicant.birthDate)}',
-                    applicant.phone,
+                    InfoLine(
+                      Icons.cake,
+                      'Born ${formatIsoDate(applicant.birthDate)}',
+                    ),
+                    InfoLine(Icons.phone, applicant.phone),
                   ],
                   onTap: () => _open(
                     DonorScreeningPage(

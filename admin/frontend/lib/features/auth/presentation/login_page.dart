@@ -44,6 +44,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        backgroundColor: AppColors.header,
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
@@ -52,34 +53,67 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const CircleAvatar(
+                    radius: 44,
+                    backgroundColor: Colors.white,
+                    child: Icon(
+                      Icons.admin_panel_settings,
+                      size: 48,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   const Text(
                     'Red Count Admin',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: AppColors.dark,
+                      color: Colors.white,
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  const Text(
+                    'For Red Count staff only',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white),
+                  ),
                   const SizedBox(height: 32),
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(labelText: 'Email'),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    decoration: const InputDecoration(labelText: 'Password'),
-                  ),
-                  const SizedBox(height: 24),
-                  ActionButton(label: 'Login', onPressed: _signIn),
-                  const SizedBox(height: 12),
-                  ActionButton(
-                    label: 'Forgot password?',
-                    outlined: true,
-                    onPressed: _resetPassword,
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Email',
+                            prefixIcon: Icon(Icons.mail_outline),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: _password,
+                          obscureText: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: Icon(Icons.lock_outline),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        ActionButton(label: 'Login', onPressed: _signIn),
+                        const SizedBox(height: 12),
+                        ActionButton(
+                          label: 'Forgot password?',
+                          outlined: true,
+                          onPressed: _resetPassword,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

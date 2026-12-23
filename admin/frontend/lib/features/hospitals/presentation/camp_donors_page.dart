@@ -71,11 +71,14 @@ class _CampDonorsPageState extends State<CampDonorsPage> {
                       title: donor.name,
                       badge: donor.bloodGroup,
                       lines: [
-                        donor.status,
-                        'Born ${formatIsoDate(donor.birthDate)}',
-                        donor.gender,
-                        donor.email,
-                        donor.phone,
+                        InfoLine(Icons.info, donor.status),
+                        InfoLine(
+                          Icons.cake,
+                          'Born ${formatIsoDate(donor.birthDate)}',
+                        ),
+                        InfoLine(Icons.person, donor.gender),
+                        InfoLine(Icons.mail, donor.email),
+                        InfoLine(Icons.phone, donor.phone),
                       ],
                     );
                   },

@@ -1,46 +1,98 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static const primary = Colors.redAccent;
-  static const dark = Color(0xFF7E0202);
+  static const primary = Color(0xFFC8233B);
+  static const dark = Color(0xFF7E1022);
+
+  /// Behind icons and selected items.
+  static const tint = Color(0xFFFBE4E6);
+  static const background = Color(0xFFF7F3F3);
+  static const outline = Color(0xFFE3D9DA);
+  static const muted = Color(0xFF6B5F61);
+  static const success = Color(0xFF1E7B4A);
+  static const warning = Color(0xFF9A5B00);
 }
 
 ThemeData buildAppTheme() {
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+  const buttonText = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: color, width: width),
+      );
   return ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.red,
+      seedColor: AppColors.primary,
       primary: AppColors.primary,
       surface: Colors.white,
+      secondaryContainer: AppColors.tint,
+      onSecondaryContainer: AppColors.dark,
     ),
-    scaffoldBackgroundColor: Colors.white,
+    scaffoldBackgroundColor: AppColors.background,
     appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.white,
-      foregroundColor: AppColors.dark,
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: true,
+      titleTextStyle: TextStyle(
+        color: Colors.white,
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    tabBarTheme: const TabBarTheme(
+      labelColor: Colors.white,
+      unselectedLabelColor: Colors.white70,
+      indicatorColor: Colors.white,
+      dividerColor: Colors.transparent,
     ),
     cardTheme: CardTheme(
       color: Colors.white,
       surfaceTintColor: Colors.transparent,
-      elevation: 3,
+      elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 6),
-      shape: shape,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.outline),
+      ),
+    ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: AppColors.tint,
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: Colors.white,
+      selectedColor: AppColors.tint,
+      checkmarkColor: AppColors.primary,
+      side: const BorderSide(color: AppColors.outline),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      filled: true,
+      fillColor: Colors.white,
+      border: border(AppColors.outline),
+      enabledBorder: border(AppColors.outline),
+      focusedBorder: border(AppColors.primary, 2),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(50),
+        minimumSize: const Size.fromHeight(52),
         shape: shape,
+        textStyle: buttonText,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(48),
+        minimumSize: const Size.fromHeight(50),
+        backgroundColor: Colors.white,
+        side: const BorderSide(color: AppColors.primary),
         shape: shape,
+        textStyle: buttonText,
       ),
     ),
   );

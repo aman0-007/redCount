@@ -40,9 +40,12 @@ class _BloodBanksPageState extends State<BloodBanksPage> {
                   itemBuilder: (context, item) => InfoCard(
                     title: item.name,
                     lines: [
-                      item.address,
-                      item.email,
-                      distanceLabel(position.data, item.location),
+                      InfoLine(Icons.place, item.address),
+                      InfoLine(Icons.mail, item.email),
+                      InfoLine(
+                        Icons.near_me,
+                        distanceLabel(position.data, item.location),
+                      ),
                     ],
                   ),
                 ),

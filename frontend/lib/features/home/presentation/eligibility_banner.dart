@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../donors/data/donor.dart';
 import '../../eligibility/presentation/eligibility_page.dart';
 
@@ -15,29 +16,32 @@ class EligibilityBanner extends StatelessWidget {
       Eligibility.eligible => (
           'You can apply to donate blood',
           Icons.check_circle,
-          Colors.green.shade700,
+          AppColors.success,
         ),
       Eligibility.notEligible => (
           'You cannot donate right now',
           Icons.cancel,
-          Colors.red.shade700,
+          AppColors.primary,
         ),
       Eligibility.pending => (
           'Check your eligibility to donate',
-          Icons.arrow_forward_ios,
-          Colors.black,
+          Icons.assignment,
+          AppColors.warning,
         ),
     };
     return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
         title: Text(
           text,
           style: TextStyle(color: color, fontWeight: FontWeight.bold),
         ),
         subtitle: donor.eligibility == Eligibility.pending
-            ? null
+            ? const Text('Four quick questions')
             : const Text('Tap to check again'),
-        trailing: Icon(icon, color: color),
+        leading: Icon(icon, color: color, size: 32),
+        trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => EligibilityPage(donor: donor)),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/header_panel.dart';
 import '../../../core/widgets/menu_tile.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../camps/presentation/create_camp_page.dart';
@@ -15,7 +16,7 @@ class HospitalHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          title: Text(hospital.name),
+          title: const Text('Hospital'),
           actions: [
             IconButton(
               tooltip: 'Sign out',
@@ -24,26 +25,43 @@ class HospitalHomePage extends StatelessWidget {
             ),
           ],
         ),
-        body: GridView.count(
-          padding: const EdgeInsets.all(16),
-          crossAxisCount: 2,
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 16,
+        body: ListView(
           children: [
-            MenuTile(
-              label: 'New camp',
-              image: 'assets/blooddonationcamp.png',
-              page: CreateCampPage(hospital: hospital),
+            HeaderPanel(
+              title: hospital.name,
+              subtitle: hospital.address,
+              trailing: const HeaderCircle(
+                child: Icon(Icons.local_hospital, size: 32),
+              ),
             ),
-            MenuTile(
-              label: 'Open camps',
-              image: 'assets/blooddonationlocation.png',
-              page: HospitalCampsPage.open(hospitalId: hospital.id),
-            ),
-            MenuTile(
-              label: 'Records',
-              image: 'assets/blood-type.png',
-              page: HospitalCampsPage.records(hospitalId: hospital.id),
+            GridView.extent(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              maxCrossAxisExtent: 260,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.1,
+              children: [
+                MenuTile(
+                  label: 'New camp',
+                  hint: 'Plan a donation camp',
+                  icon: const Icon(Icons.add_circle),
+                  page: CreateCampPage(hospital: hospital),
+                ),
+                MenuTile(
+                  label: 'Open camps',
+                  hint: 'Screen donors',
+                  icon: const Icon(Icons.groups),
+                  page: HospitalCampsPage.open(hospitalId: hospital.id),
+                ),
+                MenuTile(
+                  label: 'Records',
+                  hint: 'Past donations',
+                  icon: const Icon(Icons.fact_check),
+                  page: HospitalCampsPage.records(hospitalId: hospital.id),
+                ),
+              ],
             ),
           ],
         ),

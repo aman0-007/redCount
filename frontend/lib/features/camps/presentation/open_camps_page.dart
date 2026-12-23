@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/location/geo_location.dart';
 import '../../../core/location/location_service.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/info_card.dart';
@@ -55,13 +56,21 @@ class _OpenCampsPageState extends State<OpenCampsPage> {
                 return InfoCard(
                   title: camp.name,
                   badge: camp.hasStarted ? 'Live' : null,
+                  badgeColor: AppColors.success,
                   lines: [
-                    camp.hospitalName,
-                    camp.address,
-                    if (camp.landmark.isNotEmpty) 'Near ${camp.landmark}',
-                    'Starts ${formatDateTime(camp.startsAt)}',
-                    'Contact: ${camp.contact}',
-                    distanceLabel(position.data, camp.location),
+                    InfoLine(Icons.local_hospital, camp.hospitalName),
+                    InfoLine(
+                      Icons.place,
+                      camp.landmark.isEmpty
+                          ? camp.address
+                          : '${camp.address}, near ${camp.landmark}',
+                    ),
+                    InfoLine(Icons.event, formatDateTime(camp.startsAt)),
+                    InfoLine(Icons.phone, camp.contact),
+                    InfoLine(
+                      Icons.near_me,
+                      distanceLabel(position.data, camp.location),
+                    ),
                   ],
                   actions: [
                     ActionButton(

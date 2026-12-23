@@ -49,7 +49,7 @@ class _DonorSearchPageState extends State<DonorSearchPage> {
         body: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -110,8 +110,10 @@ class _DonorSearchPageState extends State<DonorSearchPage> {
                         title: donor.name,
                         badge: donor.bloodGroup,
                         lines: [
-                          'About '
-                              '${distanceLabel(results.center, donor.location)}',
+                          InfoLine(
+                            Icons.near_me,
+                            distanceLabel(results.center, donor.location),
+                          ),
                         ],
                       );
                     },

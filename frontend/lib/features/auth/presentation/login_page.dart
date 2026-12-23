@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/messages.dart';
 import '../data/auth_repository.dart';
+import 'auth_layout.dart';
 import 'google_button.dart';
 import 'sign_up_page.dart';
 
@@ -36,52 +36,44 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(),
-        body: Form(
-          key: _form,
-          child: ListView(
-            padding: const EdgeInsets.all(32),
-            children: [
-              const Text(
-                'Welcome Back!',
-                style: TextStyle(
-                  color: AppColors.dark,
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
+  Widget build(BuildContext context) => Form(
+        key: _form,
+        child: AuthLayout(
+          title: 'Welcome back',
+          subtitle: 'For donors, hospitals and blood banks',
+          children: [
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              validator: validateEmail,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                prefixIcon: Icon(Icons.mail_outline),
+              ),
+            ),
+            fieldGap,
+            PasswordField(controller: _password),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => _ResetPasswordDialog(email: _email.text),
                 ),
+                child: const Text('Forgot password?'),
               ),
-              const SizedBox(height: 32),
-              TextFormField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                validator: validateEmail,
-                decoration: const InputDecoration(labelText: 'Email'),
+            ),
+            ActionButton(label: 'Login', onPressed: _signIn),
+            fieldGap,
+            const GoogleButton(),
+            TextButton(
+              onPressed: () => Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const SignUpPage()),
               ),
-              fieldGap,
-              PasswordField(controller: _password),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    builder: (_) => _ResetPasswordDialog(email: _email.text),
-                  ),
-                  child: const Text('Forgot password?'),
-                ),
-              ),
-              ActionButton(label: 'Login', onPressed: _signIn),
-              fieldGap,
-              const GoogleButton(),
-              TextButton(
-                onPressed: () => Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SignUpPage()),
-                ),
-                child: const Text("Don't have an account? Sign up"),
-              ),
-            ],
-          ),
+              child: const Text("Don't have an account? Sign up"),
+            ),
+          ],
         ),
       );
 }

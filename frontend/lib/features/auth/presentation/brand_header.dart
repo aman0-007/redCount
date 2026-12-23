@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Logo and name, for the coloured pages before signing in.
 class BrandHeader extends StatelessWidget {
   const BrandHeader({super.key});
 
@@ -7,15 +8,23 @@ class BrandHeader extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/blood_drop.png'),
-          const SizedBox(height: 5),
+          CircleAvatar(
+            radius: 64,
+            backgroundColor: Colors.white,
+            child: Image.asset('assets/blood_drop.png', height: 92),
+          ),
+          const SizedBox(height: 16),
           const Text(
             'Blood Help',
-            style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const Text(
-            'Together WE SAVE People',
-            style: TextStyle(fontStyle: FontStyle.italic),
+            'Together we save people',
+            style: TextStyle(color: Colors.white, fontSize: 16),
           ),
         ],
       );

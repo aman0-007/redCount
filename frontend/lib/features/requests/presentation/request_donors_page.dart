@@ -44,9 +44,10 @@ class _RequestDonorsPageState extends State<RequestDonorsPage> {
             title: donor.name,
             badge: donor.bloodGroup,
             lines: [
-              'Phone: ${donor.phone}',
-              donor.gender,
-              if (donor.hasDonated) 'Donated',
+              InfoLine(Icons.phone, donor.phone),
+              InfoLine(Icons.person, donor.gender),
+              if (donor.hasDonated)
+                const InfoLine(Icons.check_circle, 'Donated'),
             ],
             actions: [
               if (!donor.hasDonated &&

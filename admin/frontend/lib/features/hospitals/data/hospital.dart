@@ -1,13 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+
+import '../../../core/app_theme.dart';
 
 enum HospitalStatus {
-  pending('Waiting for approval'),
-  approved('Approved'),
-  rejected('Rejected');
+  pending('Waiting for approval', AppColors.warning),
+  approved('Approved', AppColors.success),
+  rejected('Rejected', AppColors.muted);
 
-  const HospitalStatus(this.label);
+  const HospitalStatus(this.label, this.color);
 
   final String label;
+  final Color color;
 
   static HospitalStatus parse(Object? value) => values.firstWhere(
         (item) => item.name == value,

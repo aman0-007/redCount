@@ -73,8 +73,18 @@ class _EligibilityPageState extends State<EligibilityPage> {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          LinearProgressIndicator(value: _answers.length / _questions.length),
+          LinearProgressIndicator(
+            value: _answers.length / _questions.length,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(8),
+            backgroundColor: AppColors.tint,
+          ),
           const SizedBox(height: 24),
+          if (!finished)
+            Text(
+              'Question ${_answers.length + 1} of ${_questions.length}',
+              style: const TextStyle(color: AppColors.muted),
+            ),
           if (finished) ...[
             const _Title('Your answers'),
             for (final (index, question) in _questions.indexed)
@@ -92,7 +102,7 @@ class _EligibilityPageState extends State<EligibilityPage> {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '•  $item',
-                  style: const TextStyle(color: AppColors.dark),
+                  style: const TextStyle(color: AppColors.dark, fontSize: 16),
                 ),
               ),
             const SizedBox(height: 32),

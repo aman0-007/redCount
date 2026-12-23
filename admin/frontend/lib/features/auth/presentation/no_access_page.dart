@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/app_theme.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/messages.dart';
 import '../data/auth_repository.dart';
@@ -32,7 +33,7 @@ class NoAccessPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.lock, size: 56, color: Colors.redAccent),
+                  const Icon(Icons.lock, size: 56, color: AppColors.primary),
                   const SizedBox(height: 16),
                   Text(message, textAlign: TextAlign.center),
                   const SizedBox(height: 32),

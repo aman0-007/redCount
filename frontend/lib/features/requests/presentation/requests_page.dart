@@ -62,11 +62,17 @@ class _RequestsPageState extends State<RequestsPage> {
       );
 }
 
-List<String?> _requestLines(BloodRequest request) => [
-      request.gender,
-      request.address,
-      'Units: ${request.unitsReceived} of ${request.units} received',
-      'Needed by ${formatIsoDate(request.requiredBy)}',
+List<InfoLine> _requestLines(BloodRequest request) => [
+      InfoLine(Icons.person, request.gender),
+      InfoLine(Icons.place, request.address),
+      InfoLine(
+        Icons.water_drop,
+        '${request.unitsReceived} of ${request.units} units received',
+      ),
+      InfoLine(
+        Icons.event,
+        'Needed by ${formatIsoDate(request.requiredBy)}',
+      ),
     ];
 
 class _ReceivedRequestCard extends StatelessWidget {
@@ -116,7 +122,10 @@ class _ReceivedRequestCard extends StatelessWidget {
   Widget build(BuildContext context) => InfoCard(
         title: request.patientName,
         badge: request.bloodGroup,
-        lines: [..._requestLines(request), distance],
+        lines: [
+          ..._requestLines(request),
+          InfoLine(Icons.near_me, distance),
+        ],
         actions: [
           if (accepted)
             ActionButton(
@@ -154,12 +163,14 @@ class _MyRequestCard extends StatelessWidget {
       badge: request.bloodGroup,
       lines: [
         ..._requestLines(request),
-        switch (request.status) {
-          RequestStatus.fulfilled => 'Fulfilled',
-          RequestStatus.cancelled => 'Cancelled',
-          RequestStatus.open when accepted == 0 => 'Waiting for donors',
-          RequestStatus.open => 'Accepted by $accepted donor(s)',
-        },
+        InfoLine(
+            Icons.info,
+            switch (request.status) {
+              RequestStatus.fulfilled => 'Fulfilled',
+              RequestStatus.cancelled => 'Cancelled',
+              RequestStatus.open when accepted == 0 => 'Waiting for donors',
+              RequestStatus.open => 'Accepted by $accepted donor(s)',
+            }),
       ],
       actions: [
         if (accepted > 0)
