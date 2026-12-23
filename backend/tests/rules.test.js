@@ -333,7 +333,8 @@ describe("blood requests", () => {
     const batch = writeBatch(db);
     batch.update(doc(db, REQUEST), {unitsReceived, status});
     batch.update(
-      doc(db, `${REQUEST}/responses/${donorId}`), {status: "donated"},
+      doc(db, `${REQUEST}/responses/${donorId}`),
+      {status: "donated", donatedAt: serverTimestamp()},
     );
     return batch.commit();
   };
@@ -401,7 +402,8 @@ describe("blood requests", () => {
     await assertFails(confirmUnit("d1", "d1", 1, "open"));
     await assertFails(confirmUnit("p1", "d1", 2, "fulfilled"));
     await assertFails(updateDoc(
-      doc(as("p1"), `${REQUEST}/responses/d1`), {status: "donated"},
+      doc(as("p1"), `${REQUEST}/responses/d1`),
+      {status: "donated", donatedAt: serverTimestamp()},
     ));
     await assertSucceeds(confirmUnit("p1", "d1", 1, "open"));
     await assertFails(confirmUnit("p1", "d1", 2, "fulfilled"));

@@ -20,6 +20,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/hospitals/$(uid)).data.status == 'approved';
     }
 
+    // Admins are listed in "admins", which only admin/backend can change. The
+    // email must be verified, so that nobody can register an admin's address
+    // before its owner does.
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     function myProfile() {
       return get(/databases/$(database)/documents/donors/$(request.auth.uid)).data;
     }
@@ -90,10 +99,18 @@ service cloud.firestore {
       return a.hasDiabetes || a.recentVaccination;
     }
 
+    // ---------- Admins ----------
+
+    // Lets the admin app check whether the signed-in user is an admin.
+    match /admins/{uid} {
+      allow get: if isUser(uid);
+    }
+
     // ---------- Donors ----------
 
     match /donors/{uid} {
       allow get: if isUser(uid);
+      allow read: if isAdmin();
       allow create: if isNewProfile();
       // Old accounts have an empty document here until they are completed.
       allow update: if (!('name' in resource.data) && isNewProfile())
@@ -152,10 +169,14 @@ service cloud.firestore {
 
     // ---------- Hospitals ----------
 
-    // "status" can only be changed by you, in the Firebase console.
+    // Hospitals start as pending. Only admins can change "status".
     match /hospitals/{hospitalId} {
       allow read: if isUser(hospitalId)
-        || (signedIn() && resource.data.status == 'approved');
+        || (signedIn() && resource.data.status == 'approved')
+        || isAdmin();
+      allow update: if isAdmin()
+        && changesOnly(['status'])
+        && request.resource.data.status in ['approved', 'rejected'];
       allow create: if isUser(hospitalId)
         && (!exists(/databases/$(database)/documents/donors/$(hospitalId))
           || !('name' in myProfile()))
@@ -264,9 +285,10 @@ service cloud.firestore {
       allow read: if signedIn();
     }
 
-    // A donor's own applications, across all camps.
+    // A donor's own applications, across all camps. Admins see everyone's.
     match /{path=**}/applicants/{applicantId} {
-      allow read: if signedIn() && resource.data.donorId == request.auth.uid;
+      allow read: if (signedIn() && resource.data.donorId == request.auth.uid)
+        || isAdmin();
     }
 
     // ---------- Blood requests ----------
@@ -350,9 +372,10 @@ service cloud.firestore {
         allow update: if signedIn()
           && before().requesterId == request.auth.uid
           && before().status == 'open'
-          && changesOnly(['status'])
+          && changesOnly(['status', 'donatedAt'])
           && resource.data.status == 'accepted'
           && request.resource.data.status == 'donated'
+          && request.resource.data.donatedAt == request.time
           && after().unitsReceived == before().unitsReceived + 1;
 
         function isNewResponse() {
@@ -373,9 +396,10 @@ service cloud.firestore {
       }
     }
 
-    // A donor's own donations, across all requests.
+    // A donor's own donations, across all requests. Admins see everyone's.
     match /{path=**}/responses/{donorId} {
-      allow read: if signedIn() && resource.data.donorId == request.auth.uid;
+      allow read: if (signedIn() && resource.data.donorId == request.auth.uid)
+        || isAdmin();
     }
   }
 }

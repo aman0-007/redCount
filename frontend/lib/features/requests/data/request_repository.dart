@@ -118,7 +118,7 @@ class RequestRepository {
         });
         transaction.update(
           _responses(requestId).doc(donorId),
-          {'status': 'donated'},
+          {'status': 'donated', 'donatedAt': FieldValue.serverTimestamp()},
         );
       });
 

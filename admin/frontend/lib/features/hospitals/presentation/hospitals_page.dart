@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/search_field.dart';
+import '../../../core/widgets/stream_view.dart';
+import '../data/hospital.dart';
+import '../data/hospital_repository.dart';
+import 'hospital_page.dart';
+
+class HospitalsPage extends StatefulWidget {
+  const HospitalsPage({super.key});
+
+  @override
+  State<HospitalsPage> createState() => _HospitalsPageState();
+}
+
+class _HospitalsPageState extends State<HospitalsPage> {
+  late final _hospitals = context.read<HospitalRepository>().watchAll();
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Hospitals')),
+        body: Column(
+          children: [
+            SearchField(
+              hint: 'Search by name or email',
+              onChanged: (value) => setState(() => _query = value),
+            ),
+            Expanded(
+              child: StreamListView<Hospital>(
+                stream: _hospitals,
+                where: (item) =>
+                    item.name.toLowerCase().contains(_query) ||
+                    item.email.toLowerCase().contains(_query),
+                emptyMessage: 'No hospitals found.',
+                itemBuilder: (context, hospital) => InfoCard(
+                  title: hospital.name,
+                  badge:
+                      hospital.status == HospitalStatus.pending ? 'New' : null,
+                  lines: [
+                    hospital.email,
+                    hospital.address,
+                    hospital.status.label,
+                  ],
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => HospitalPage(hospital: hospital),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
