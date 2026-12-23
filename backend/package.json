@@ -7,9 +7,10 @@
   },
   "scripts": {
     "emulators": "firebase emulators:start",
-    "test": "firebase emulators:exec --only firestore --project demo-blood-donation \"vitest run --no-file-parallelism\"",
+    "test": "firebase emulators:exec --only auth,firestore --project demo-blood-donation \"vitest run --no-file-parallelism\"",
     "deploy": "firebase deploy --only firestore",
-    "migrate": "node scripts/migrate.js"
+    "migrate": "node scripts/migrate.js",
+    "admins": "node admin/cli.js"
   },
   "dependencies": {
     "firebase-admin": "^13.10.0"

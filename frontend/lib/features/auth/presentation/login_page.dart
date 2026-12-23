@@ -40,7 +40,7 @@ class _LoginPageState extends State<LoginPage> {
         key: _form,
         child: AuthLayout(
           title: 'Welcome back',
-          subtitle: 'For donors, hospitals and blood banks',
+          subtitle: 'One login for donors, hospitals and admins',
           children: [
             TextFormField(
               controller: _email,

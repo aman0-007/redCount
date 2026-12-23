@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/widgets/action_button.dart';
+import '../features/admin/data/admin_repository.dart';
+import '../features/admin/presentation/admin_gate.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/complete_profile_page.dart';
 import '../features/auth/presentation/welcome_page.dart';
@@ -44,32 +46,44 @@ class _AccountGate extends StatefulWidget {
 }
 
 class _AccountGateState extends State<_AccountGate> {
+  late final Stream<bool> _isAdmin =
+      context.read<AdminRepository>().watchIsAdmin(widget.uid);
   late final Stream<Donor?> _donor =
       context.read<DonorRepository>().watch(widget.uid);
   late final Stream<Hospital?> _hospital =
       context.read<HospitalRepository>().watch(widget.uid);
 
   @override
-  Widget build(BuildContext context) => StreamBuilder<Donor?>(
-        stream: _donor,
-        builder: (context, donor) => StreamBuilder<Hospital?>(
-          stream: _hospital,
-          builder: (context, hospital) {
-            if (donor.hasError || hospital.hasError) {
-              return const _LoadFailedPage();
-            }
-            if (donor.data != null) return DonorShell(donor: donor.data!);
-            if (hospital.data != null) {
-              return hospital.data!.status == HospitalStatus.approved
-                  ? HospitalHomePage(hospital: hospital.data!)
-                  : ApprovalPage(hospital: hospital.data!);
-            }
-            final waiting = donor.connectionState == ConnectionState.waiting ||
-                hospital.connectionState == ConnectionState.waiting;
-            return waiting ? const SplashPage() : const CompleteProfilePage();
-          },
+  Widget build(BuildContext context) => StreamBuilder<bool>(
+        stream: _isAdmin,
+        builder: (context, isAdmin) => StreamBuilder<Donor?>(
+          stream: _donor,
+          builder: (context, donor) => StreamBuilder<Hospital?>(
+            stream: _hospital,
+            builder: (context, hospital) => _page(isAdmin, donor, hospital),
+          ),
         ),
       );
+
+  static Widget _page(
+    AsyncSnapshot<bool> isAdmin,
+    AsyncSnapshot<Donor?> donor,
+    AsyncSnapshot<Hospital?> hospital,
+  ) {
+    final all = [isAdmin, donor, hospital];
+    if (all.any((item) => item.hasError)) return const _LoadFailedPage();
+    if (isAdmin.data ?? false) return const AdminGate();
+    if (all.any((item) => item.connectionState == ConnectionState.waiting)) {
+      return const SplashPage();
+    }
+    if (donor.data != null) return DonorShell(donor: donor.data!);
+    if (hospital.data != null) {
+      return hospital.data!.status == HospitalStatus.approved
+          ? HospitalHomePage(hospital: hospital.data!)
+          : ApprovalPage(hospital: hospital.data!);
+    }
+    return const CompleteProfilePage();
+  }
 }
 
 /// Never guess the account type when it cannot be loaded.

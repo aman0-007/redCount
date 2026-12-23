@@ -50,6 +50,19 @@ class AuthRepository {
   Future<void> sendPasswordReset(String email) =>
       _guard(() => _auth.sendPasswordResetEmail(email: email.trim()));
 
+  Future<void> sendVerificationEmail() =>
+      _guard(() => _auth.currentUser!.sendEmailVerification());
+
+  /// Asks the server, because the link is opened outside the app.
+  Future<bool> checkEmailVerified() async {
+    await _guard(() => _auth.currentUser!.reload());
+    final user = _auth.currentUser!;
+    if (!user.emailVerified) return false;
+    // The security rules read this from the token, which may be older.
+    await _guard(() => user.getIdToken(true));
+    return true;
+  }
+
   Future<void> signOut() async {
     await _auth.signOut();
     // Lets the user choose another Google account next time.

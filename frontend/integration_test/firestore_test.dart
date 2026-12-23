@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:blood_donor/core/backend/app_exception.dart';
 import 'package:blood_donor/core/location/geo_location.dart';
 import 'package:blood_donor/core/medical/medical_policy.dart';
+import 'package:blood_donor/features/admin/data/admin_repository.dart';
 import 'package:blood_donor/features/auth/data/auth_repository.dart';
 import 'package:blood_donor/features/camps/data/camp.dart';
 import 'package:blood_donor/features/camps/data/camp_repository.dart';
@@ -48,6 +49,7 @@ void main() {
   late HospitalRepository hospitals;
   late CampRepository camps;
   late RequestRepository requests;
+  late AdminRepository admin;
 
   setUpAll(() async {
     if (_host.isEmpty) fail('Set EMULATOR_HOST, see the README');
@@ -61,6 +63,7 @@ void main() {
     hospitals = HospitalRepository(db, auth);
     camps = CampRepository(db, donors);
     requests = RequestRepository(db, auth, donors);
+    admin = AdminRepository(db);
   });
 
   String email(String name) => '$name$_run@gmail.com';
@@ -143,7 +146,23 @@ void main() {
           startsAt: DateTime.now().add(const Duration(days: 1)),
         );
     await expectLater(createCamp(), throwsA(isA<AppException>()));
-    await _approve(waiting.id);
+    await expectLater(
+      admin.setHospitalStatus(waiting.id, HospitalStatus.approved),
+      throwsA(isA<AppException>()),
+    );
+
+    await signUp('admin');
+    expect(await admin.watchIsAdmin(auth.userId).first, isFalse);
+    await _makeAdmin(auth.userId);
+    await until(admin.watchIsAdmin(auth.userId), (isAdmin) => isAdmin);
+    expect(await auth.checkEmailVerified(), isTrue);
+    await until(
+      admin.watchHospitals(),
+      (found) => found.any((item) => item.id == waiting.id),
+    );
+    await admin.setHospitalStatus(waiting.id, HospitalStatus.approved);
+
+    await signIn('hospital');
     await createCamp();
     await until(
       hospitals.watchApproved(),
@@ -214,6 +233,16 @@ void main() {
     await signIn('visitor');
     expect(await donors.livesSaved(visitor), 1);
     await expectLater(camps.apply(camp), throwsA(isA<AppException>()));
+    await expectLater(admin.loadDonors(), throwsA(isA<AppException>()));
+
+    await signIn('admin');
+    final summary = (await admin.loadCamps(waiting.id)).single;
+    expect(summary.donorCount, 2);
+    expect(await admin.loadCampDonors(summary.camp), hasLength(2));
+    expect(await admin.countDonors(), greaterThan(0));
+    final record = (await admin.loadDonors())
+        .singleWhere((item) => item.donor.id == visitor);
+    expect(record.lastDonation, isNotNull);
   });
 
   test('request: post, accept, confirm and cancel', () async {
@@ -279,24 +308,26 @@ void main() {
   });
 }
 
-/// Does what you do in the Firebase console. The emulator accepts the token
-/// "owner" as an administrator.
-Future<void> _approve(String hospitalId) async {
+/// Does what `npm run admins -- add` does, and confirms the email. The
+/// emulators accept the token "owner" as an administrator.
+Future<void> _makeAdmin(String uid) async {
   final project = DefaultFirebaseOptions.currentPlatform.projectId;
-  final response = await http.patch(
-    Uri.parse(
-      'http://$_host:8080/v1/projects/$project/databases/(default)/documents'
-      '/hospitals/$hospitalId?updateMask.fieldPaths=status',
-    ),
-    headers: {
-      'Authorization': 'Bearer owner',
-      'Content-Type': 'application/json',
-    },
-    body: jsonEncode({
-      'fields': {
-        'status': {'stringValue': 'approved'},
-      },
-    }),
+  Future<void> send(String method, String url, Object body) async {
+    final request = http.Request(method, Uri.parse('http://$_host:$url'))
+      ..headers['Authorization'] = 'Bearer owner'
+      ..headers['Content-Type'] = 'application/json'
+      ..body = jsonEncode(body);
+    expect((await request.send()).statusCode, 200);
+  }
+
+  await send(
+    'PATCH',
+    '8080/v1/projects/$project/databases/(default)/documents/admins/$uid',
+    {'fields': <String, Object>{}},
   );
-  expect(response.statusCode, 200);
+  await send(
+    'POST',
+    '9099/identitytoolkit.googleapis.com/v1/projects/$project/accounts:update',
+    {'localId': uid, 'emailVerified': true},
+  );
 }

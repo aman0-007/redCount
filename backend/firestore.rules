@@ -20,7 +20,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/hospitals/$(uid)).data.status == 'approved';
     }
 
-    // Admins are listed in "admins", which only admin/backend can change. The
+    // Admins are listed in "admins", which only the command in backend/admin can change. The
     // email must be verified, so that nobody can register an admin's address
     // before its owner does.
     function isAdmin() {
@@ -101,7 +101,7 @@ service cloud.firestore {
 
     // ---------- Admins ----------
 
-    // Lets the admin app check whether the signed-in user is an admin.
+    // Lets the app check whether the signed-in user is an admin.
     match /admins/{uid} {
       allow get: if isUser(uid);
     }

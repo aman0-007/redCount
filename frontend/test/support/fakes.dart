@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:blood_donor/app/app_dependencies.dart';
+import 'package:blood_donor/core/excel_export.dart';
 import 'package:blood_donor/core/location/geo_location.dart';
 import 'package:blood_donor/core/location/location_service.dart';
 import 'package:blood_donor/core/medical/medical_policy.dart';
+import 'package:blood_donor/features/admin/data/admin_repository.dart';
 import 'package:blood_donor/features/auth/data/auth_repository.dart';
 import 'package:blood_donor/features/camps/data/camp.dart';
 import 'package:blood_donor/features/camps/data/camp_repository.dart';
@@ -85,9 +87,13 @@ BloodRequest bloodRequest(
     );
 
 class FakeAuth extends Fake implements AuthRepository {
-  FakeAuth([this.uid = 'me']);
+  FakeAuth([this.uid = 'me', this.emailVerified = true]);
 
   final String? uid;
+  final bool emailVerified;
+
+  @override
+  Future<bool> checkEmailVerified() async => emailVerified;
 
   @override
   Stream<String?> get userIds => Stream.value(uid);
@@ -214,6 +220,81 @@ class FakeLocation extends Fake implements LocationService {
   Future<GeoLocation?> current() async => mumbai;
 }
 
+class FakeAdmin extends Fake implements AdminRepository {
+  FakeAdmin({this.isAdmin = true});
+
+  final bool isAdmin;
+  final Map<String, HospitalStatus> changes = {};
+
+  @override
+  Stream<bool> watchIsAdmin(String uid) => Stream.value(isAdmin);
+
+  @override
+  Future<int> countDonors() async => 2;
+
+  @override
+  Future<List<DonorRecord>> loadDonors() async => [
+        DonorRecord(donor(), DateTime(2024, 10, 20)),
+        const DonorRecord(
+          Donor(
+            id: 'd2',
+            name: 'Ravi',
+            email: 'ravi@gmail.com',
+            phone: '9123456780',
+            birthDate: '1990-01-01',
+            gender: 'Male',
+            bloodGroup: 'B+',
+            address: 'Sion',
+            location: null,
+            eligibility: Eligibility.pending,
+          ),
+          null,
+        ),
+      ];
+
+  @override
+  Stream<List<Hospital>> watchHospitals() => Stream.value([
+        hospital(HospitalStatus.pending),
+        const Hospital(
+          id: 'h2',
+          name: 'Red Bank',
+          email: 'bank@gmail.com',
+          address: 'Chembur',
+          location: null,
+          status: HospitalStatus.approved,
+        ),
+      ]);
+
+  @override
+  Future<void> setHospitalStatus(
+    String hospitalId,
+    HospitalStatus status,
+  ) async =>
+      changes[hospitalId] = status;
+
+  @override
+  Future<List<CampSummary>> loadCamps(String hospitalId) async =>
+      [CampSummary(camp, 1)];
+
+  @override
+  Future<List<Applicant>> loadCampDonors(Camp camp) async => const [applicant];
+}
+
+class FakeExport extends Fake implements ExcelExport {
+  String? fileName;
+  List<List<String>>? rows;
+
+  @override
+  Future<void> share({
+    required String fileName,
+    required List<String> headers,
+    required List<List<String>> rows,
+  }) async {
+    this.fileName = fileName;
+    this.rows = rows;
+  }
+}
+
 Widget withFakes(
   Widget child, {
   AuthRepository? auth,
@@ -221,6 +302,8 @@ Widget withFakes(
   HospitalRepository? hospitals,
   CampRepository? camps,
   RequestRepository? requests,
+  AdminRepository? admin,
+  ExcelExport? export,
 }) =>
     AppDependencies(
       auth: auth ?? FakeAuth(),
@@ -229,6 +312,8 @@ Widget withFakes(
       camps: camps ?? FakeCamps(),
       requests: requests ?? FakeRequests(),
       location: FakeLocation(),
+      admin: admin ?? FakeAdmin(isAdmin: false),
+      export: export ?? FakeExport(),
       child: child,
     );
 

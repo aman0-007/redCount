@@ -28,7 +28,7 @@ class HospitalRepository {
               Hospital.fromMap(doc.id, doc.data()),
           ]);
 
-  /// Starts as pending. Approve hospitals in the Firebase console.
+  /// Starts as pending. An admin approves it.
   Future<void> register({
     required String name,
     required GeoLocation location,

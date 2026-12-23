@@ -7,7 +7,7 @@ import '../../../core/widgets/header_panel.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/hospital.dart';
 
-/// Shown until an admin approves the hospital in the admin app.
+/// Shown until an admin approves the hospital.
 class ApprovalPage extends StatelessWidget {
   const ApprovalPage({super.key, required this.hospital});
 

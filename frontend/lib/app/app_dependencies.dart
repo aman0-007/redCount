@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
+import '../core/excel_export.dart';
 import '../core/location/location_service.dart';
+import '../features/admin/data/admin_repository.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/account_type.dart';
 import '../features/camps/data/camp_repository.dart';
@@ -23,6 +25,8 @@ class AppDependencies extends StatelessWidget {
     required this.camps,
     required this.requests,
     required this.location,
+    required this.admin,
+    required this.export,
     required this.child,
   });
 
@@ -37,6 +41,8 @@ class AppDependencies extends StatelessWidget {
       camps: CampRepository(db, donors),
       requests: RequestRepository(db, auth, donors),
       location: LocationService(),
+      admin: AdminRepository(db),
+      export: ExcelExport(),
       child: child,
     );
   }
@@ -47,6 +53,8 @@ class AppDependencies extends StatelessWidget {
   final CampRepository camps;
   final RequestRepository requests;
   final LocationService location;
+  final AdminRepository admin;
+  final ExcelExport export;
   final Widget child;
 
   @override
@@ -58,6 +66,8 @@ class AppDependencies extends StatelessWidget {
           Provider.value(value: camps),
           Provider.value(value: requests),
           Provider.value(value: location),
+          Provider.value(value: admin),
+          Provider.value(value: export),
           ChangeNotifierProvider(create: (_) => AccountTypeChoice()),
         ],
         child: child,

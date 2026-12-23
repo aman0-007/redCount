@@ -10,15 +10,16 @@ void main() {
     FakeAuth? auth,
     FakeDonors? donors,
     FakeHospitals? hospitals,
+    FakeAdmin? admin,
   }) async {
     await tester.pumpWidget(withFakes(
       const BloodDonationApp(),
       auth: auth,
       donors: donors,
       hospitals: hospitals,
+      admin: admin,
     ));
-    await tester.pump();
-    await tester.pump();
+    await settle(tester);
   }
 
   testWidgets('signed out: welcome page', (tester) async {
@@ -29,6 +30,16 @@ void main() {
   testWidgets('donor: home page', (tester) async {
     await open(tester, donors: FakeDonors(profile: donor()));
     expect(find.text('Nearby donors'), findsOneWidget);
+  });
+
+  testWidgets('admin: dashboard, also with a donor profile', (tester) async {
+    await open(
+      tester,
+      donors: FakeDonors(profile: donor()),
+      admin: FakeAdmin(),
+    );
+    expect(find.text('1 waiting for approval'), findsOneWidget);
+    expect(find.text('Nearby donors'), findsNothing);
   });
 
   testWidgets('approved hospital: hospital home', (tester) async {
