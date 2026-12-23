@@ -1,15 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../../core/backend/backend_client.dart';
+import '../../../core/backend/app_exception.dart';
+import '../../../core/backend/firestore_write.dart';
 import '../../../core/location/geo_location.dart';
+import '../../../core/medical/medical_policy.dart';
 import '../../../core/utils/dates.dart';
+import '../../donors/data/donor_repository.dart';
+import '../../hospitals/data/hospital.dart';
 import 'camp.dart';
 
 class CampRepository {
-  CampRepository(this._db, this._backend);
+  CampRepository(this._db, this._donors);
 
   final FirebaseFirestore _db;
-  final BackendClient _backend;
+  final DonorRepository _donors;
 
   /// Open camps of every hospital, soonest first.
   Stream<List<Camp>> watchOpen() => _db
@@ -29,27 +33,23 @@ class CampRepository {
       .snapshots()
       .map(_toCamps);
 
-  Stream<List<Applicant>> watchApplicants(Camp camp) => _db
-      .collection('hospitals')
-      .doc(camp.hospitalId)
-      .collection('camps')
-      .doc(camp.id)
-      .collection('applicants')
-      .snapshots()
-      .map((snapshot) => [
+  Stream<List<Applicant>> watchApplicants(Camp camp) =>
+      _applicants(camp).snapshots().map((snapshot) => [
             for (final doc in snapshot.docs)
               Applicant.fromMap(doc.id, doc.data()),
           ]);
 
-  /// Ids of camps and requests the donor has applied or donated to.
-  Stream<Set<String>> watchDonationIds(String donorId) => _db
-      .collection('donors')
-      .doc(donorId)
-      .collection('donations')
+  /// [Camp.path] of every camp the donor has applied to.
+  Stream<Set<String>> watchAppliedCamps(String donorId) => _db
+      .collectionGroup('applicants')
+      .where('donorId', isEqualTo: donorId)
       .snapshots()
-      .map((snapshot) => {for (final doc in snapshot.docs) doc.id});
+      .map((snapshot) => {
+            for (final doc in snapshot.docs) doc.reference.parent.parent!.path,
+          });
 
-  Future<void> create({
+  Future<void> create(
+    Hospital hospital, {
     required String name,
     required String email,
     required String contact,
@@ -57,44 +57,79 @@ class CampRepository {
     required String address,
     required String landmark,
     required DateTime startsAt,
-  }) =>
-      _backend.call('createCamp', {
-        'name': name,
-        'email': email,
-        'contact': contact,
-        'location': location.toJson(),
-        'address': address,
-        'landmark': landmark,
-        'startsAt': startsAt.toUtc().toIso8601String(),
+  }) async {
+    if (startsAt.isBefore(DateTime.now())) {
+      throw const AppException('Choose a start time in the future.');
+    }
+    await firestoreWrite(_db, (transaction) async {
+      final camps =
+          _db.collection('hospitals').doc(hospital.id).collection('camps');
+      transaction.set(camps.doc(), {
+        'name': name.trim(),
+        'hospitalId': hospital.id,
+        'hospitalName': hospital.name,
+        'email': email.trim(),
+        'contact': contact.trim(),
+        'address': address.trim(),
+        'landmark': landmark.trim(),
+        'location': location.toFirestore(),
+        'startsAt': Timestamp.fromDate(startsAt),
+        'status': 'open',
+      });
+    });
+  }
+
+  Future<void> close(Camp camp) => firestoreWrite(_db, (transaction) async {
+        transaction.update(_db.doc(camp.path), {'status': 'closed'});
       });
 
-  Future<void> close(Camp camp) =>
-      _backend.call('closeCamp', {'campId': camp.id});
-
-  Future<void> apply(Camp camp) => _backend.call('applyToCamp', {
-        'hospitalId': camp.hospitalId,
-        'campId': camp.id,
+  Future<void> apply(Camp camp) async {
+    final donor = await _donors.requireMayDonate();
+    await firestoreWrite(_db, (transaction) async {
+      transaction.set(_applicants(camp).doc(donor.id), {
+        'donorId': donor.id,
+        'name': donor.name,
+        'email': donor.email,
+        'phone': donor.phone,
+        'birthDate': donor.birthDate,
+        'gender': donor.gender,
+        'bloodGroup': donor.bloodGroup,
+        'status': ApplicantStatus.pending.name,
+        'appliedAt': FieldValue.serverTimestamp(),
       });
+    });
+  }
 
+  /// Adds someone who has no account in the app.
   Future<void> addWalkInDonor(
     Camp camp, {
     required String name,
-    required String email,
     required String phone,
     required DateTime birthDate,
     required String gender,
     required String bloodGroup,
-  }) =>
-      _backend.call('addWalkInDonor', {
-        'campId': camp.id,
-        'name': name,
-        'email': email,
-        'phone': phone,
+  }) async {
+    if (!isOldEnough(toIsoDate(birthDate), DateTime.now())) {
+      throw const AppException(
+        'Donors must be at least $minimumDonorAge years old.',
+      );
+    }
+    await firestoreWrite(_db, (transaction) async {
+      transaction.set(_applicants(camp).doc(), {
+        'donorId': null,
+        'name': name.trim(),
+        'email': '',
+        'phone': phone.trim(),
         'birthDate': toIsoDate(birthDate),
         'gender': gender,
         'bloodGroup': bloodGroup,
+        'status': ApplicantStatus.pending.name,
+        'appliedAt': FieldValue.serverTimestamp(),
       });
+    });
+  }
 
+  /// Saves the result, unless it is [ScreeningOutcome.needsReview].
   Future<ScreeningOutcome> screen(
     Camp camp,
     Applicant applicant, {
@@ -104,21 +139,28 @@ class CampRepository {
     required String reference,
     required bool reviewConfirmed,
   }) async {
-    final result = await _backend.call('screenDonor', {
-      'campId': camp.id,
-      'donorId': applicant.id,
-      'reviewConfirmed': reviewConfirmed,
-      'answers': {
-        for (final entry in answers.entries) entry.key.name: entry.value,
-      },
-      'details': {
-        'vesAutonomous': vesAutonomous,
-        'bdcSource': bdcSource,
-        'reference': reference,
-      },
+    final outcome = screeningOutcome(answers, reviewConfirmed: reviewConfirmed);
+    if (outcome == ScreeningOutcome.needsReview) return outcome;
+    await firestoreWrite(_db, (transaction) async {
+      transaction.update(_applicants(camp).doc(applicant.id), {
+        'status': outcome.name,
+        'answers': {
+          for (final entry in answers.entries) entry.key.name: entry.value,
+        },
+        'details': {
+          'vesAutonomous': vesAutonomous.trim(),
+          'bdcSource': bdcSource.trim(),
+          'reference': reference.trim(),
+        },
+        'reviewConfirmed': reviewConfirmed,
+        'screenedAt': FieldValue.serverTimestamp(),
+      });
     });
-    return ScreeningOutcome.values.byName(result['outcome'] as String);
+    return outcome;
   }
+
+  CollectionReference<Map<String, dynamic>> _applicants(Camp camp) =>
+      _db.doc(camp.path).collection('applicants');
 
   static List<Camp> _toCamps(QuerySnapshot<Map<String, dynamic>> snapshot) =>
       [for (final doc in snapshot.docs) Camp.fromMap(doc.id, doc.data())];

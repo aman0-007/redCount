@@ -1,16 +1,15 @@
-import {
-  type DocumentData,
-  type Firestore,
-  GeoPoint,
-  Timestamp,
-} from "firebase-admin/firestore";
-import {campDonationId} from "../config/collections.js";
-import {isIsoDate} from "../domain/dates.js";
+import {GeoPoint, Timestamp} from "firebase-admin/firestore";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+function isIsoDate(value) {
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value;
+}
+
 /** Old dates were typed as d/M/yyyy. Returns null when unusable. */
-export function legacyDateToIso(value: unknown): string | null {
+export function legacyDateToIso(value) {
   if (typeof value !== "string") return null;
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
   if (!match) return null;
@@ -23,29 +22,19 @@ export function legacyDateToIso(value: unknown): string | null {
  * Old camps stored the start time on the day they were created, and the camp
  * date separately as local midnight. This joins the two.
  */
-export function legacyStart(date: Timestamp, startTime: Timestamp): Timestamp {
+export function legacyStart(date, startTime) {
   const midnight = date.toMillis();
   const timeOfDay =
     (((startTime.toMillis() - midnight) % DAY_MS) + DAY_MS) % DAY_MS;
   return Timestamp.fromMillis(midnight + timeOfDay);
 }
 
-function legacyPoint(value: unknown): GeoPoint | null {
+function legacyPoint(value) {
   if (value instanceof GeoPoint) return value;
-  const map = value as {latitude?: unknown; longitude?: unknown} | null;
+  const map = value;
   return typeof map?.latitude === "number" && typeof map.longitude === "number"
     ? new GeoPoint(map.latitude, map.longitude)
     : null;
-}
-
-export interface PlannedWrite {
-  path: string;
-  data: DocumentData;
-}
-
-export interface MigrationPlan {
-  writes: PlannedWrite[];
-  skipped: string[];
 }
 
 /**
@@ -53,12 +42,11 @@ export interface MigrationPlan {
  * Documents that already exist in the new layout are left alone, so running
  * the migration again never overwrites newer data.
  */
-export async function planMigration(db: Firestore): Promise<MigrationPlan> {
-  const writes: PlannedWrite[] = [];
-  const skipped: string[] = [];
-  const donorIds = new Set<string>();
+export async function planMigration(db) {
+  const writes = [];
+  const skipped = [];
 
-  const isNew = async (path: string) =>
+  const isNew = async (path) =>
     !(await db.doc(path).get()).exists;
 
   for (const user of (await db.collection("users").get()).docs) {
@@ -68,7 +56,6 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
       skipped.push(`users/${user.id}: missing name, blood group or birth date`);
       continue;
     }
-    donorIds.add(user.id);
     // donors/{uid} may exist as an empty marker from the old app.
     if ((await db.doc(`donors/${user.id}`).get()).get("name")) continue;
     const location = legacyPoint(data.currentPosition);
@@ -85,8 +72,6 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
         address: data["full address"] ?? "",
         // The old quiz stored wrong results, so everyone must retake it.
         eligibility: "pending",
-        livesSaved: data.lifeSaved ?? 0,
-        lastDonationAt: data.lastDonationDate ?? null,
       },
     });
     if (location) {
@@ -148,7 +133,7 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
         },
       });
       const donors = Object.entries(
-        (camp.donors ?? {}) as Record<string, DocumentData>,
+        (camp.donors ?? {}),
       );
       for (const [donorId, donor] of donors) {
         const birthDate = legacyDateToIso(donor.dob);
@@ -157,10 +142,10 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
           continue;
         }
         const accepted = donor.status === "accepted";
-        const updatedAt = session.updateTime;
         writes.push({
           path: `${campPath}/applicants/${donorId}`,
           data: {
+            donorId,
             name: donor.name ?? "",
             email: donor.email ?? "",
             phone: donor.phone ?? "",
@@ -168,7 +153,7 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
             gender: donor.gender ?? "Other",
             bloodGroup: donor.bloodGroup ?? "",
             status: accepted ? "accepted" : "pending",
-            appliedAt: updatedAt,
+            appliedAt: session.updateTime,
             // Kept as recorded: old answers were never used to reject anyone.
             ...(donor.questions ? {legacyAnswers: donor.questions} : {}),
             ...(donor.additionalDetails ? {details: {
@@ -178,18 +163,6 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
             }} : {}),
           },
         });
-        if (donorIds.has(donorId)) {
-          const key = campDonationId(hospital.id, session.id);
-          writes.push({
-            path: `donors/${donorId}/donations/${key}`,
-            data: {
-              type: "camp",
-              title: camp.name ?? session.id,
-              status: accepted ? "donated" : "pending",
-              updatedAt,
-            },
-          });
-        }
       }
     }
   }
@@ -205,7 +178,7 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
     const path = `bloodRequests/${old.id}`;
     if (!(await isNew(path))) continue;
     const donors = Object.entries(
-      (data.donors ?? {}) as Record<string, DocumentData>,
+      (data.donors ?? {}),
     );
     const solved = data.solved === "Yes";
     writes.push({
@@ -232,8 +205,9 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
     for (const [donorId, donor] of donors) {
       const donated = solved && data.solvedBy === donorId;
       writes.push({
-        path: `${path}/donors/${donorId}`,
+        path: `${path}/responses/${donorId}`,
         data: {
+          donorId,
           name: donor.name ?? "",
           phone: donor.phone ?? "",
           gender: donor.gender ?? "Other",
@@ -242,27 +216,13 @@ export async function planMigration(db: Firestore): Promise<MigrationPlan> {
           acceptedAt: old.updateTime,
         },
       });
-      if (donated && donorIds.has(donorId)) {
-        writes.push({
-          path: `donors/${donorId}/donations/${old.id}`,
-          data: {
-            type: "request",
-            title: `Donation for ${data.patientName || "a patient"}`,
-            status: "donated",
-            updatedAt: old.updateTime,
-          },
-        });
-      }
     }
   }
 
   return {writes, skipped};
 }
 
-export async function applyMigration(
-  db: Firestore,
-  plan: MigrationPlan,
-): Promise<void> {
+export async function applyMigration(db, plan) {
   const writer = db.bulkWriter();
   const pending = plan.writes.map(({path, data}) =>
     writer.set(db.doc(path), data));

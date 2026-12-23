@@ -1,11 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:provider/provider.dart';
 
-import '../core/backend/backend_client.dart';
 import '../core/location/location_service.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/camps/data/camp_repository.dart';
@@ -29,13 +27,14 @@ class AppDependencies extends StatelessWidget {
 
   factory AppDependencies.firebase({required Widget child}) {
     final db = FirebaseFirestore.instance;
-    final backend = BackendClient(FirebaseFunctions.instance);
+    final auth = AuthRepository(FirebaseAuth.instance, GoogleSignIn());
+    final donors = DonorRepository(db, auth);
     return AppDependencies(
-      auth: AuthRepository(FirebaseAuth.instance, GoogleSignIn()),
-      donors: DonorRepository(db, backend),
-      hospitals: HospitalRepository(db, backend),
-      camps: CampRepository(db, backend),
-      requests: RequestRepository(db, backend),
+      auth: auth,
+      donors: donors,
+      hospitals: HospitalRepository(db, auth),
+      camps: CampRepository(db, donors),
+      requests: RequestRepository(db, auth, donors),
       location: LocationService(),
       child: child,
     );

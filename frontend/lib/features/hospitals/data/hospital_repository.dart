@@ -1,14 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../../core/backend/backend_client.dart';
+import '../../../core/backend/firestore_write.dart';
 import '../../../core/location/geo_location.dart';
+import '../../auth/data/auth_repository.dart';
 import 'hospital.dart';
 
 class HospitalRepository {
-  HospitalRepository(this._db, this._backend);
+  HospitalRepository(this._db, this._auth);
 
   final FirebaseFirestore _db;
-  final BackendClient _backend;
+  final AuthRepository _auth;
 
   /// Emits null when the account has no hospital profile.
   Stream<Hospital?> watch(String uid) =>
@@ -27,14 +28,19 @@ class HospitalRepository {
               Hospital.fromMap(doc.id, doc.data()),
           ]);
 
+  /// Starts as pending. Approve hospitals in the Firebase console.
   Future<void> register({
     required String name,
     required GeoLocation location,
     required String address,
   }) =>
-      _backend.call('registerHospital', {
-        'name': name,
-        'location': location.toJson(),
-        'address': address,
+      firestoreWrite(_db, (transaction) async {
+        transaction.set(_db.collection('hospitals').doc(_auth.userId), {
+          'name': name.trim(),
+          'email': _auth.email,
+          'address': address.trim(),
+          'location': location.toFirestore(),
+          'status': HospitalStatus.pending.name,
+        });
       });
 }

@@ -1,7 +1,4 @@
 node_modules/
-/functions/lib/
 *.log
 .firebase/
-.env*
-.secret.local
 service-account*.json

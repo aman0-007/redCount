@@ -1,0 +1,23 @@
+{
+  "name": "blood-donation-backend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "emulators": "firebase emulators:start",
+    "test": "firebase emulators:exec --only firestore --project demo-blood-donation \"vitest run --no-file-parallelism\"",
+    "deploy": "firebase deploy --only firestore",
+    "migrate": "node scripts/migrate.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.10.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0",
+    "firebase-tools": "^15.40.0",
+    "vitest": "^3.2.7"
+  }
+}

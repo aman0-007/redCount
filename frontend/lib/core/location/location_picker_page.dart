@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import 'geo_location.dart';
@@ -25,18 +28,23 @@ class LocationPickerPage extends StatefulWidget {
 class _LocationPickerPageState extends State<LocationPickerPage> {
   /// Mumbai: only used until the device's own position is known.
   static const _fallback = GeoLocation(19.0760, 72.8777);
+  static const _zoom = 15.0;
 
-  GoogleMapController? _map;
+  final _map = MapController();
   late GeoLocation _selected = widget.initial ?? _fallback;
   String _address = '';
   bool _loading = true;
+
+  /// Waits until the map has stopped moving before looking up the address.
+  Timer? _settled;
 
   /// Ignores address lookups that finish after the map has moved again.
   int _lookup = 0;
 
   @override
   void dispose() {
-    _map?.dispose();
+    _settled?.cancel();
+    _map.dispose();
     super.dispose();
   }
 
@@ -47,11 +55,20 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text('Your location is unavailable. Move the map instead.'),
       ));
+      await _updateAddress();
       return;
     }
-    await _map?.animateCamera(
-      CameraUpdate.newLatLng(LatLng(current.latitude, current.longitude)),
-    );
+    _selected = current;
+    _map.move(LatLng(current.latitude, current.longitude), _zoom);
+    await _updateAddress();
+  }
+
+  void _onMoved(MapCamera camera, bool byUser) {
+    if (!byUser) return;
+    _selected = GeoLocation(camera.center.latitude, camera.center.longitude);
+    _settled?.cancel();
+    _settled = Timer(const Duration(milliseconds: 600), _updateAddress);
+    if (!_loading) setState(() => _loading = true);
   }
 
   Future<void> _updateAddress() async {
@@ -81,21 +98,31 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       body: Stack(
         alignment: Alignment.center,
         children: [
-          GoogleMap(
-            initialCameraPosition: CameraPosition(
-              target: LatLng(_selected.latitude, _selected.longitude),
-              zoom: 15,
+          FlutterMap(
+            mapController: _map,
+            options: MapOptions(
+              initialCenter: LatLng(_selected.latitude, _selected.longitude),
+              initialZoom: _zoom,
+              maxZoom: 19,
+              interactionOptions: const InteractionOptions(
+                flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+              ),
+              onMapReady: widget.initial == null
+                  ? _goToCurrentLocation
+                  : _updateAddress,
+              onPositionChanged: _onMoved,
             ),
-            onMapCreated: (controller) {
-              _map = controller;
-              if (widget.initial == null) _goToCurrentLocation();
-            },
-            onCameraMove: (position) => _selected = GeoLocation(
-              position.target.latitude,
-              position.target.longitude,
-            ),
-            onCameraIdle: _updateAddress,
-            myLocationButtonEnabled: false,
+            children: [
+              // Free, without an API key. Their usage policy asks for the app
+              // id and the credit below, and does not allow heavy use.
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.example.blood_donor',
+              ),
+              const SimpleAttributionWidget(
+                source: Text('OpenStreetMap contributors'),
+              ),
+            ],
           ),
           const IgnorePointer(
             child: Padding(

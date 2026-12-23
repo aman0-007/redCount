@@ -5,13 +5,13 @@ import '../../eligibility/presentation/eligibility_page.dart';
 
 /// Shows the last self-check result. Tapping always allows a new check.
 class EligibilityBanner extends StatelessWidget {
-  const EligibilityBanner({super.key, required this.eligibility});
+  const EligibilityBanner({super.key, required this.donor});
 
-  final Eligibility eligibility;
+  final Donor donor;
 
   @override
   Widget build(BuildContext context) {
-    final (text, icon, color) = switch (eligibility) {
+    final (text, icon, color) = switch (donor.eligibility) {
       Eligibility.eligible => (
           'You can apply to donate blood',
           Icons.check_circle,
@@ -34,13 +34,13 @@ class EligibilityBanner extends StatelessWidget {
           text,
           style: TextStyle(color: color, fontWeight: FontWeight.bold),
         ),
-        subtitle: eligibility == Eligibility.pending
+        subtitle: donor.eligibility == Eligibility.pending
             ? null
             : const Text('Tap to check again'),
         trailing: Icon(icon, color: color),
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const EligibilityPage()),
+          MaterialPageRoute(builder: (_) => EligibilityPage(donor: donor)),
         ),
       ),
     );

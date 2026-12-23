@@ -24,7 +24,6 @@ class Donor {
     required this.address,
     required this.location,
     required this.eligibility,
-    required this.livesSaved,
   });
 
   factory Donor.fromMap(String id, Map<String, dynamic> data) => Donor(
@@ -38,7 +37,6 @@ class Donor {
         address: data['address'] as String? ?? '',
         location: GeoLocation.fromFirestore(data['location']),
         eligibility: Eligibility.parse(data['eligibility']),
-        livesSaved: (data['livesSaved'] as num?)?.toInt() ?? 0,
       );
 
   final String id;
@@ -51,7 +49,6 @@ class Donor {
   final String address;
   final GeoLocation? location;
   final Eligibility eligibility;
-  final int livesSaved;
 }
 
 /// What other people can see about a donor. Location is approximate.

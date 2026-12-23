@@ -10,7 +10,7 @@ void main() {
   Future<void> answer(WidgetTester tester, List<String> answers) async {
     donors = FakeDonors();
     await tester.pumpWidget(withFakes(
-      const MaterialApp(home: EligibilityPage()),
+      MaterialApp(home: EligibilityPage(donor: donor())),
       donors: donors,
     ));
     for (final text in answers) {
@@ -21,12 +21,11 @@ void main() {
 
   testWidgets('sends each answer for its own question', (tester) async {
     await answer(tester, ['No', 'No', 'Yes', 'No', 'Submit']);
-    expect(donors.submitted!.toJson(), {
-      'underweight': false,
-      'hasListedCondition': false,
-      'recentTattoo': true,
-      'recentImmunisation': false,
-    });
+    final submitted = donors.submitted!;
+    expect(submitted.underweight, isFalse);
+    expect(submitted.hasListedCondition, isFalse);
+    expect(submitted.recentTattoo, isTrue);
+    expect(submitted.recentImmunisation, isFalse);
   });
 
   testWidgets('going back replaces the previous answer', (tester) async {
@@ -34,7 +33,7 @@ void main() {
       tester,
       ['Yes', 'Previous question', 'No', 'No', 'No', 'No', 'Submit'],
     );
-    expect(donors.submitted!.toJson().values, everyElement(isFalse));
+    expect(donors.submitted!.mayDonate, isTrue);
   });
 
   testWidgets('cannot submit before every question is answered',

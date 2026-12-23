@@ -13,8 +13,9 @@ class AuthRepository {
   late final Stream<String?> userIds =
       _auth.authStateChanges().map((user) => user?.uid);
 
-  /// Only use on screens that are shown after sign-in.
+  /// [userId] and [email] are only available after sign-in.
   String get userId => _auth.currentUser!.uid;
+  String get email => _auth.currentUser!.email ?? '';
 
   Future<void> signIn(String email, String password) => _guard(
         () => _auth.signInWithEmailAndPassword(

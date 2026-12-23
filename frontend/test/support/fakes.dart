@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:blood_donor/app/app_dependencies.dart';
-import 'package:blood_donor/core/backend/backend_client.dart';
 import 'package:blood_donor/core/location/geo_location.dart';
 import 'package:blood_donor/core/location/location_service.dart';
+import 'package:blood_donor/core/medical/medical_policy.dart';
 import 'package:blood_donor/features/auth/data/auth_repository.dart';
 import 'package:blood_donor/features/camps/data/camp.dart';
 import 'package:blood_donor/features/camps/data/camp_repository.dart';
@@ -13,7 +13,6 @@ import 'package:blood_donor/features/hospitals/data/hospital.dart';
 import 'package:blood_donor/features/hospitals/data/hospital_repository.dart';
 import 'package:blood_donor/features/requests/data/blood_request.dart';
 import 'package:blood_donor/features/requests/data/request_repository.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,7 +29,6 @@ Donor donor({Eligibility eligibility = Eligibility.pending}) => Donor(
       address: 'Chembur',
       location: mumbai,
       eligibility: eligibility,
-      livesSaved: 2,
     );
 
 Hospital hospital(HospitalStatus status) => Hospital(
@@ -113,10 +111,16 @@ class FakeDonors extends Fake implements DonorRepository {
       watchError == null ? Stream.value(profile) : Stream.error(watchError!);
 
   @override
-  Future<Eligibility> submitEligibility(EligibilityAnswers answers) async {
+  Future<Eligibility> submitEligibility(
+    Donor donor,
+    EligibilityAnswers answers,
+  ) async {
     submitted = answers;
     return Eligibility.eligible;
   }
+
+  @override
+  Future<int> livesSaved(String uid) async => 2;
 
   @override
   Future<List<DonorListing>> search(
@@ -166,7 +170,7 @@ class FakeCamps extends Fake implements CampRepository {
       Stream.value(const [applicant]);
 
   @override
-  Stream<Set<String>> watchDonationIds(String donorId) =>
+  Stream<Set<String>> watchAppliedCamps(String donorId) =>
       Stream.value(const {});
 
   @override
@@ -209,22 +213,6 @@ class FakeLocation extends Fake implements LocationService {
   @override
   Future<GeoLocation?> current() async => mumbai;
 }
-
-/// Records calls instead of sending them.
-class RecordingBackend extends Fake implements BackendClient {
-  final Map<String, Map<String, dynamic>> calls = {};
-
-  @override
-  Future<Map<String, dynamic>> call(
-    String name, [
-    Map<String, dynamic> data = const {},
-  ]) async {
-    calls[name] = data;
-    return {'eligibility': 'eligible', 'outcome': 'accepted'};
-  }
-}
-
-class UnusedFirestore extends Fake implements FirebaseFirestore {}
 
 Widget withFakes(
   Widget child, {

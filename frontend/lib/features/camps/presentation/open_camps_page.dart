@@ -22,9 +22,9 @@ class OpenCampsPage extends StatefulWidget {
 
 class _OpenCampsPageState extends State<OpenCampsPage> {
   late final _camps = context.read<CampRepository>().watchOpen();
-  late final _donationIds = context
+  late final _applied = context
       .read<CampRepository>()
-      .watchDonationIds(context.read<AuthRepository>().userId);
+      .watchAppliedCamps(context.read<AuthRepository>().userId);
   late final _position = context.read<LocationService>().current();
 
   Future<void> _apply(Camp camp) async {
@@ -46,13 +46,12 @@ class _OpenCampsPageState extends State<OpenCampsPage> {
         body: FutureBuilder<GeoLocation?>(
           future: _position,
           builder: (context, position) => StreamBuilder<Set<String>>(
-            stream: _donationIds,
-            builder: (context, donationIds) => StreamListView<Camp>(
+            stream: _applied,
+            builder: (context, appliedCamps) => StreamListView<Camp>(
               stream: _camps,
               emptyMessage: 'No donation camps right now.',
               itemBuilder: (context, camp) {
-                final applied =
-                    donationIds.data?.contains(camp.donationId) ?? false;
+                final applied = appliedCamps.data?.contains(camp.path) ?? false;
                 return InfoCard(
                   title: camp.name,
                   badge: camp.hasStarted ? 'Live' : null,
@@ -67,7 +66,7 @@ class _OpenCampsPageState extends State<OpenCampsPage> {
                   actions: [
                     ActionButton(
                       label: applied ? 'Applied' : 'Apply',
-                      onPressed: applied || !donationIds.hasData
+                      onPressed: applied || !appliedCamps.hasData
                           ? null
                           : () => _apply(camp),
                     ),

@@ -52,6 +52,7 @@ class _DonorSearchPageState extends State<DonorSearchPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Wrap(
                 spacing: 8,
+                runSpacing: 4,
                 children: [
                   ChoiceChip(
                     label: const Text('All'),

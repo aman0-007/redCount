@@ -5,12 +5,14 @@
  *   npm run migrate               shows what would happen
  *   npm run migrate -- --commit   writes the new documents
  */
-import {db} from "../src/config/firebase.js";
-import {applyMigration, planMigration} from "../src/shared/legacy.js";
+import {initializeApp} from "firebase-admin/app";
+import {getFirestore} from "firebase-admin/firestore";
+import {applyMigration, planMigration} from "./legacy.js";
 
+const db = getFirestore(initializeApp());
 const plan = await planMigration(db);
 
-const counts = new Map<string, number>();
+const counts = new Map();
 for (const {path} of plan.writes) {
   // Collection path without ids, e.g. hospitals/camps/applicants.
   const key = path.split("/").filter((_, i) => i % 2 === 0).join("/");

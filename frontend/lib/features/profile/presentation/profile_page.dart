@@ -24,6 +24,7 @@ class ProfilePage extends StatelessWidget {
     );
     if (picked == null) return;
     await repository.updateLocation(
+      donor,
       picked.location,
       picked.address.isEmpty ? 'Location set on map' : picked.address,
     );
@@ -42,11 +43,7 @@ class ProfilePage extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _Stat(
-                      image: 'assets/life_saved.png',
-                      value: '${donor.livesSaved}',
-                      label: 'Lives saved',
-                    ),
+                    _LivesSaved(donorId: donor.id),
                     _Stat(
                       image: 'assets/blood_group.png',
                       value: donor.bloodGroup,
@@ -81,6 +78,30 @@ class ProfilePage extends StatelessWidget {
               onPressed: context.read<AuthRepository>().signOut,
             ),
           ],
+        ),
+      );
+}
+
+class _LivesSaved extends StatefulWidget {
+  const _LivesSaved({required this.donorId});
+
+  final String donorId;
+
+  @override
+  State<_LivesSaved> createState() => _LivesSavedState();
+}
+
+class _LivesSavedState extends State<_LivesSaved> {
+  late final _count =
+      context.read<DonorRepository>().livesSaved(widget.donorId);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<int>(
+        future: _count,
+        builder: (context, snapshot) => _Stat(
+          image: 'assets/life_saved.png',
+          value: '${snapshot.data ?? '–'}',
+          label: 'Lives saved',
         ),
       );
 }

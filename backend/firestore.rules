@@ -1,9 +1,12 @@
 rules_version = '2';
 
-// Clients only read. Every write goes through Cloud Functions, which use the
-// Admin SDK and are not subject to these rules.
+// The app writes to Firestore directly, so these rules are the only thing that
+// protects the data. Anything the app checks must also be checked here.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- Who is asking ----------
+
     function signedIn() {
       return request.auth != null;
     }
@@ -12,12 +15,119 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Private profile and donation history.
+    function isApprovedHospital(uid) {
+      return isUser(uid)
+        && get(/databases/$(database)/documents/hospitals/$(uid)).data.status == 'approved';
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/donors/$(request.auth.uid)).data;
+    }
+
+    // ---------- Input checks ----------
+
+    function hasExactly(data, fields) {
+      return data.keys().hasOnly(fields) && data.keys().hasAll(fields);
+    }
+
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function isText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    function isPhone(value) {
+      return value is string && value.matches('^[+]?[0-9][0-9 -]{6,16}$');
+    }
+
+    function isBloodGroup(value) {
+      return value in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+    }
+
+    function isGender(value) {
+      return value in ['Male', 'Female', 'Other'];
+    }
+
+    // Calendar dates are YYYY-MM-DD text; as a number they are easy to compare.
+    function isDate(value) {
+      return value is string
+        && value.matches('^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+
+    function dateNumber(value) {
+      return int(value.replace('-', ''));
+    }
+
+    function dayNumber(time) {
+      return time.year() * 10000 + time.month() * 100 + time.day();
+    }
+
+    // ---------- Medical rules (same as medical_policy.dart in the app) ----------
+
+    function isOldEnough(birthDate) {
+      return dateNumber(birthDate) <= dayNumber(request.time) - 180000;
+    }
+
+    function mayDonate(donor) {
+      return donor.eligibility != 'notEligible' && isOldEnough(donor.birthDate);
+    }
+
+    function answersAreComplete(a) {
+      return hasExactly(a, ['hasDiabetes', 'heartOrLungProblems', 'recentCovid19',
+          'hivPositive', 'hadCancer', 'recentVaccination'])
+        && a.hasDiabetes is bool && a.heartOrLungProblems is bool
+        && a.recentCovid19 is bool && a.hivPositive is bool
+        && a.hadCancer is bool && a.recentVaccination is bool;
+    }
+
+    function mustReject(a) {
+      return a.heartOrLungProblems || a.recentCovid19 || a.hivPositive || a.hadCancer;
+    }
+
+    function needsReview(a) {
+      return a.hasDiabetes || a.recentVaccination;
+    }
+
+    // ---------- Donors ----------
+
     match /donors/{uid} {
       allow get: if isUser(uid);
+      allow create: if isNewProfile();
+      // Old accounts have an empty document here until they are completed.
+      allow update: if (!('name' in resource.data) && isNewProfile())
+        || (isUser(uid) && (changesLocation() || changesEligibility()));
 
-      match /donations/{donationId} {
-        allow read: if isUser(uid);
+      function isNewProfile() {
+        let d = request.resource.data;
+        return isUser(uid)
+          && !exists(/databases/$(database)/documents/hospitals/$(uid))
+          && hasExactly(d, ['name', 'email', 'phone', 'birthDate', 'gender',
+              'bloodGroup', 'location', 'address', 'eligibility'])
+          && isText(d.name, 100)
+          && d.email == request.auth.token.email
+          && isPhone(d.phone)
+          && isDate(d.birthDate)
+          && isGender(d.gender)
+          && isBloodGroup(d.bloodGroup)
+          && d.location is latlng
+          && isText(d.address, 500)
+          && d.eligibility == 'pending';
+      }
+
+      function changesLocation() {
+        return changesOnly(['location', 'address'])
+          && request.resource.data.location is latlng
+          && isText(request.resource.data.address, 500);
+      }
+
+      // Donors who cannot donate must leave the public listing at the same time.
+      function changesEligibility() {
+        return changesOnly(['eligibility'])
+          && (request.resource.data.eligibility == 'eligible'
+            || (request.resource.data.eligibility == 'notEligible'
+              && !existsAfter(/databases/$(database)/documents/donorDirectory/$(uid))));
       }
     }
 
@@ -25,39 +135,247 @@ service cloud.firestore {
     match /donorDirectory/{uid} {
       allow get: if signedIn();
       allow list: if signedIn() && request.query.limit <= 100;
-    }
+      allow delete: if isUser(uid);
+      allow create, update: if isUser(uid) && matchesProfile();
 
-    match /hospitals/{hospitalId} {
-      allow read: if isUser(hospitalId)
-        || (signedIn() && resource.data.status == 'approved');
-
-      match /camps/{campId}/applicants/{donorId} {
-        allow read: if isUser(hospitalId) || isUser(donorId);
+      function matchesProfile() {
+        let d = request.resource.data;
+        let donor = getAfter(/databases/$(database)/documents/donors/$(uid)).data;
+        return hasExactly(d, ['name', 'bloodGroup', 'latitude', 'longitude'])
+          && d.name == donor.name
+          && d.bloodGroup == donor.bloodGroup
+          && d.latitude is number && d.latitude >= -90 && d.latitude <= 90
+          && d.longitude is number && d.longitude >= -180 && d.longitude <= 180
+          && donor.eligibility != 'notEligible';
       }
     }
 
-    // Also covers collection-group queries across all hospitals.
+    // ---------- Hospitals ----------
+
+    // "status" can only be changed by you, in the Firebase console.
+    match /hospitals/{hospitalId} {
+      allow read: if isUser(hospitalId)
+        || (signedIn() && resource.data.status == 'approved');
+      allow create: if isUser(hospitalId)
+        && (!exists(/databases/$(database)/documents/donors/$(hospitalId))
+          || !('name' in myProfile()))
+        && hasExactly(request.resource.data,
+            ['name', 'email', 'address', 'location', 'status'])
+        && isText(request.resource.data.name, 150)
+        && request.resource.data.email == request.auth.token.email
+        && isText(request.resource.data.address, 500)
+        && request.resource.data.location is latlng
+        && request.resource.data.status == 'pending';
+
+      match /camps/{campId} {
+        allow create: if isApprovedHospital(hospitalId) && isNewCamp();
+        allow update: if isApprovedHospital(hospitalId)
+          && changesOnly(['status'])
+          && resource.data.status == 'open'
+          && request.resource.data.status == 'closed';
+
+        function isNewCamp() {
+          let d = request.resource.data;
+          return hasExactly(d, ['name', 'hospitalId', 'hospitalName', 'email',
+              'contact', 'address', 'landmark', 'location', 'startsAt', 'status'])
+            && isText(d.name, 150)
+            && d.hospitalId == hospitalId
+            && d.hospitalName
+              == get(/databases/$(database)/documents/hospitals/$(hospitalId)).data.name
+            && isText(d.email, 254)
+            && isPhone(d.contact)
+            && isText(d.address, 500)
+            && d.landmark is string && d.landmark.size() <= 200
+            && d.location is latlng
+            && d.startsAt is timestamp
+            && d.startsAt > request.time - duration.value(1, 'h')
+            && d.status == 'open';
+        }
+
+        function campIsOpen() {
+          return get(/databases/$(database)/documents/hospitals/$(hospitalId)/camps/$(campId))
+            .data.status == 'open';
+        }
+
+        match /applicants/{applicantId} {
+          allow read: if isUser(hospitalId);
+          allow create: if campIsOpen()
+            && isNewApplicant()
+            && (isOwnApplication() || isWalkIn());
+          allow update: if isApprovedHospital(hospitalId)
+            && campIsOpen()
+            && isScreening();
+
+          function isNewApplicant() {
+            let d = request.resource.data;
+            return hasExactly(d, ['donorId', 'name', 'email', 'phone', 'birthDate',
+                'gender', 'bloodGroup', 'status', 'appliedAt'])
+              && d.status == 'pending'
+              && d.appliedAt == request.time;
+          }
+
+          function isOwnApplication() {
+            let d = request.resource.data;
+            let donor = myProfile();
+            return isUser(applicantId)
+              && d.donorId == applicantId
+              && d.name == donor.name
+              && d.email == donor.email
+              && d.phone == donor.phone
+              && d.birthDate == donor.birthDate
+              && d.gender == donor.gender
+              && d.bloodGroup == donor.bloodGroup
+              && mayDonate(donor);
+          }
+
+          // Someone without an account, added by the hospital.
+          function isWalkIn() {
+            let d = request.resource.data;
+            return isApprovedHospital(hospitalId)
+              && d.donorId == null
+              && d.email == ''
+              && isText(d.name, 100)
+              && isPhone(d.phone)
+              && isDate(d.birthDate)
+              && isOldEnough(d.birthDate)
+              && isGender(d.gender)
+              && isBloodGroup(d.bloodGroup);
+          }
+
+          function isScreening() {
+            let d = request.resource.data;
+            return changesOnly(['status', 'answers', 'details', 'reviewConfirmed', 'screenedAt'])
+              && resource.data.status == 'pending'
+              && answersAreComplete(d.answers)
+              && d.details is map && d.details.size() <= 3
+              && d.reviewConfirmed is bool
+              && d.screenedAt == request.time
+              && (mustReject(d.answers)
+                ? d.status == 'rejected'
+                : d.status == 'accepted'
+                  && (!needsReview(d.answers) || d.reviewConfirmed));
+          }
+        }
+      }
+    }
+
+    // Also covers searches across all hospitals.
     match /{path=**}/camps/{campId} {
       allow read: if signedIn();
     }
 
+    // A donor's own applications, across all camps.
+    match /{path=**}/applicants/{applicantId} {
+      allow read: if signedIn() && resource.data.donorId == request.auth.uid;
+    }
+
+    // ---------- Blood requests ----------
+
     match /bloodRequests/{requestId} {
       allow read: if signedIn();
+      allow create: if signedIn() && isNewRequest();
+      allow update: if signedIn() && resource.data.status == 'open'
+        && (isCancelling() || isAccepting() || isConfirmingUnit());
 
-      function bloodRequest() {
+      function isNewRequest() {
+        let d = request.resource.data;
+        return hasExactly(d, ['requesterId', 'patientName', 'gender', 'bloodGroup',
+            'units', 'unitsReceived', 'address', 'location', 'requiredBy', 'status',
+            'acceptedBy', 'createdAt'])
+          && d.requesterId == request.auth.uid
+          && 'name' in myProfile()
+          && isText(d.patientName, 100)
+          && isGender(d.gender)
+          && isBloodGroup(d.bloodGroup)
+          && d.units is int && d.units >= 1 && d.units <= 7
+          && d.unitsReceived == 0
+          && isText(d.address, 500)
+          && d.location is latlng
+          && isDate(d.requiredBy)
+          // One day of slack, because time zones differ.
+          && dateNumber(d.requiredBy) >= dayNumber(request.time - duration.value(1, 'd'))
+          && d.status == 'open'
+          && d.acceptedBy == []
+          && d.createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/bloodRequests/$(requestId)/private/contact);
+      }
+
+      function isCancelling() {
+        return resource.data.requesterId == request.auth.uid
+          && changesOnly(['status'])
+          && request.resource.data.status == 'cancelled';
+      }
+
+      // Donors can add themselves, and only together with their contact details.
+      function isAccepting() {
+        return resource.data.requesterId != request.auth.uid
+          && changesOnly(['acceptedBy'])
+          && !(request.auth.uid in resource.data.acceptedBy)
+          && request.resource.data.acceptedBy
+            == resource.data.acceptedBy.concat([request.auth.uid])
+          && existsAfter(/databases/$(database)/documents/bloodRequests/$(requestId)/responses/$(request.auth.uid));
+      }
+
+      function isConfirmingUnit() {
+        let d = request.resource.data;
+        return resource.data.requesterId == request.auth.uid
+          && changesOnly(['unitsReceived', 'status'])
+          && d.unitsReceived == resource.data.unitsReceived + 1
+          && d.status == (d.unitsReceived >= d.units ? 'fulfilled' : 'open');
+      }
+
+      function before() {
         return get(/databases/$(database)/documents/bloodRequests/$(requestId)).data;
       }
 
-      match /private/contact {
-        allow get: if signedIn()
-          && (bloodRequest().requesterId == request.auth.uid
-            || request.auth.uid in bloodRequest().acceptedBy);
+      function after() {
+        return getAfter(/databases/$(database)/documents/bloodRequests/$(requestId)).data;
       }
 
-      match /donors/{donorId} {
-        allow read: if isUser(donorId)
-          || (signedIn() && bloodRequest().requesterId == request.auth.uid);
+      // The patient's phone number.
+      match /private/contact {
+        allow get: if signedIn()
+          && (before().requesterId == request.auth.uid
+            || request.auth.uid in before().acceptedBy);
+        allow create: if signedIn()
+          && after().requesterId == request.auth.uid
+          && hasExactly(request.resource.data, ['mobile'])
+          && isPhone(request.resource.data.mobile);
       }
+
+      // Contact details of a donor who accepted.
+      match /responses/{donorId} {
+        allow read: if signedIn() && before().requesterId == request.auth.uid;
+        allow create: if isUser(donorId) && isNewResponse();
+        allow update: if signedIn()
+          && before().requesterId == request.auth.uid
+          && before().status == 'open'
+          && changesOnly(['status'])
+          && resource.data.status == 'accepted'
+          && request.resource.data.status == 'donated'
+          && after().unitsReceived == before().unitsReceived + 1;
+
+        function isNewResponse() {
+          let d = request.resource.data;
+          let donor = myProfile();
+          return hasExactly(d, ['donorId', 'name', 'phone', 'gender', 'bloodGroup',
+              'status', 'acceptedAt'])
+            && d.donorId == donorId
+            && d.name == donor.name
+            && d.phone == donor.phone
+            && d.gender == donor.gender
+            && d.bloodGroup == donor.bloodGroup
+            && d.status == 'accepted'
+            && d.acceptedAt == request.time
+            && mayDonate(donor)
+            && donorId in after().acceptedBy;
+        }
+      }
+    }
+
+    // A donor's own donations, across all requests.
+    match /{path=**}/responses/{donorId} {
+      allow read: if signedIn() && resource.data.donorId == request.auth.uid;
     }
   }
 }

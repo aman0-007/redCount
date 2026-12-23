@@ -43,5 +43,4 @@ app.*.map.json
 /android/app/release
 
 # Local secrets
-/ios/Flutter/Secrets.xcconfig
 /android/key.properties

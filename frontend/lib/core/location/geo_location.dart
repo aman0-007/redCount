@@ -11,8 +11,7 @@ class GeoLocation {
   final double latitude;
   final double longitude;
 
-  Map<String, dynamic> toJson() =>
-      {'latitude': latitude, 'longitude': longitude};
+  GeoPoint toFirestore() => GeoPoint(latitude, longitude);
 
   /// Great-circle distance (haversine).
   double distanceKmTo(GeoLocation other) {

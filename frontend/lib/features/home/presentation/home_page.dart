@@ -39,7 +39,7 @@ class HomePage extends StatelessWidget {
           children: [
             const _QuoteCarousel(),
             const SizedBox(height: 24),
-            EligibilityBanner(eligibility: donor.eligibility),
+            EligibilityBanner(donor: donor),
             const SizedBox(height: 24),
             GridView.count(
               shrinkWrap: true,

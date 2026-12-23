@@ -45,6 +45,7 @@ class _CreateCampPageState extends State<CreateCampPage> {
     final date = _date!;
     final time = _time!;
     await context.read<CampRepository>().create(
+          widget.hospital,
           name: _name.text,
           email: _email.text.trim(),
           contact: _contact.text,

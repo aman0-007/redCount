@@ -40,8 +40,8 @@ class Camp {
   final DateTime startsAt;
   final bool isOpen;
 
-  /// Key of this camp in a donor's donation history. Matches the backend.
-  String get donationId => '${hospitalId}_$id';
+  /// Where the camp is stored. Camp ids alone are not unique.
+  String get path => 'hospitals/$hospitalId/camps/$id';
 
   bool get hasStarted => !startsAt.isAfter(DateTime.now());
 }
@@ -94,22 +94,4 @@ class Applicant {
       name.toLowerCase().contains(query) ||
       email.toLowerCase().contains(query) ||
       bloodGroup.toLowerCase().contains(query);
-}
-
-enum ScreeningOutcome { accepted, rejected, needsReview }
-
-/// Questions the hospital asks at the camp. The names match the backend.
-enum ScreeningQuestion {
-  hasDiabetes('Do you have diabetes?'),
-  heartOrLungProblems(
-    'Have you ever had problems with your heart or lungs?',
-  ),
-  recentCovid19('In the last 28 days have you had COVID-19?'),
-  hivPositive('Have you ever had a positive test for the HIV/AIDS virus?'),
-  hadCancer('Have you ever had cancer?'),
-  recentVaccination('In the last 3 months have you had a vaccination?');
-
-  const ScreeningQuestion(this.text);
-
-  final String text;
 }

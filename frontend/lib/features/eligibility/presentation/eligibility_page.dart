@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/medical/medical_policy.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/messages.dart';
@@ -29,9 +30,11 @@ const _questions = [
   _Question('Have you had an immunisation in the past month?'),
 ];
 
-/// Collects one answer per question. The backend decides the result.
+/// Collects one answer per question.
 class EligibilityPage extends StatefulWidget {
-  const EligibilityPage({super.key});
+  const EligibilityPage({super.key, required this.donor});
+
+  final Donor donor;
 
   @override
   State<EligibilityPage> createState() => _EligibilityPageState();
@@ -43,6 +46,7 @@ class _EligibilityPageState extends State<EligibilityPage> {
 
   Future<void> _submit() async {
     final result = await context.read<DonorRepository>().submitEligibility(
+          widget.donor,
           EligibilityAnswers(
             underweight: _answers[0],
             hasListedCondition: _answers[1],

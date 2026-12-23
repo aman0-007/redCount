@@ -1,15 +1,18 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../../../core/backend/backend_client.dart';
+import '../../../core/backend/firestore_write.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/utils/dates.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../donors/data/donor_repository.dart';
 import 'blood_request.dart';
 
 class RequestRepository {
-  RequestRepository(this._db, this._backend);
+  RequestRepository(this._db, this._auth, this._donors);
 
   final FirebaseFirestore _db;
-  final BackendClient _backend;
+  final AuthRepository _auth;
+  final DonorRepository _donors;
 
   CollectionReference<Map<String, dynamic>> get _requests =>
       _db.collection('bloodRequests');
@@ -32,7 +35,7 @@ class RequestRepository {
       .map(_toRequests);
 
   Stream<List<RequestDonor>> watchDonors(String requestId) =>
-      _requests.doc(requestId).collection('donors').snapshots().map(
+      _responses(requestId).snapshots().map(
             (snapshot) => [
               for (final doc in snapshot.docs)
                 RequestDonor.fromMap(doc.id, doc.data()),
@@ -41,11 +44,7 @@ class RequestRepository {
 
   /// Readable only by the requester and donors who accepted.
   Future<String> contactNumber(String requestId) async {
-    final doc = await _requests
-        .doc(requestId)
-        .collection('private')
-        .doc('contact')
-        .get();
+    final doc = await _contact(requestId).get();
     return doc.data()?['mobile'] as String? ?? '';
   }
 
@@ -59,28 +58,75 @@ class RequestRepository {
     required String address,
     required DateTime requiredBy,
   }) =>
-      _backend.call('createRequest', {
-        'patientName': patientName,
-        'mobile': mobile,
-        'gender': gender,
-        'bloodGroup': bloodGroup,
-        'units': units,
-        'location': location.toJson(),
-        'address': address,
-        'requiredBy': toIsoDate(requiredBy),
+      firestoreWrite(_db, (transaction) async {
+        final request = _requests.doc();
+        transaction.set(request, {
+          'requesterId': _auth.userId,
+          'patientName': patientName.trim(),
+          'gender': gender,
+          'bloodGroup': bloodGroup,
+          'units': units,
+          'unitsReceived': 0,
+          'address': address.trim(),
+          'location': location.toFirestore(),
+          'requiredBy': toIsoDate(requiredBy),
+          'status': RequestStatus.open.name,
+          'acceptedBy': <String>[],
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+        transaction.set(_contact(request.id), {'mobile': mobile.trim()});
       });
 
   Future<void> cancel(String requestId) =>
-      _backend.call('cancelRequest', {'requestId': requestId});
-
-  Future<void> accept(String requestId) =>
-      _backend.call('acceptRequest', {'requestId': requestId});
-
-  Future<void> confirmDonation(String requestId, String donorId) =>
-      _backend.call('confirmDonation', {
-        'requestId': requestId,
-        'donorId': donorId,
+      firestoreWrite(_db, (transaction) async {
+        transaction.update(
+          _requests.doc(requestId),
+          {'status': RequestStatus.cancelled.name},
+        );
       });
+
+  /// Shares the donor's contact details with the requester.
+  Future<void> accept(String requestId) async {
+    final donor = await _donors.requireMayDonate();
+    await firestoreWrite(_db, (transaction) async {
+      transaction.update(_requests.doc(requestId), {
+        'acceptedBy': FieldValue.arrayUnion([donor.id]),
+      });
+      transaction.set(_responses(requestId).doc(donor.id), {
+        'donorId': donor.id,
+        'name': donor.name,
+        'phone': donor.phone,
+        'gender': donor.gender,
+        'bloodGroup': donor.bloodGroup,
+        'status': 'accepted',
+        'acceptedAt': FieldValue.serverTimestamp(),
+      });
+    });
+  }
+
+  /// Records one received unit, and closes the request after the last one.
+  Future<void> confirmDonation(String requestId, String donorId) =>
+      firestoreWrite(_db, (transaction) async {
+        final doc = await transaction.get(_requests.doc(requestId));
+        final request = BloodRequest.fromMap(doc.id, doc.data()!);
+        final received = request.unitsReceived + 1;
+        transaction.update(doc.reference, {
+          'unitsReceived': received,
+          'status': received >= request.units
+              ? RequestStatus.fulfilled.name
+              : RequestStatus.open.name,
+        });
+        transaction.update(
+          _responses(requestId).doc(donorId),
+          {'status': 'donated'},
+        );
+      });
+
+  CollectionReference<Map<String, dynamic>> _responses(String requestId) =>
+      _requests.doc(requestId).collection('responses');
+
+  DocumentReference<Map<String, dynamic>> _contact(String requestId) =>
+      _requests.doc(requestId).collection('private').doc('contact');
 
   static List<BloodRequest> _toRequests(
     QuerySnapshot<Map<String, dynamic>> snapshot,

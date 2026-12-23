@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/medical/medical_policy.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/messages.dart';
 import '../data/camp.dart';
 import '../data/camp_repository.dart';
 
-/// Hospital staff record the donor's answers. The backend accepts, rejects or
-/// asks for a review; nothing is saved if this page is left early.
+/// Hospital staff record the donor's answers. The donor is accepted,
+/// rejected or needs a review; nothing is saved if this page is left early.
 class DonorScreeningPage extends StatefulWidget {
   const DonorScreeningPage({
     super.key,
