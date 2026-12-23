@@ -5,7 +5,7 @@ free Spark plan.
 
 | Folder | What it is |
 |---|---|
-| [`frontend/`](frontend) | Flutter app for donors, hospitals and admins |
+| [`frontend/`](frontend) | Android app (Flutter) for donors, hospitals and admins |
 | [`backend/`](backend) | Firestore security rules and indexes, the command to add admins, the data migration, and their tests |
 
 ## How it fits together
@@ -81,8 +81,7 @@ flutter pub get
 flutter run --dart-define=EMULATOR_HOST=10.0.2.2   # Android emulator
 ```
 
-Use `localhost` instead of `10.0.2.2` for the iOS simulator or web. Without
-`EMULATOR_HOST` the app uses the production Firebase project.
+Without `EMULATOR_HOST` the app uses the production Firebase project.
 
 To try the admin screens, keep the emulators running and add an admin to them:
 
@@ -191,8 +190,6 @@ for light use, so if the app grows, change the address in
 
 - **Google sign-in:** turn it on in Firebase Authentication, and add the SHA-1 of
   your signing key to the Android app there.
-  In a browser it also needs a web client ID in `frontend/web/index.html`, which is
-  not set yet.
 - **Old Maps key:** the app no longer uses it, but it is still in the Git history.
   Delete it in Google Cloud.
 - **Android release signing:** create `frontend/android/key.properties` with
@@ -200,4 +197,3 @@ for light use, so if the app grows, change the address in
 - **App id:** still `com.example.blood_donor`, which the Play Store refuses.
   Register a new id in Firebase, then run `flutterfire configure`.
   Also change it in `location_picker_page.dart`.
-- **iOS:** Google sign-in needs the iOS URL scheme. The iOS build is untested.

@@ -6,7 +6,7 @@ import 'package:share_plus/share_plus.dart';
 /// Saves or sends an Excel file.
 class ExcelExport {
   /// Opens the share sheet, where the file can be saved or sent. This needs no
-  /// storage permission. Browsers download the file.
+  /// storage permission.
   Future<void> share({
     required String fileName,
     required List<String> headers,
