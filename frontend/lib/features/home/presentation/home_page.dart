@@ -53,6 +53,8 @@ class HomePage extends StatelessWidget {
                   const SizedBox(height: 12),
                   const _Shortcuts(),
                   const SizedBox(height: 12),
+                  const _QuoteCarousel(),
+                  const SizedBox(height: 12),
                   ImpactCard(donor: donor),
                   const MyRequestSection(),
                   PatientsSection(donor: donor),
@@ -67,8 +69,6 @@ class HomePage extends StatelessWidget {
                 children: [
                   SectionTitle('Good to know'),
                   DonationTips(),
-                  SizedBox(height: 12),
-                  _QuoteCarousel(),
                 ],
               ),
             ),
