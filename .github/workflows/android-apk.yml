@@ -56,7 +56,11 @@ jobs:
           } > android/key.properties
 
       # The build number must grow, or Android refuses to install an update.
-      - run: flutter build apk --release --build-number=${{ github.run_number }}
+      # Only for 64-bit phones. Copies for older phones and emulators would make
+      # the file almost three times as big.
+      - run: >
+          flutter build apk --release --target-platform android-arm64
+          --build-number=${{ github.run_number }}
 
       - run: mv build/app/outputs/flutter-apk/app-release.apk blood-help-${{ github.run_number }}.apk
 

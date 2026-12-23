@@ -115,6 +115,7 @@ flutter test integration_test --dart-define=EMULATOR_HOST=10.0.2.2
 
 Every push builds a release APK. On GitHub, open **Actions > Android APK**, click the
 latest run and download the file under **Artifacts**. You need to be logged in.
+It runs on 64-bit phones with Android 12 or newer.
 
 Add a signing key, or each APK is signed with a different temporary key: you must
 then uninstall the app before installing a newer one, and Google sign-in fails.
