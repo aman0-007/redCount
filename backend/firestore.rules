@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// Clients only read. Every write goes through Cloud Functions, which use the
+// Admin SDK and are not subject to these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Private profile and donation history.
+    match /donors/{uid} {
+      allow get: if isUser(uid);
+
+      match /donations/{donationId} {
+        allow read: if isUser(uid);
+      }
+    }
+
+    // Name, blood group and approximate location. No contact details.
+    match /donorDirectory/{uid} {
+      allow get: if signedIn();
+      allow list: if signedIn() && request.query.limit <= 100;
+    }
+
+    match /hospitals/{hospitalId} {
+      allow read: if isUser(hospitalId)
+        || (signedIn() && resource.data.status == 'approved');
+
+      match /camps/{campId}/applicants/{donorId} {
+        allow read: if isUser(hospitalId) || isUser(donorId);
+      }
+    }
+
+    // Also covers collection-group queries across all hospitals.
+    match /{path=**}/camps/{campId} {
+      allow read: if signedIn();
+    }
+
+    match /bloodRequests/{requestId} {
+      allow read: if signedIn();
+
+      function bloodRequest() {
+        return get(/databases/$(database)/documents/bloodRequests/$(requestId)).data;
+      }
+
+      match /private/contact {
+        allow get: if signedIn()
+          && (bloodRequest().requesterId == request.auth.uid
+            || request.auth.uid in bloodRequest().acceptedBy);
+      }
+
+      match /donors/{donorId} {
+        allow read: if isUser(donorId)
+          || (signedIn() && bloodRequest().requesterId == request.auth.uid);
+      }
+    }
+  }
+}
