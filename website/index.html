@@ -18,14 +18,14 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="hero">
-    <header class="top wrap">
+  <header class="bar"><div class="top wrap">
       <a class="brand" href="./"><img src="../frontend/tool/appicon/logo.svg" alt="" width="30" height="36">RedCount</a>
       <nav aria-label="On this page">
         <a href="#match">Who can help</a><a href="#check">Can I donate?</a><a href="#map">Map</a><a href="#questions">Questions</a>
         <a class="top-get" href="#download">Download</a>
       </nav>
-    </header>
+  </div></header>
+  <div class="hero">
     <main id="main" class="hero-main wrap">
       <div class="hero-text">
         <h1>Blood needed nearby.<br>Is it your type?</h1>
@@ -36,7 +36,7 @@
           <p class="pick-result" aria-live="polite">The app on this page changes with it.</p>
         </fieldset>
         <p class="get"><a class="button" href="https://github.com/aman0-007/redCount/releases/latest/download/redcount.apk">Download for Android</a>
-          <span>Free. <span data-release="version">Newest version</span>, for Android 12 or newer</span></p>
+          <span>Free. {{version}}, for Android 12 or newer</span></p>
       </div>
       <div class="try">
         <div class="phone" id="demo" aria-label="Working demo of the app" role="region"></div>
@@ -56,7 +56,7 @@
     <div class="ring"></div>
   </section>
 
-  <section id="check" class="wrap">
+  <section id="check" class="wrap band">
     <h2>Can I donate?</h2>
     <p>The app asks these four questions before you can accept a request, at most once a week. Your answers stay on this page.</p>
     <div class="pair">
@@ -77,7 +77,7 @@
     <div class="mapbox"><div class="places"></div><div class="map">The map loads when you get here.</div></div>
   </section>
 
-  <section id="privacy" class="wrap split">
+  <section id="privacy" class="wrap split band">
     <div>
       <h2>Private until someone says yes</h2>
       <p>Everyone nearby can see that blood is needed. Only a donor who accepts sees who it is for and how to call.</p>
@@ -109,7 +109,7 @@
         <h2>Get RedCount</h2>
         <p class="get"><a class="button" href="https://github.com/aman0-007/redCount/releases/latest/download/redcount.apk">Download the APK</a>
           <button class="button is-line share" hidden>Share with someone</button></p>
-        <p class="facts"><span data-release="version">Newest version</span><span data-release="size">About 19 MB</span><span data-release="date"></span></p>
+        <p class="facts"><span>{{version}}</span><span>{{size}}</span><span>{{date}}</span></p>
         <ol>
           <li>Download it on a phone with Android 12 or newer.</li>
           <li>Open the file. Android asks once whether to allow it, because it is not from the Play Store.</li>
@@ -118,13 +118,13 @@
       </div>
       <div class="qr"><!-- qr --><p>On a computer? Scan this with your phone.</p></div>
     </div>
-    <div class="wrap" hidden>
-      <h3>What is new</h3>
-      <div class="news"></div>
+    <div class="wrap news-box">
+      <h3>What is new in the app</h3>
+      <div class="news"><!-- news --></div>
     </div>
   </section>
   <section id="questions" class="wrap split is-top">
-    <h2>Common questions</h2>
+    <div><h2>Common questions</h2><p>Something else? <a href="https://github.com/aman0-007/redCount/issues">Ask on GitHub</a>, without personal or health details.</p></div>
     <div class="faq">
       <details><summary>Does it cost anything?</summary><p>No. The app is free, has no advertising, and its source code is public. Never pay or ask for money for blood: selling blood is illegal in India.</p></details>
       <details><summary>Why is it not in the Play Store?</summary><p>It is a portfolio project for now. That is why Android asks for your permission before it installs the file.</p></details>

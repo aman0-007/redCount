@@ -129,9 +129,10 @@ npm run dev
 ```
 
 Turn it on once under **Settings > Pages > Source: GitHub Actions**. After that, every push to
-`master` publishes it, with or without a new release. The download button always leads to the newest APK, and
-the version, size and changes come from the release itself. The changes are the first lines of the
-commits that changed the app, so write them for people who use the app.
+`master` publishes it, with or without a new release. The
+download button always leads to the newest APK. The version, size and "What is new" are filled in
+when the site is built. "What is new" lists the first line of each commit that changed the app, so
+write those for people who use it.
 
 In a fork, change the address in `website/vite.config.js` and the links to this repository.
 

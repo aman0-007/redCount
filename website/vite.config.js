@@ -3,6 +3,7 @@ import {resolve} from "node:path";
 import {marked} from "marked";
 import QRCode from "qrcode";
 import {defineConfig} from "vite";
+import {describeReleases, newsHtml} from "./releases.js";
 
 const repo = resolve(import.meta.dirname, "..");
 const site = "https://aman0-007.github.io/redCount/";
@@ -11,10 +12,9 @@ const site = "https://aman0-007.github.io/redCount/";
 function fromRepository() {
   const legal = (name) =>
     marked.parse(readFileSync(`${repo}/frontend/assets/legal/${name}.md`, "utf8"));
-  // Saved by the workflow. Without it, the page asks GitHub.
-  const release = () => existsSync("release.json") ?
-    `Version ${JSON.parse(readFileSync("release.json", "utf8")).tag_name.slice(1)}` :
-    "Newest version";
+  // Saved by the workflow after each release. Without it the page has no news.
+  const releases = existsSync("releases.json") ?
+    describeReleases(JSON.parse(readFileSync("releases.json", "utf8"))) : null;
   return {
     name: "from-repository",
     transformIndexHtml: {
@@ -25,7 +25,10 @@ function fromRepository() {
         .replace("<!-- qr -->", await QRCode.toString(`${site}#download`, {
           type: "svg", margin: 0, color: {dark: "#221417", light: "#0000"},
         }))
-        .replaceAll("Newest version", release())
+        .replaceAll("{{version}}", releases ? `Version ${releases.version}` : "Newest version")
+        .replaceAll("{{size}}", releases?.size ?? "About 19 MB")
+        .replaceAll("{{date}}", releases?.date ?? "")
+        .replace("<!-- news -->", () => newsHtml(releases?.news ?? []))
         .replaceAll("{{site}}", site),
     },
     generateBundle() {

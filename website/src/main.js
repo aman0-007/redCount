@@ -4,7 +4,6 @@ import {startDemo} from "./demo.js";
 import {onGroup, savedGroup, setGroup} from "./group.js";
 import {startMatch} from "./match.js";
 import {startPrivacy} from "./privacy.js";
-import {startRelease} from "./release.js";
 
 const find = (selector) => document.querySelector(selector);
 
@@ -12,7 +11,6 @@ startDemo(find("#demo"));
 startMatch(find("#match"));
 startCheck(find("#check"));
 startPrivacy(find("#privacy"));
-startRelease();
 
 const picker = find(".pick");
 picker.addEventListener("click", ({target}) => {

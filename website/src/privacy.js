@@ -4,10 +4,10 @@ import {icon} from "./icons.js";
 export function startPrivacy(root) {
   const card = root.querySelector(".secret");
   const rows = [
-    ["drop", "Blood needed", "B+, 3 units, by tomorrow"],
+    ["drop", "Blood needed", "B+, 3 units"],
     ["near", "Rough place", "About 1 km away"],
     ["person", "Patient", "Kabir Shah, male", true],
-    ["phone", "Contact number", "98765 43210", true],
+    ["phone", "Phone", "98765 43210", true],
     ["place", "Address", "Ward 3, City Care Hospital", true],
   ];
   function render(accepted) {
