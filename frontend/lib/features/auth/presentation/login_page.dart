@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/validate_form.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/form_fields.dart';
@@ -30,7 +31,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _signIn() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     await context.read<AuthRepository>().signIn(_email.text, _password.text);
     if (mounted) closeAuthPages(context);
   }
@@ -98,7 +99,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
   }
 
   Future<void> _send() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     await context.read<AuthRepository>().sendPasswordReset(_email.text);
     if (!mounted) return;
     showMessage(context, 'If this email is registered, a link is on its way.');

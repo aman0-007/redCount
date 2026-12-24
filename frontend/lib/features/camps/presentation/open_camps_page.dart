@@ -84,11 +84,11 @@ class _OpenCampsPageState extends State<OpenCampsPage> {
               badgeColor: AppColors.success,
               lines: [
                 InfoLine(Icons.local_hospital, camp.hospitalName),
-                InfoLine(
-                  Icons.place,
+                InfoLine.address(
                   camp.landmark.isEmpty
                       ? camp.address
                       : '${camp.address}, near ${camp.landmark}',
+                  camp.location,
                 ),
                 InfoLine(Icons.event, formatDateTime(camp.startsAt)),
                 InfoLine.phone(camp.contact),

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
-    <!-- Remove any additional items if you only want a plain background -->
+    <item android:drawable="@color/brand" />
 </layer-list>

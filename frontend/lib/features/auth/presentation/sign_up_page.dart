@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/validate_form.dart';
 import '../../legal/consent_field.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/action_button.dart';
@@ -35,7 +36,7 @@ class _SignUpPageState extends State<SignUpPage> {
   }
 
   Future<void> _signUp() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     await context.read<AuthRepository>().signUp(_email.text, _password.text);
     if (mounted) closeAuthPages(context);
   }

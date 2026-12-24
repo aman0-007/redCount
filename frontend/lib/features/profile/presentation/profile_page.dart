@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/validate_form.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../account/presentation/account_page.dart';
 import '../../../core/location/pick_location.dart';
@@ -156,7 +157,7 @@ class _PhoneDialogState extends State<_PhoneDialog> {
   }
 
   Future<void> _save() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     await context.read<DonorRepository>().updatePhone(_phone.text);
     if (mounted) Navigator.pop(context, true);
   }

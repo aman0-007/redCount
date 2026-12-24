@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/widgets/action_button.dart';
+import '../core/widgets/centered_message.dart';
 import '../features/admin/presentation/admin_gate.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/complete_profile_page.dart';
@@ -46,11 +47,18 @@ class _AccountGate extends StatelessWidget {
         session.donor,
         session.hospital,
       ]),
-      builder: (_, _) => _page(
-        session.isAdmin.value,
-        session.donor.value,
-        session.hospital.value,
-      ),
+      builder: (_, _) {
+        final page = _page(
+          session.isAdmin.value,
+          session.donor.value,
+          session.hospital.value,
+        );
+        // Fades from the start screen, but not when only the data changes.
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: KeyedSubtree(key: ValueKey(page.runtimeType), child: page),
+        );
+      },
     );
   }
 
@@ -87,10 +95,18 @@ class _LoadFailedPage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Your account could not be loaded.'),
-            const SizedBox(height: 16),
+            const CenteredMessage(
+              'Your account could not be loaded. Check your internet and try '
+              'again.',
+            ),
+            ActionButton(
+              label: 'Try again',
+              onPressed: context.read<Session>().reloadAccount,
+            ),
+            const SizedBox(height: 12),
             ActionButton(
               label: 'Sign out',
+              outlined: true,
               onPressed: context.read<AuthRepository>().signOut,
             ),
           ],

@@ -14,6 +14,25 @@ class PickedPlace {
   final String address;
 }
 
+/// Thrown by [LocationPicker.locate]. Shown on the map, with a button.
+class LocateProblem implements Exception {
+  const LocateProblem({
+    required this.title,
+    required this.message,
+    required this.action,
+    required this.onAction,
+  });
+
+  final String title;
+  final String message;
+
+  /// The button's label.
+  final String action;
+
+  /// Tries to solve the problem. The picker then looks for the user again.
+  final Future<void> Function(BuildContext context) onAction;
+}
+
 /// Full-screen page to choose a place: the map moves under a fixed pin.
 ///
 /// Open it with `Navigator.push<PickedPlace>`. It returns null when the user
@@ -25,6 +44,7 @@ class LocationPicker extends StatefulWidget {
     required this.fallback,
     required this.locate,
     required this.addressOf,
+    this.search,
   });
 
   /// Without it, the map starts at the user's position.
@@ -33,11 +53,16 @@ class LocationPicker extends StatefulWidget {
   /// Shown until the user's position is known.
   final MapPoint fallback;
 
-  /// Finds the user's position. Null when it is unavailable.
-  final Future<MapPoint?> Function() locate;
+  /// Finds the user's position, or throws a [LocateProblem]. Only with `ask`
+  /// may it ask the user for something.
+  final Future<MapPoint> Function({required bool ask}) locate;
 
   /// Finds a readable address. Empty when there is none.
   final Future<String> Function(MapPoint point) addressOf;
+
+  /// Finds a place by its name. Null when there is none. Without it, the page
+  /// has no search field.
+  final Future<MapPoint?> Function(String text)? search;
 
   @override
   State<LocationPicker> createState() => _LocationPickerState();
@@ -50,6 +75,12 @@ class _LocationPickerState extends State<LocationPicker> {
   String _address = '';
   bool _moving = false;
   bool _loading = true;
+  bool _locating = false;
+  LocateProblem? _problem;
+
+  /// The user has moved the map, so it must not jump away by itself.
+  bool _touched = false;
+  late final AppLifecycleListener _lifecycle;
 
   /// Ignores address lookups that finish after the map has moved again.
   int _lookup = 0;
@@ -58,21 +89,64 @@ class _LocationPickerState extends State<LocationPicker> {
   void initState() {
     super.initState();
     _findAddress();
+    // The user may come back from the settings with location switched on.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (_problem != null && !_locating) _locate(ask: false);
+      },
+    );
   }
 
-  Future<void> _goToMyPosition() async {
-    final position = await widget.locate();
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _goToMyPosition() {
+    _touched = false;
+    return _locate(ask: true);
+  }
+
+  Future<void> _locate({required bool ask}) async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    try {
+      final position = await widget.locate(ask: ask);
+      if (!mounted) return;
+      setState(() {
+        _myPosition = position;
+        _problem = null;
+      });
+      if (!_touched) await _map.moveTo(position, zoom: 16);
+    } on LocateProblem catch (problem) {
+      if (mounted) setState(() => _problem = problem);
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  Future<void> _solve(LocateProblem problem) async {
+    _touched = false;
+    await problem.onAction(context);
+    if (mounted) await _locate(ask: false);
+  }
+
+  Future<void> _search(String text) async {
+    if (text.trim().isEmpty) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final found = await widget.search!(text.trim());
     if (!mounted) return;
-    if (position == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Your location is unavailable. Move the map instead.'),
-        ),
-      );
+    if (found == null) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Nothing found. Try adding the city.')),
+        );
       return;
     }
-    setState(() => _myPosition = position);
-    await _map.moveTo(position, zoom: 16);
+    _touched = true;
+    await _map.moveTo(found, zoom: 16);
   }
 
   void _onMoveStart() => setState(() {
@@ -106,25 +180,47 @@ class _LocationPickerState extends State<LocationPicker> {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              AppMap(
-                controller: _map,
-                initialCenter: _point,
-                initialZoom: 16,
-                myPosition: _myPosition,
-                onReady: widget.initial == null ? _goToMyPosition : null,
-                onMoveStart: _onMoveStart,
-                onMoveEnd: _onMoveEnd,
+              Listener(
+                onPointerDown: (_) => _touched = true,
+                child: AppMap(
+                  controller: _map,
+                  initialCenter: _point,
+                  initialZoom: 16,
+                  myPosition: _myPosition,
+                  onReady: widget.initial == null ? _goToMyPosition : null,
+                  onMoveStart: _onMoveStart,
+                  onMoveEnd: _onMoveEnd,
+                ),
               ),
               _CenterPin(lifted: _moving),
               Positioned(
                 top: 0,
                 left: 12,
+                right: 12,
                 child: SafeArea(
                   minimum: const EdgeInsets.only(top: 12),
-                  child: MapButton(
-                    icon: Icons.arrow_back,
-                    tooltip: 'Back',
-                    onPressed: () => Navigator.pop(context),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          MapButton(
+                            icon: Icons.arrow_back,
+                            tooltip: 'Back',
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                          if (widget.search != null) ...[
+                            const SizedBox(width: 10),
+                            Expanded(child: MapSearch(onSearch: _search)),
+                          ],
+                        ],
+                      ),
+                      if (_problem case final problem?)
+                        _ProblemCard(
+                          problem: problem,
+                          onAction: _locating ? null : () => _solve(problem),
+                          onClose: () => setState(() => _problem = null),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -134,6 +230,7 @@ class _LocationPickerState extends State<LocationPicker> {
                 child: MapButton(
                   icon: Icons.my_location,
                   tooltip: 'Use my location',
+                  isBusy: _locating,
                   onPressed: _goToMyPosition,
                 ),
               ),
@@ -179,6 +276,66 @@ class _CenterPin extends StatelessWidget {
           child: PinIcon(color: Theme.of(context).colorScheme.primary),
         ),
       ],
+    ),
+  );
+}
+
+class _ProblemCard extends StatelessWidget {
+  const _ProblemCard({
+    required this.problem,
+    required this.onAction,
+    required this.onClose,
+  });
+
+  final LocateProblem problem;
+  final VoidCallback? onAction;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: Material(
+      color: Colors.white,
+      elevation: 3,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 4, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.location_off,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    problem.title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 12),
+              child: Text(problem.message),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(onPressed: onClose, child: const Text('Not now')),
+                TextButton(onPressed: onAction, child: Text(problem.action)),
+              ],
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

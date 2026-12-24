@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/validate_form.dart';
 import '../../legal/consent_field.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/location/location_form_field.dart';
@@ -35,7 +36,7 @@ class _DonorProfileFormState extends State<DonorProfileForm> {
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     await context.read<DonorRepository>().register(
       name: _name.text,
       phone: _phone.text,

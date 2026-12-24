@@ -82,4 +82,22 @@ void main() {
     await pumpEventQueue();
     expect(value.value.hasData, isFalse);
   });
+
+  test('invalidate loads again only when a widget shows it', () async {
+    var loads = 0;
+    final value = SharedValue.cached(
+      () async => ++loads,
+      maxAge: const Duration(minutes: 1),
+    );
+    await value.get();
+    value.invalidate();
+    await pumpEventQueue();
+    expect(loads, 1);
+    value.addListener(listener);
+    await pumpEventQueue();
+    value.invalidate();
+    expect(value.value.hasData, isFalse);
+    await pumpEventQueue();
+    expect(value.value.data, 3);
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/validate_form.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/form_fields.dart';
@@ -34,7 +35,7 @@ class _WalkInDonorPageState extends State<WalkInDonorPage> {
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     await context.read<CampRepository>().addWalkInDonor(
       widget.camp,
       name: _name.text,

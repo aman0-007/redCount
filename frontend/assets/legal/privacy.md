@@ -28,11 +28,11 @@ We do not sell your data, and the app has no advertising.
 
 - **Google Firebase** stores the data, handles sign-in and collects crash reports.
 - **OpenFreeMap** delivers the map. It receives your internet address and the area of the map you look at.
-- **Google** may turn a place you pick on the map into an address, using your phone's built-in service.
+- **Google** may turn a place you pick on the map into an address, or a place you search for into a position, using your phone's built-in service.
 
 ## Your location
 
-The app asks for your location to show distances and to help you pick a place. You can refuse, and choose a place on the map instead. The app does not follow your location in the background.
+The app asks for your location to show distances and to help you pick a place. You can refuse, and choose a place on the map instead. The app does not follow your location in the background. If you tap an address, Google Maps opens and receives that address's position.
 
 ## Keeping and deleting your data
 

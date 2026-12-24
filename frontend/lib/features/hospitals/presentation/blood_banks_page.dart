@@ -43,12 +43,13 @@ class _BloodBanksPageState extends State<BloodBanksPage> {
             locationOf: (item) => item.location,
             icon: Icons.local_hospital,
             where: (item) => item.name.toLowerCase().contains(_query),
+            nearestFirst: true,
             emptyMessage: 'No blood banks found.',
             cardBuilder: (context, item, distance) => InfoCard(
               title: item.name,
               lines: [
-                InfoLine(Icons.place, item.address),
-                InfoLine(Icons.mail, item.email),
+                InfoLine.address(item.address, item.location),
+                InfoLine.email(item.email),
                 InfoLine(Icons.near_me, distance),
               ],
             ),

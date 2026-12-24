@@ -70,6 +70,9 @@ void main() {
 
   testWidgets('load error: does not guess the account type', (tester) async {
     await open(tester, donors: FakeDonors(watchError: Exception('offline')));
-    expect(find.text('Your account could not be loaded.'), findsOneWidget);
+    expect(
+      find.textContaining('Your account could not be loaded.'),
+      findsOneWidget,
+    );
   });
 }

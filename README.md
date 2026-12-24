@@ -59,6 +59,14 @@ Screens show them with `SharedView` or `SharedListView` and never load from a
 repository themselves, so opening a page again costs no reads. Changes are made
 through the repositories. Everything is forgotten when another user signs in.
 
+## Location
+
+`Session.position` holds the phone's position, or why it is unknown (`LocationProblem`).
+Lists never ask for anything by themselves: `LocationBanner` shows a button. The map
+picker does ask, because the user has just opened it. Both use `Session.locate()`,
+which shows Android's own "turn on location" dialog. Without a position, distances
+are measured from the saved place.
+
 ## Accounts
 
 Everyone uses the same app and login page. After login, `auth_gate.dart` opens the

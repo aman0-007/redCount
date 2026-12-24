@@ -36,7 +36,7 @@ class PatientCard extends StatelessWidget {
         lines: [
           if (showContact) InfoLine.phone(patient?.mobile),
           InfoLine(Icons.person, patient?.gender),
-          InfoLine(Icons.place, patient?.address),
+          InfoLine.address(patient?.address, patient?.location),
           ...lines,
         ],
         actions: actions,

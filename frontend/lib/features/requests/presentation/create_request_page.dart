@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'requests_page.dart';
+import '../../../core/utils/validate_form.dart';
 import '../../auth/presentation/confirm_email.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/location/location_form_field.dart';
@@ -27,7 +29,20 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
     body: _RequestForm(
       key: _formKey,
       onCreated: () {
-        showMessage(context, 'Request posted');
+        showMessage(
+          context,
+          'Request posted',
+          action: SnackBarAction(
+            label: 'View',
+            textColor: Colors.white,
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const RequestsPage(showMine: true),
+              ),
+            ),
+          ),
+        );
         setState(() => _formKey = UniqueKey());
       },
     ),
@@ -65,7 +80,7 @@ class _RequestFormState extends State<_RequestForm> {
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     final repository = context.read<RequestRepository>();
     if (!await requireConfirmedEmail(context)) return;
     await repository.create(

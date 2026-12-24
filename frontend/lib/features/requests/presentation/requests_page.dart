@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/location/location_prompt.dart';
 import 'patient_card.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/presentation/confirm_email.dart';
@@ -41,31 +42,39 @@ class RequestsPage extends StatelessWidget {
         ),
         body: TabBarView(
           children: [
-            ListenableBuilder(
-              listenable: Listenable.merge([
-                session.position,
-                session.responses,
-              ]),
-              builder: (context, _) {
-                final donated = {
-                  for (final response in session.responses.value.data ?? [])
-                    if (response.hasDonated) response.requestId,
-                };
-                return SharedListView<BloodRequest>(
-                  value: session.openRequests,
-                  where: (request) => request.requesterId != uid,
-                  emptyMessage: 'No one near you needs blood right now.',
-                  itemBuilder: (_, request) => _ReceivedRequestCard(
-                    request: request,
-                    accepted: request.acceptedBy.contains(uid),
-                    donated: donated.contains(request.id),
-                    distance: distanceLabel(
-                      session.position.value.data,
-                      request.location,
-                    ),
+            Column(
+              children: [
+                const LocationBanner(),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([
+                      session.position,
+                      session.responses,
+                    ]),
+                    builder: (context, _) {
+                      final donated = {
+                        for (final response
+                            in session.responses.value.data ?? [])
+                          if (response.hasDonated) response.requestId,
+                      };
+                      return SharedListView<BloodRequest>(
+                        value: session.openRequests,
+                        where: (request) => request.requesterId != uid,
+                        emptyMessage: 'No one near you needs blood right now.',
+                        itemBuilder: (_, request) => _ReceivedRequestCard(
+                          request: request,
+                          accepted: request.acceptedBy.contains(uid),
+                          donated: donated.contains(request.id),
+                          distance: distanceLabel(
+                            session.here,
+                            request.location,
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
+                ),
+              ],
             ),
             SharedListView<BloodRequest>(
               value: session.myRequests,

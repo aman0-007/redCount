@@ -52,6 +52,19 @@ class SharedValue<T> extends ChangeNotifier
     return _loading!.future;
   }
 
+  /// Replaces the data with something newer that is already known.
+  void put(T data) {
+    _stop();
+    _emit(AsyncSnapshot.withData(ConnectionState.active, data));
+  }
+
+  /// Drops data that is wrong now. Widgets that show it get new data at once.
+  void invalidate() {
+    final isShown = hasListeners;
+    reset();
+    if (isShown) _start();
+  }
+
   /// Forgets everything, for example when another user signs in.
   void reset() {
     _stop();

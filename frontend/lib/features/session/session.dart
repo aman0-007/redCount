@@ -33,6 +33,7 @@ class Session {
   }) : _donors = donors,
        _requests = requests,
        _admin = admin,
+       _location = location,
        userId = SharedValue.live(() => auth.userIds) {
     String uid() => auth.userId;
     isAdmin = _add(SharedValue.live(() => admin.watchIsAdmin(uid())));
@@ -42,8 +43,7 @@ class Session {
     openRequests = _add(
       SharedValue.live(() async* {
         // The saved place first, because it needs no permission.
-        final near =
-            _movedTo ?? donor.value.data?.location ?? await position.get();
+        final near = _savedPlace ?? (await position.get()).location;
         yield* requests.watchOpen(near: near);
       }),
     );
@@ -54,9 +54,9 @@ class Session {
     bloodBanks = _add(SharedValue.live(hospitals.watchApproved));
     position = _add(
       SharedValue.cached(
-        location.current,
+        () => location.find(ask: false),
         maxAge: const Duration(minutes: 10),
-        keep: (position) => position != null,
+        keep: (position) => position.location != null,
       ),
     );
 
@@ -78,6 +78,7 @@ class Session {
   final DonorRepository _donors;
   final RequestRepository _requests;
   final AdminRepository _admin;
+  final LocationService _location;
   final List<SharedValue<Object?>> _all = [];
   final Map<String, SharedValue<Object?>> _byKey = {};
   String? _currentUser;
@@ -94,6 +95,10 @@ class Session {
   late final SharedValue<Donor?> donor;
   late final SharedValue<Hospital?> hospital;
 
+  /// Tries again after an error.
+  Future<void> reloadAccount() =>
+      Future.wait([isAdmin.refresh(), donor.refresh(), hospital.refresh()]);
+
   // ---------- Donors ----------
 
   late final SharedValue<List<BloodRequest>> openRequests;
@@ -103,8 +108,49 @@ class Session {
   late final SharedValue<List<CampApplication>> applications;
   late final SharedValue<List<Hospital>> bloodBanks;
 
-  /// The phone's position. May ask the user for permission.
-  late final SharedValue<GeoLocation?> position;
+  /// The phone's position, or why it is unknown. Never asks the user anything;
+  /// [locate] does.
+  late final SharedValue<DevicePosition> position;
+
+  /// Where to measure distances from: the phone, or else the saved place.
+  GeoLocation? get here => position.value.data?.location ?? _savedPlace;
+
+  GeoLocation? get _savedPlace => _movedTo ?? donor.value.data?.location;
+
+  Future<DevicePosition>? _locating;
+
+  /// Finds the phone. Android may ask to allow location or to switch it on.
+  Future<DevicePosition> locate() => _locating ??= () async {
+    final before = position.value.data;
+    final found = await _location.find(ask: true);
+    if (found.problem == LocationProblem.notFound && before?.location != null) {
+      return before!;
+    }
+    position.put(found);
+    _onLocated(before);
+    return found;
+  }().whenComplete(() => _locating = null);
+
+  /// Looks again without asking, for example after a visit to the settings.
+  Future<void> recheckLocation() async {
+    if (_locating != null) return;
+    final before = position.value.data;
+    await position.refresh();
+    _onLocated(before);
+  }
+
+  /// Donors were searched around the saved place, or not at all.
+  void _onLocated(DevicePosition? before) {
+    final isNew =
+        before?.location == null && position.value.data?.location != null;
+    if (isNew) _searchAgain();
+  }
+
+  void _searchAgain() {
+    for (final MapEntry(:key, :value) in _byKey.entries) {
+      if (key.startsWith('nearby/')) value.invalidate();
+    }
+  }
 
   /// Null while loading. Depends on [applications] and [responses].
   DonationHistory? get donations {
@@ -120,7 +166,7 @@ class Session {
     'nearby/$bloodGroup',
     () => SharedValue.cached(
       () async {
-        final center = await position.get() ?? donor.value.data?.location;
+        final center = await _searchCenter();
         if (center == null) return null;
         return (
           center: center,
@@ -132,13 +178,22 @@ class Session {
     ),
   );
 
+  Future<GeoLocation?> _searchCenter() async {
+    final saved = _savedPlace;
+    if (saved == null) return (await position.get()).location;
+    // Finding the phone can take long indoors. The saved place is good enough.
+    final found = await position
+        .get()
+        .then<DevicePosition?>((found) => found)
+        .timeout(const Duration(seconds: 3), onTimeout: () => null);
+    return found?.location ?? saved;
+  }
+
   /// For when the user's saved location has changed.
   void onLocationChanged(GeoLocation location) {
     _movedTo = location;
     openRequests.refresh();
-    for (final MapEntry(:key, :value) in _byKey.entries) {
-      if (key.startsWith('nearby/')) value.reset();
-    }
+    _searchAgain();
   }
 
   /// The patient of the user's own request, or of one they accepted. Never

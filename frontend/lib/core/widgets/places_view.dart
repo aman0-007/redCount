@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 
 import '../../features/session/session.dart';
 import '../location/geo_location.dart';
+import '../location/location_prompt.dart';
 import '../state/shared_value.dart';
 
 import 'centered_message.dart';
 import 'shared_view.dart';
+import 'skeleton_list.dart';
 
 /// Places as a list or on a map. Both show the same cards.
 class PlacesView<T> extends StatelessWidget {
@@ -21,6 +23,7 @@ class PlacesView<T> extends StatelessWidget {
     required this.cardBuilder,
     required this.emptyMessage,
     this.where,
+    this.nearestFirst = false,
   });
 
   final bool showMap;
@@ -35,44 +38,72 @@ class PlacesView<T> extends StatelessWidget {
   final String emptyMessage;
   final bool Function(T place)? where;
 
+  /// Otherwise the order stays as it is.
+  final bool nearestFirst;
+
+  /// The places to show. Those without a location are last, or not on a map.
+  List<T> _select(List<T> all, GeoLocation? here) {
+    final shown = [
+      for (final place in all)
+        if ((where == null || where!(place)) &&
+            (!showMap || locationOf(place) != null))
+          place,
+    ];
+    if (!nearestFirst || here == null) return shown;
+    double distance(T place) =>
+        locationOf(place)?.distanceKmTo(here) ?? double.infinity;
+    return shown..sort((a, b) => distance(a).compareTo(distance(b)));
+  }
+
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: context.read<Session>().position,
-    builder: (context, position, _) {
-      Widget card(BuildContext context, T place) => cardBuilder(
-        context,
-        place,
-        distanceLabel(position.data, locationOf(place)),
+  Widget build(BuildContext context) {
+    final session = context.read<Session>();
+    return Column(
+      children: [
+        const LocationBanner(),
+        Expanded(
+          child: ValueListenableBuilder(
+            valueListenable: session.position,
+            builder: (context, position, _) => SharedView<List<T>>(
+              value: places,
+              loading: const SkeletonList(),
+              builder: (context, all) => _places(
+                _select(all, session.here),
+                here: session.here,
+                phone: position.data?.location,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _places(
+    List<T> shown, {
+    required GeoLocation? here,
+    required GeoLocation? phone,
+  }) {
+    if (shown.isEmpty) return CenteredMessage(emptyMessage);
+    Widget card(BuildContext context, T place) =>
+        cardBuilder(context, place, distanceLabel(here, locationOf(place)));
+    if (showMap) {
+      return PlacesMap<T>(
+        places: shown,
+        idOf: idOf,
+        pointOf: (place) => locationOf(place)!.toMapPoint(),
+        icon: icon,
+        cardBuilder: card,
+        myPosition: phone?.toMapPoint(),
       );
-      if (!showMap) {
-        return SharedListView<T>(
-          value: places,
-          where: where,
-          emptyMessage: emptyMessage,
-          itemBuilder: card,
-        );
-      }
-      return SharedView<List<T>>(
-        value: places,
-        builder: (context, all) {
-          final shown = [
-            for (final place in all)
-              if (locationOf(place) != null && (where == null || where!(place)))
-                place,
-          ];
-          if (shown.isEmpty) return CenteredMessage(emptyMessage);
-          return PlacesMap<T>(
-            places: shown,
-            idOf: idOf,
-            pointOf: (place) => locationOf(place)!.toMapPoint(),
-            icon: icon,
-            cardBuilder: card,
-            myPosition: position.data?.toMapPoint(),
-          );
-        },
-      );
-    },
-  );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      itemCount: shown.length,
+      itemBuilder: (context, index) => card(context, shown[index]),
+    );
+  }
 }
 
 /// App bar button that switches a [PlacesView].

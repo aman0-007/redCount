@@ -35,23 +35,34 @@ class _DonorShellState extends State<DonorShell> {
   };
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: IndexedStack(
-      index: _index,
-      children: [
-        for (var index = 0; index < 4; index++)
-          _opened.contains(index) ? _page(index) : const SizedBox(),
-      ],
-    ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _index,
-      onDestinationSelected: _open,
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-        NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
-        NavigationDestination(icon: Icon(Icons.add_task), label: 'Request'),
-        NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-      ],
+  Widget build(BuildContext context) => PopScope(
+    // Back leads to the home tab before it closes the app.
+    canPop: _index == 0,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) _open(0);
+    },
+    child: Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: [
+          for (var index = 0; index < 4; index++)
+            // Hidden pages do not animate, which saves work.
+            TickerMode(
+              enabled: index == _index,
+              child: _opened.contains(index) ? _page(index) : const SizedBox(),
+            ),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _open,
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+          NavigationDestination(icon: Icon(Icons.add_task), label: 'Request'),
+          NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+        ],
+      ),
     ),
   );
 }

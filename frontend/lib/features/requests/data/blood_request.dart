@@ -71,6 +71,7 @@ class PatientDetails {
     required this.gender,
     required this.mobile,
     required this.address,
+    this.location,
   });
 
   factory PatientDetails.fromMap(Map<String, dynamic> data) => PatientDetails(
@@ -78,12 +79,14 @@ class PatientDetails {
     gender: data['gender'] as String? ?? '',
     mobile: data['mobile'] as String? ?? '',
     address: data['address'] as String? ?? '',
+    location: GeoLocation.fromFirestore(data['location']),
   );
 
   final String name;
   final String gender;
   final String mobile;
   final String address;
+  final GeoLocation? location;
 }
 
 /// A donor who accepted a request. Visible to the requester only.

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/validate_form.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/location/location_form_field.dart';
 import '../../../core/utils/validators.dart';
@@ -41,7 +42,7 @@ class _CreateCampPageState extends State<CreateCampPage> {
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     final date = _date!;
     final time = _time!;
     await context.read<CampRepository>().create(

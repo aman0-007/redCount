@@ -30,7 +30,7 @@ void main() {
                 builder: (_) => LocationPicker(
                   initial: home,
                   fallback: home,
-                  locate: () async => null,
+                  locate: ({required ask}) async => home,
                   addressOf: (point) async => 'At ${point.latitude}',
                 ),
               ),
@@ -57,19 +57,60 @@ void main() {
     expect(picked!.address, 'At 20.0');
   });
 
-  testWidgets('says when the position is unavailable', (tester) async {
+  testWidgets('offers to solve a location problem', (tester) async {
+    var isOn = false;
+    final asked = <bool>[];
     await tester.pumpWidget(
       MaterialApp(
         home: LocationPicker(
           fallback: home,
-          locate: () async => null,
+          locate: ({required ask}) async {
+            asked.add(ask);
+            if (isOn) return moved;
+            throw LocateProblem(
+              title: 'Location is off',
+              message: 'Or move the map.',
+              action: 'Turn on',
+              onAction: (_) async => isOn = true,
+            );
+          },
           addressOf: (_) async => '',
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Use my location'));
-    await tester.pump();
-    expect(find.textContaining('location is unavailable'), findsOneWidget);
+    map.onReady!();
+    await tester.pumpAndSettle();
+    expect(find.text('Location is off'), findsOneWidget);
+    expect(map.myPosition, isNull);
+
+    await tester.tap(find.text('Turn on'));
+    await tester.pumpAndSettle();
+    expect(find.text('Location is off'), findsNothing);
+    expect(map.myPosition, moved);
+    expect(asked, [true, false]);
+  });
+
+  testWidgets('searches for a place', (tester) async {
+    final searched = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocationPicker(
+          initial: home,
+          fallback: home,
+          locate: ({required ask}) async => home,
+          addressOf: (_) async => '',
+          search: (text) async {
+            searched.add(text);
+            return null;
+          },
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), ' Sion ');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(searched, ['Sion']);
+    expect(find.textContaining('Nothing found'), findsOneWidget);
   });
 
   test('every layer of the style has its own id', () {

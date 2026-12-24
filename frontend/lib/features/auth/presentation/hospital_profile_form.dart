@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/utils/validate_form.dart';
 import 'confirm_email.dart';
 import '../../legal/consent_field.dart';
 import '../../../core/location/geo_location.dart';
@@ -31,7 +32,7 @@ class _HospitalProfileFormState extends State<HospitalProfileForm> {
   }
 
   Future<void> _submit() async {
-    if (!_form.currentState!.validate()) return;
+    if (!validateForm(_form)) return;
     final repository = context.read<HospitalRepository>();
     if (!await requireConfirmedEmail(context)) return;
     await repository.register(

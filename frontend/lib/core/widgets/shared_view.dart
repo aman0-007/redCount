@@ -3,13 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import '../backend/app_exception.dart';
 import '../state/shared_value.dart';
 import 'centered_message.dart';
+import 'skeleton_list.dart';
 
 /// Shows shared data, with loading and error states.
 class SharedView<T> extends StatelessWidget {
-  const SharedView({super.key, required this.value, required this.builder});
+  const SharedView({
+    super.key,
+    required this.value,
+    required this.builder,
+    this.loading = const Center(child: CircularProgressIndicator()),
+  });
 
   final SharedValue<T> value;
   final Widget Function(BuildContext context, T data) builder;
+
+  /// Shown before there is any data.
+  final Widget loading;
 
   @override
   Widget build(BuildContext context) =>
@@ -29,8 +38,9 @@ class SharedView<T> extends StatelessWidget {
               ],
             );
           }
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+          // Not `hasData`, because null can be the answer.
+          if (snapshot.connectionState == ConnectionState.none) {
+            return loading;
           }
           return builder(context, snapshot.data as T);
         },
@@ -55,11 +65,13 @@ class SharedListView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SharedView<List<T>>(
     value: value,
+    loading: const SkeletonList(),
     builder: (context, all) {
       final items = where == null ? all : all.where(where!).toList();
       if (items.isEmpty) return CenteredMessage(emptyMessage);
       return ListView.builder(
         padding: const EdgeInsets.all(16),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         itemCount: items.length,
         itemBuilder: (context, index) => itemBuilder(context, items[index]),
       );

@@ -1,18 +1,55 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import '../utils/phone_call.dart';
+import '../utils/open_apps.dart';
+import '../backend/app_exception.dart';
+import '../location/geo_location.dart';
+import 'messages.dart';
 
 /// One detail in an [InfoCard]. Null and empty texts are left out.
 class InfoLine {
-  const InfoLine(this.icon, this.text) : _isPhone = false;
+  const InfoLine(this.icon, this.text) : _opens = _Opens.nothing, _place = null;
 
-  /// A phone number that can be tapped to call.
-  const InfoLine.phone(this.text) : icon = Icons.phone, _isPhone = true;
+  /// Tap to call.
+  const InfoLine.phone(this.text)
+    : icon = Icons.phone,
+      _opens = _Opens.call,
+      _place = null;
+
+  /// Tap to write.
+  const InfoLine.email(this.text)
+    : icon = Icons.mail,
+      _opens = _Opens.email,
+      _place = null;
+
+  /// Tap for the way there, when the place is known.
+  const InfoLine.address(this.text, this._place)
+    : icon = Icons.place,
+      _opens = _place == null ? _Opens.nothing : _Opens.directions;
 
   final IconData icon;
   final String? text;
-  final bool _isPhone;
+  final _Opens _opens;
+  final GeoLocation? _place;
+
+  Future<void> _open() => switch (_opens) {
+    _Opens.nothing => Future.value(),
+    _Opens.call => callNumber(text!),
+    _Opens.email => writeEmail(text!),
+    _Opens.directions => openDirections(_place!),
+  };
+}
+
+enum _Opens {
+  nothing(''),
+  call('Call'),
+  email('Write an email'),
+  directions('Show the way');
+
+  const _Opens(this.label);
+
+  /// For screen readers.
+  final String label;
 }
 
 /// The list card used across the app: title, details, badge and actions.
@@ -76,8 +113,17 @@ class _Line extends StatelessWidget {
 
   final InfoLine line;
 
+  Future<void> _tap(BuildContext context) async {
+    try {
+      await line._open();
+    } on AppException catch (error) {
+      if (context.mounted) showMessage(context, error.message, isError: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final canOpen = line._opens != _Opens.nothing;
     final row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -86,28 +132,29 @@ class _Line extends StatelessWidget {
         Expanded(
           child: Text(
             line.text!,
-            style: line._isPhone
+            style: canOpen
                 ? const TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600,
-                    decoration: TextDecoration.underline,
-                    decorationColor: AppColors.primary,
                   )
                 : const TextStyle(color: AppColors.muted),
           ),
         ),
+        if (line._opens == _Opens.directions)
+          const Icon(Icons.directions, size: 20, color: AppColors.primary),
       ],
     );
-    if (!line._isPhone) {
+    if (!canOpen) {
       return Padding(padding: const EdgeInsets.only(top: 8), child: row);
     }
     return Semantics(
       button: true,
-      label: 'Call',
+      label: line._opens.label,
       child: InkWell(
-        onTap: () => callNumber(line.text!),
+        borderRadius: BorderRadius.circular(8),
+        onTap: () => _tap(context),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           child: row,
         ),
       ),

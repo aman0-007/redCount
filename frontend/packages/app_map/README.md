@@ -23,12 +23,16 @@ final picked = await Navigator.push<PickedPlace>(
   MaterialPageRoute(
     builder: (_) => LocationPicker(
       fallback: const MapPoint(19.076, 72.877),
-      locate: findMyPosition,    // Future<MapPoint?> Function()
+      locate: findMyPosition,    // Future<MapPoint> Function({required bool ask})
       addressOf: findAddress,    // Future<String> Function(MapPoint)
+      search: findPlace,         // optional: Future<MapPoint?> Function(String)
     ),
   ),
 );
 ```
+
+When the position is unknown, for example because location is off, `locate` throws a
+`LocateProblem`. The picker shows it on the map with a button that solves it.
 
 Buttons and pins use the app's theme. To change the colours of the map itself, pass
 a `MapPalette` to `AppMap`. What is drawn, and from which zoom level, is in

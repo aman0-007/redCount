@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- The same as AppColors.primary and AppColors.background. -->
+    <color name="brand">#C8233B</color>
+    <color name="background">#F7F3F3</color>
 </resources>

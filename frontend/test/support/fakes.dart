@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:blood_donor/app/app_dependencies.dart';
+import 'package:blood_donor/core/connection.dart';
 import 'package:blood_donor/core/excel_export.dart';
 import 'package:blood_donor/core/location/geo_location.dart';
 import 'package:blood_donor/core/location/location_service.dart';
@@ -139,6 +140,13 @@ class FakeDonors extends Fake implements DonorRepository {
   int searches = 0;
 
   @override
+  Future<void> updateLocation(
+    Donor donor,
+    GeoLocation location,
+    String address,
+  ) async {}
+
+  @override
   Future<List<DonorListing>> search(
     GeoLocation center, {
     String? bloodGroup,
@@ -267,8 +275,44 @@ class FakeRequests extends Fake implements RequestRepository {
 }
 
 class FakeLocation extends Fake implements LocationService {
+  FakeLocation([this.problem]);
+
+  /// Why the position is unknown. Asking solves it, unless it is [stubborn].
+  LocationProblem? problem;
+  bool stubborn = false;
+  int asked = 0;
+  int openedSettings = 0;
+
   @override
-  Future<GeoLocation?> current() async => mumbai;
+  Future<DevicePosition> find({required bool ask}) async {
+    if (ask) {
+      asked++;
+      if (!stubborn) problem = null;
+    }
+    return problem == null
+        ? const DevicePosition.found(mumbai)
+        : DevicePosition.failed(problem!);
+  }
+
+  @override
+  Future<void> openAppSettings() async => openedSettings++;
+
+  @override
+  Future<void> openLocationSettings() async => openedSettings++;
+
+  @override
+  Future<String> addressOf(GeoLocation location) async => 'Some street';
+
+  @override
+  Future<GeoLocation?> search(String text) async =>
+      text == 'Pune' ? const GeoLocation(18.52, 73.86) : null;
+}
+
+class FakeConnection extends Fake implements Connection {
+  FakeConnection([this.isOnline = const Stream.empty()]);
+
+  @override
+  final Stream<bool> isOnline;
 }
 
 class FakeAccount extends Fake implements AccountRepository {
@@ -395,6 +439,8 @@ class FakeExport extends Fake implements ExcelExport {
 Widget withFakes(
   Widget child, {
   AuthRepository? auth,
+  LocationService? location,
+  Connection? connection,
   AccountRepository? account,
   DonorRepository? donors,
   HospitalRepository? hospitals,
@@ -409,7 +455,8 @@ Widget withFakes(
   hospitals: hospitals ?? FakeHospitals(),
   camps: camps ?? FakeCamps(),
   requests: requests ?? FakeRequests(),
-  location: FakeLocation(),
+  location: location ?? FakeLocation(),
+  connection: connection ?? FakeConnection(),
   admin: admin ?? FakeAdmin(isAdmin: false),
   export: export ?? FakeExport(),
   child: child,

@@ -2,12 +2,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-void showMessage(BuildContext context, String message, {bool isError = false}) {
+void showMessage(
+  BuildContext context,
+  String message, {
+  bool isError = false,
+  SnackBarAction? action,
+}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         content: Text(message),
+        action: action,
         backgroundColor: isError ? AppColors.dark : AppColors.success,
       ),
     );

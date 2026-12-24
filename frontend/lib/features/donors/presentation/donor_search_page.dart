@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/skeleton_list.dart';
+import '../../../core/location/location_prompt.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/utils/blood_groups.dart';
 import '../../../core/widgets/centered_message.dart';
@@ -24,7 +26,7 @@ class _DonorSearchPageState extends State<DonorSearchPage> {
   /// Also asks for the position again, in case the user has moved.
   Future<void> _refresh() async {
     final session = context.read<Session>();
-    await session.position.refresh();
+    await session.recheckLocation();
     await session.nearbyDonors(_bloodGroup).refresh();
   }
 
@@ -35,6 +37,7 @@ class _DonorSearchPageState extends State<DonorSearchPage> {
       actions: [RefreshButton(onRefresh: _refresh)],
     ),
     body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -57,17 +60,19 @@ class _DonorSearchPageState extends State<DonorSearchPage> {
           ),
         ),
         const Padding(
-          padding: EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Text(
             'To contact donors, post a blood request. Donors who accept '
             'share their phone number with you.',
           ),
         ),
+        const LocationBanner(),
         Expanded(
           child: SharedView<NearbyDonors>(
             // A new key, because each blood group has its own results.
             key: ValueKey(_bloodGroup),
             value: context.read<Session>().nearbyDonors(_bloodGroup),
+            loading: const SkeletonList(),
             builder: (context, results) {
               if (results == null) {
                 return const CenteredMessage(
@@ -81,22 +86,26 @@ class _DonorSearchPageState extends State<DonorSearchPage> {
                   '${DonorRepository.searchRadiusKm.round()} km.',
                 );
               }
-              return ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: results.donors.length,
-                itemBuilder: (context, index) {
-                  final donor = results.donors[index];
-                  return InfoCard(
-                    title: donor.name,
-                    badge: donor.bloodGroup,
-                    lines: [
-                      InfoLine(
-                        Icons.near_me,
-                        distanceLabel(results.center, donor.location),
-                      ),
-                    ],
-                  );
-                },
+              return RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.all(16),
+                  itemCount: results.donors.length,
+                  itemBuilder: (context, index) {
+                    final donor = results.donors[index];
+                    return InfoCard(
+                      title: donor.name,
+                      badge: donor.bloodGroup,
+                      lines: [
+                        InfoLine(
+                          Icons.near_me,
+                          distanceLabel(results.center, donor.location),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               );
             },
           ),
