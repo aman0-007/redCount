@@ -1,5 +1,5 @@
 # Tests every push and then builds the Android app. On master, the APK is
-# published as a new release. For other branches, download it from the run's page,
+# published as a new release and the website is updated. For other branches, download it from the run's page,
 # under "Artifacts".
 name: Android APK
 
@@ -70,6 +70,8 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the release lists the changes since the last one
 
       - uses: actions/setup-java@v6
         with:
@@ -144,6 +146,75 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.name }}
           APK: ${{ steps.version.outputs.apk }}
-        run: >
-          gh release create "v$VERSION" "$APK" --target "$GITHUB_SHA"
-          --title "RedCount $VERSION" --generate-notes --latest
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          git log --no-merges --format='- %s' ${last:+"$last.."}HEAD > "$RUNNER_TEMP/changes.md"
+          # A copy whose name never changes, for the website's download button.
+          cp "$APK" redcount.apk
+          gh release create "v$VERSION" "$APK" redcount.apk --target "$GITHUB_SHA" \
+            --title "RedCount $VERSION" --notes-file "$RUNNER_TEMP/changes.md" --latest
+
+  # After the build, so that the site shows the release just made.
+  website:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.pages.outputs.publish }}
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Get the newest version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/releases/latest" > release.json || rm release.json
+
+      - run: npm run build
+
+      - name: Check that GitHub Pages is on
+        id: pages
+        if: github.ref == 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::The website is not published. Choose GitHub Actions under Settings > Pages > Source."
+          fi
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.publish
+        with:
+          path: website/dist
+
+  publish-website:
+    needs: website
+    if: needs.website.outputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy

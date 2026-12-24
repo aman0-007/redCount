@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RedCount: find blood nearby</title>
+  <meta name="description" content="A free Android app that connects blood donors, patients and blood banks. Try it in your browser.">
+  <meta name="theme-color" content="#7E1022">
+  <link rel="icon" href="../frontend/tool/appicon/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <link rel="canonical" href="{{site}}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{site}}">
+  <meta property="og:title" content="RedCount: find blood nearby">
+  <meta property="og:description" content="A free Android app that connects blood donors, patients and blood banks.">
+  <meta property="og:image" content="{{site}}social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="hero">
+    <header class="top wrap">
+      <a class="brand" href="./"><img src="../frontend/tool/appicon/logo.svg" alt="" width="30" height="36">RedCount</a>
+      <nav aria-label="On this page">
+        <a href="#match">Who can help</a><a href="#check">Can I donate?</a><a href="#map">Map</a>
+        <a class="top-get" href="#download">Download</a>
+      </nav>
+    </header>
+    <main id="main" class="hero-main wrap">
+      <div class="hero-text">
+        <h1>Blood needed nearby.<br>Is it your type?</h1>
+        <p class="lead">RedCount shows patients near you who can use your blood, and finds donors when you are the one who needs it.</p>
+        <fieldset class="pick">
+          <legend>Pick your blood group</legend>
+          <div><button data-pick="O-" aria-pressed="false">O−</button><button data-pick="O+" aria-pressed="false">O+</button><button data-pick="A-" aria-pressed="false">A−</button><button data-pick="A+" aria-pressed="false">A+</button><button data-pick="B-" aria-pressed="false">B−</button><button data-pick="B+" aria-pressed="false">B+</button><button data-pick="AB-" aria-pressed="false">AB−</button><button data-pick="AB+" aria-pressed="false">AB+</button></div>
+          <p class="pick-result" aria-live="polite">The app on this page changes with it.</p>
+        </fieldset>
+        <p class="get"><a class="button" href="https://github.com/aman0-007/redCount/releases/latest/download/redcount.apk">Download for Android</a>
+          <span>Free. <span data-release="version">Newest version</span>, for Android 12 or newer</span></p>
+      </div>
+      <div class="try">
+        <div class="phone" id="demo" aria-label="Working demo of the app" role="region"></div>
+        <p>This is a working demo. Tap <b>Accept</b>. All people are made up.</p>
+      </div>
+    </main>
+  </div>
+
+  <section id="match" class="wrap split">
+    <div>
+      <h2>Who can help whom</h2>
+      <p>RedCount uses these rules to choose which requests you see. Tap any group to put it in the middle.</p>
+      <div class="switch"><button data-way="give">I give</button><button data-way="receive">I receive</button></div>
+      <p class="match-text" aria-live="polite"></p>
+      <p class="note">For red cells. Hospitals always test before a transfusion.</p>
+    </div>
+    <div class="ring"></div>
+  </section>
+
+  <section id="check" class="wrap">
+    <h2>Can I donate?</h2>
+    <p>The app asks these four questions before you can accept a request, at most once a week. Your answers stay on this page.</p>
+    <div class="pair">
+      <div class="panel quiz" aria-live="polite"></div>
+      <form class="panel next">
+        <h3>When can I donate again?</h3>
+        <label>Last donation <input type="date" name="last"></label>
+        <label>Gender <select name="gender"><option>Female</option><option>Male</option><option>Other</option></select></label>
+        <output>Choose a date to see when.</output>
+      </form>
+    </div>
+  </section>
+
+  <section id="map" class="wrap">
+    <h2>Blood banks and camps on one map</h2>
+    <p>Hospitals add their camps, and donors apply in the app. The places below are examples in Mumbai.</p>
+    <div class="switch"><button data-kind="all" aria-pressed="true">All</button><button data-kind="bank" aria-pressed="false">Blood banks</button><button data-kind="camp" aria-pressed="false">Camps</button></div>
+    <div class="mapbox"><div class="places"></div><div class="map">The map loads when you get here.</div></div>
+  </section>
+
+  <section id="privacy" class="wrap split">
+    <div>
+      <h2>Private until someone says yes</h2>
+      <p>Everyone nearby can see that blood is needed. Only a donor who accepts sees who it is for and how to call.</p>
+      <div class="switch"><button data-accepted="no">Before accepting</button><button data-accepted="yes">After accepting</button></div>
+    </div>
+    <ul class="panel secret" aria-live="polite"></ul>
+  </section>
+
+  <section id="download" class="get-section">
+    <div class="wrap split">
+      <div>
+        <h2>Get RedCount</h2>
+        <p><a class="button" href="https://github.com/aman0-007/redCount/releases/latest/download/redcount.apk">Download the APK</a></p>
+        <p class="facts"><span data-release="version">Newest version</span><span data-release="size">About 19 MB</span><span data-release="date"></span></p>
+        <ol>
+          <li>Download it on a phone with Android 12 or newer.</li>
+          <li>Open the file. Android asks once whether to allow it, because it is not from the Play Store.</li>
+          <li>Create an account as a donor or a hospital.</li>
+        </ol>
+      </div>
+      <div class="qr"><!-- qr --><p>On a computer? Scan this with your phone.</p></div>
+    </div>
+    <div class="wrap" hidden>
+      <h3>What is new</h3>
+      <div class="news"></div>
+    </div>
+  </section>
+  <footer class="foot wrap">
+    <p>A portfolio project by <a href="https://github.com/aman0-007">aman0-007</a>. Its medical rules have not been
+      reviewed by a professional. In an emergency, call 112 or go to the nearest hospital.</p>
+    <nav aria-label="More">
+      <a href="https://github.com/aman0-007/redCount">Source code</a>
+      <a href="./privacy.html">Privacy policy</a>
+      <a href="./terms.html">Terms of use</a>
+      <a href="https://github.com/aman0-007/redCount/issues">Report a problem</a>
+    </nav>
+  </footer>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

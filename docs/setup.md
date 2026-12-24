@@ -6,6 +6,7 @@
 - [Admins](#admins)
 - [Signed APKs from GitHub](#signed-apks-from-github)
 - [Releases](#releases)
+- [Website](#website)
 - [End-to-end test](#end-to-end-test)
 - [Before a real launch](#before-a-real-launch)
 
@@ -115,6 +116,23 @@ by itself: 1.0.0, 1.0.1, 1.0.2. For a bigger step, change it there, for example 
 
 Nothing is published without the signing key. Publish changed [rules](#publish-the-rules)
 yourself, before the push: people may install the new app at once.
+
+## Website
+
+`website/` is the landing page at https://aman0-007.github.io/redCount/. To work on it:
+
+```sh
+cd website
+npm install
+npm run dev
+```
+
+Turn it on once under **Settings > Pages > Source: GitHub Actions**. After that, every push to
+`master` publishes it, after the release. The download button always leads to the newest APK, and
+the version, size and changes come from the release itself. The changes are the first lines of the
+commits, so write them for people who use the app.
+
+In a fork, change the address in `website/vite.config.js` and the links to this repository.
 
 ## End-to-end test
 

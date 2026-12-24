@@ -11,6 +11,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license"></a>
 </p>
 
+**[Website with a working demo](https://aman0-007.github.io/redCount/)**
+
 RedCount is an Android app for finding blood quickly. Patients post what they need, nearby
 donors with a matching blood group accept, and hospitals run donation camps. One app serves
 donors, hospitals and admins, and it runs on Firebase's free plan.
@@ -123,6 +125,7 @@ frontend/             the Android app
   lib/features/         one folder per feature, with data/ and presentation/
   packages/app_map/     the map, as a package that other apps can use too
 backend/              Firestore rules and indexes, the admin command, and their tests
+website/              the landing page, published with GitHub Pages
 docs/                 guides and images
 .github/              tests, APK build and templates
 ```
@@ -133,6 +136,7 @@ docs/                 guides and images
 cd backend && npm test
 cd frontend && flutter analyze && flutter test
 cd frontend/packages/app_map && flutter test
+cd website && npm ci && npm test
 ```
 
 There is also an end-to-end test; see the [setup guide](docs/setup.md#end-to-end-test).

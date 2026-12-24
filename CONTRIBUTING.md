@@ -13,13 +13,14 @@ we can agree on it before you spend time.
 cd backend && npm test
 cd frontend && dart format lib test integration_test packages && flutter analyze && flutter test
 cd frontend/packages/app_map && flutter test
+cd website && npm ci && npm test
 ```
 
 ## Good to know
 
 - A check that is only in the app protects nothing. Put it in `backend/firestore.rules` too, and
   test it there.
-- Medical rules exist twice, in `medical_policy.dart` and in `firestore.rules`. Change both, and
+- Medical rules are in `medical_policy.dart`, `firestore.rules` and the website's `blood.js`. Change all, and
   say in the pull request where the new rule comes from.
 - When you change what is stored, update `frontend/assets/legal/privacy.md`.
 - Screens read shared data from `Session`, not from the repositories. See
