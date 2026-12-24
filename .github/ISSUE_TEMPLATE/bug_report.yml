@@ -28,5 +28,5 @@ body:
   - type: input
     id: version
     attributes:
-      label: Which APK?
-      placeholder: redcount-17.apk
+      label: App version, or name of the APK
+      placeholder: redcount-1.0.0.apk

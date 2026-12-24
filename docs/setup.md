@@ -5,7 +5,7 @@
 - [Publish the rules](#publish-the-rules)
 - [Admins](#admins)
 - [Signed APKs from GitHub](#signed-apks-from-github)
-- [Make a release](#make-a-release)
+- [Releases](#releases)
 - [End-to-end test](#end-to-end-test)
 - [Before a real launch](#before-a-real-launch)
 
@@ -107,16 +107,14 @@ uninstall the app before installing a newer one, and Google sign-in fails.
 To build a signed APK on your computer, create `frontend/android/key.properties` with
 `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Git ignores that file.
 
-## Make a release
+## Releases
 
-Set the version in `frontend/pubspec.yaml`, commit it, and push a tag with the same number:
+Every push to `master` that passes the tests is published under **Releases**, with the APK. The
+version comes from `frontend/pubspec.yaml`; when it is already released, the last number goes up
+by itself: 1.0.0, 1.0.1, 1.0.2. For a bigger step, change it there, for example to `1.1.0+1`.
 
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-GitHub then tests and builds the app and adds the APK to a new release.
+Nothing is published without the signing key. Publish changed [rules](#publish-the-rules)
+yourself, before the push: people may install the new app at once.
 
 ## End-to-end test
 

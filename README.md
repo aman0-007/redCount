@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/aman0-007/redCount/actions/workflows/android-apk.yml"><img src="https://github.com/aman0-007/redCount/actions/workflows/android-apk.yml/badge.svg?branch=master" alt="Tests and APK build"></a>
+  <a href="https://github.com/aman0-007/redCount/releases/latest"><img src="https://img.shields.io/github/v/release/aman0-007/redCount?label=Download&color=C8233B" alt="Download the latest release"></a>
   <img src="https://img.shields.io/badge/Android-12%20or%20newer-3DDC84?logo=android&logoColor=white" alt="Android 12 or newer">
   <img src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50">
   <img src="https://img.shields.io/badge/Firebase-free%20plan-DD2C00?logo=firebase&logoColor=white" alt="Firebase, free plan">
@@ -64,10 +65,7 @@ donors, hospitals and admins, and it runs on Firebase's free plan.
 
 You need a 64-bit phone with Android 12 or newer.
 
-1. Download the APK from [Releases](https://github.com/aman0-007/redCount/releases). For the
-   newest build, open the latest run in
-   [Actions](https://github.com/aman0-007/redCount/actions/workflows/android-apk.yml) and look
-   under **Artifacts** (you must be logged in to GitHub).
+1. Download the APK from the [latest release](https://github.com/aman0-007/redCount/releases/latest).
 2. Open the file on your phone and allow the installation when Android asks.
 
 ## Built with
@@ -79,7 +77,7 @@ You need a 64-bit phone with Android 12 or newer.
 | Protection | Firestore security rules, tested against the Firebase emulator |
 | Maps | [MapLibre](https://maplibre.org) with free [OpenFreeMap](https://openfreemap.org) data |
 | Crash reports | Firebase Crashlytics |
-| Tests and builds | GitHub Actions: every push is tested, then built as a signed APK |
+| Tests and builds | GitHub Actions: every push is tested and built; `master` is published as a release |
 
 ```mermaid
 flowchart LR

@@ -1,11 +1,11 @@
-# Tests every push and then builds the Android app. Download the APK from the
-# run's page, under "Artifacts". A tag such as v1.0.0 also makes a release.
+# Tests every push and then builds the Android app. On master, the APK is
+# published as a new release. For other branches, download it from the run's page,
+# under "Artifacts".
 name: Android APK
 
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,8 @@ permissions:
 # A newer push to the same branch replaces a build that is still running.
 concurrency:
   group: apk-${{ github.ref }}
-  cancel-in-progress: true
+  # Never stop in the middle of a release.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 env:
   FLUTTER_VERSION: 3.50.4
@@ -83,16 +84,13 @@ jobs:
       # Without these secrets every build gets a different temporary key. See
       # "Signed APKs from GitHub" in docs/setup.md.
       - name: Set up the signing key
+        id: signing
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -z "$KEYSTORE" ]; then
-            if [ "$GITHUB_REF_TYPE" = tag ]; then
-              echo "::error::A release needs the signing key."
-              exit 1
-            fi
             echo "::warning::No signing key set, so this APK cannot update an installed one."
             exit 0
           fi
@@ -103,15 +101,28 @@ jobs:
             echo "keyAlias=$ALIAS"
             echo "keyPassword=$PASSWORD"
           } > android/key.properties
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Choose the version
+        id: version
+        run: |
+          version=$(git ls-remote --tags origin | ../.github/next_version.sh pubspec.yaml)
+          echo "name=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF" = refs/heads/master ]; then
+            echo "apk=redcount-$version.apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "apk=redcount-$version-test-$GITHUB_RUN_NUMBER.apk" >> "$GITHUB_OUTPUT"
+          fi
 
       # The build number must grow, or Android refuses to install an update.
       # Only for 64-bit phones. Copies for older phones and emulators would make
       # the file almost three times as big.
       - run: >
           flutter build apk --release --target-platform android-arm64
+          --build-name=${{ steps.version.outputs.name }}
           --build-number=${{ github.run_number }}
 
-      - run: mv build/app/outputs/flutter-apk/app-release.apk redcount-${{ github.run_number }}.apk
+      - run: mv build/app/outputs/flutter-apk/app-release.apk ${{ steps.version.outputs.apk }}
 
       # Must match a fingerprint in Firebase, or Google sign-in fails.
       - name: Show the signing fingerprint
@@ -122,14 +133,17 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          path: frontend/redcount-${{ github.run_number }}.apk
+          path: frontend/${{ steps.version.outputs.apk }}
           archive: false
           if-no-files-found: error
 
-      - name: Make a release
-        if: github.ref_type == 'tag'
+      # Not without the signing key: such an APK could never be updated.
+      - name: Publish the release
+        if: github.ref == 'refs/heads/master' && steps.signing.outputs.ready
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+          APK: ${{ steps.version.outputs.apk }}
         run: >
-          gh release create "$GITHUB_REF_NAME" redcount-${{ github.run_number }}.apk
-          --title "RedCount ${GITHUB_REF_NAME#v}" --generate-notes
+          gh release create "v$VERSION" "$APK" --target "$GITHUB_SHA"
+          --title "RedCount $VERSION" --generate-notes --latest
