@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:excel/excel.dart';
+import 'package:excel_community/excel_community.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Saves or sends an Excel file.
@@ -13,16 +13,19 @@ class ExcelExport {
     required List<List<String>> rows,
   }) async {
     final name = '${fileName.replaceAll(RegExp(r'[^\w -]'), '_')}.xlsx';
-    await Share.shareXFiles(
-      [
-        XFile.fromData(
-          buildWorkbook(headers, rows),
-          name: name,
-          mimeType: 'application/vnd.openxmlformats-officedocument'
-              '.spreadsheetml.sheet',
-        ),
-      ],
-      fileNameOverrides: [name],
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile.fromData(
+            buildWorkbook(headers, rows),
+            name: name,
+            mimeType:
+                'application/vnd.openxmlformats-officedocument'
+                '.spreadsheetml.sheet',
+          ),
+        ],
+        fileNameOverrides: [name],
+      ),
     );
   }
 }

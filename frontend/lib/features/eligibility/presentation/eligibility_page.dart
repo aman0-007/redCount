@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/medical/medical_policy.dart';
@@ -46,14 +46,14 @@ class _EligibilityPageState extends State<EligibilityPage> {
 
   Future<void> _submit() async {
     final result = await context.read<DonorRepository>().submitEligibility(
-          widget.donor,
-          EligibilityAnswers(
-            underweight: _answers[0],
-            hasListedCondition: _answers[1],
-            recentTattoo: _answers[2],
-            recentImmunisation: _answers[3],
-          ),
-        );
+      widget.donor,
+      EligibilityAnswers(
+        underweight: _answers[0],
+        hasListedCondition: _answers[1],
+        recentTattoo: _answers[2],
+        recentImmunisation: _answers[3],
+      ),
+    );
     if (!mounted) return;
     showMessage(
       context,
@@ -140,10 +140,10 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(
-          text,
-          style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+    ),
+  );
 }

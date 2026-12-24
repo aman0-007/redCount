@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../account/presentation/account_page.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/header_panel.dart';
@@ -17,7 +18,7 @@ class ApprovalPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final rejected = hospital.status == HospitalStatus.rejected;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(actions: const [AccountButton()]),
       body: ListView(
         children: [
           HeaderPanel(
@@ -55,7 +56,8 @@ class ApprovalPage extends StatelessWidget {
                             icon: Icons.pending,
                             color: AppColors.warning,
                             title: 'Being checked',
-                            text: 'An admin checks that your hospital is real. '
+                            text:
+                                'An admin checks that your hospital is real. '
                                 'This page updates by itself.',
                           ),
                         const _Step(
@@ -98,8 +100,8 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        leading: Icon(icon, color: color, size: 30),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(text),
-      );
+    leading: Icon(icon, color: color, size: 30),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+    subtitle: Text(text),
+  );
 }

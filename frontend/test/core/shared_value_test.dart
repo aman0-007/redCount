@@ -6,29 +6,31 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   void listener() {}
 
-  test('live: one subscription for all listeners, kept after they leave',
-      () async {
-    var opened = 0;
-    final source = StreamController<int>.broadcast();
-    final value = SharedValue.live(() {
-      opened++;
-      return source.stream;
-    });
-    expect(opened, 0);
-    value
-      ..addListener(listener)
-      ..addListener(listener);
-    source.add(1);
-    await pumpEventQueue();
-    value
-      ..removeListener(listener)
-      ..removeListener(listener);
-    source.add(2);
-    await pumpEventQueue();
-    value.addListener(listener);
-    expect(value.value.data, 2);
-    expect(opened, 1);
-  });
+  test(
+    'live: one subscription for all listeners, kept after they leave',
+    () async {
+      var opened = 0;
+      final source = StreamController<int>.broadcast();
+      final value = SharedValue.live(() {
+        opened++;
+        return source.stream;
+      });
+      expect(opened, 0);
+      value
+        ..addListener(listener)
+        ..addListener(listener);
+      source.add(1);
+      await pumpEventQueue();
+      value
+        ..removeListener(listener)
+        ..removeListener(listener);
+      source.add(2);
+      await pumpEventQueue();
+      value.addListener(listener);
+      expect(value.value.data, 2);
+      expect(opened, 1);
+    },
+  );
 
   test('live: tries again after an error', () async {
     var opened = 0;

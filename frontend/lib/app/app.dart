@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
 import 'auth_gate.dart';
@@ -8,9 +8,9 @@ class BloodDonationApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'RedCount',
-        theme: buildAppTheme(),
-        home: const AuthGate(),
-      );
+    debugShowCheckedModeBanner: false,
+    title: 'RedCount',
+    theme: buildAppTheme(),
+    home: const AuthGate(),
+  );
 }

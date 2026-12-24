@@ -1,4 +1,4 @@
-import 'package:excel/excel.dart';
+import 'package:excel_community/excel_community.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:blood_donor/core/excel_export.dart';
 import 'package:blood_donor/core/utils/dates.dart';
@@ -11,12 +11,12 @@ void main() {
   });
 
   test('Excel cells are plain text', () {
-    final bytes = buildWorkbook([
-      'Name',
-      'Phone'
-    ], [
-      ['=1+1', '0987654321'],
-    ]);
+    final bytes = buildWorkbook(
+      ['Name', 'Phone'],
+      [
+        ['=1+1', '0987654321'],
+      ],
+    );
     final sheet = Excel.decodeBytes(bytes).tables.values.single;
     expect(sheet.rows, hasLength(2));
     final row = sheet.rows.last.map((cell) => cell!.value);

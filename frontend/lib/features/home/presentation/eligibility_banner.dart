@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
@@ -15,20 +15,20 @@ class EligibilityBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final (text, icon, color) = switch (donor.eligibility) {
       Eligibility.eligible => (
-          'You can apply to donate blood',
-          Icons.check_circle,
-          AppColors.success,
-        ),
+        'You can apply to donate blood',
+        Icons.check_circle,
+        AppColors.success,
+      ),
       Eligibility.notEligible => (
-          'You cannot donate right now',
-          Icons.cancel,
-          AppColors.primary,
-        ),
+        'You cannot donate right now',
+        Icons.cancel,
+        AppColors.primary,
+      ),
       Eligibility.pending => (
-          'Check your eligibility to donate',
-          Icons.assignment,
-          AppColors.warning,
-        ),
+        'Check your eligibility to donate',
+        Icons.assignment,
+        AppColors.warning,
+      ),
     };
     final next = donor.nextSelfCheck;
     return Card(
@@ -43,19 +43,19 @@ class EligibilityBanner extends StatelessWidget {
           next != null
               ? 'Next check: ${formatDateTime(next)}'
               : donor.eligibility == Eligibility.pending
-                  ? 'Four quick questions'
-                  : 'Tap to check again',
+              ? 'Four quick questions'
+              : 'Tap to check again',
         ),
         leading: Icon(icon, color: color, size: 32),
         trailing: Icon(next == null ? Icons.chevron_right : Icons.lock_clock),
         onTap: next != null
             ? null
             : () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => EligibilityPage(donor: donor),
-                  ),
+                context,
+                MaterialPageRoute(
+                  builder: (_) => EligibilityPage(donor: donor),
                 ),
+              ),
       ),
     );
   }

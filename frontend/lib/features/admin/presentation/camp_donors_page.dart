@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/excel_export.dart';
@@ -23,10 +23,10 @@ class _CampDonorsPageState extends State<CampDonorsPage> {
   late final _donors = context.read<Session>().donorsOf(widget.camp);
 
   static String _result(ApplicantStatus status) => switch (status) {
-        ApplicantStatus.pending => 'Not screened yet',
-        ApplicantStatus.accepted => 'Donated',
-        ApplicantStatus.rejected => 'Could not donate',
-      };
+    ApplicantStatus.pending => 'Not screened yet',
+    ApplicantStatus.accepted => 'Donated',
+    ApplicantStatus.rejected => 'Could not donate',
+  };
 
   Future<void> _export() async {
     final export = context.read<ExcelExport>();
@@ -59,38 +59,38 @@ class _CampDonorsPageState extends State<CampDonorsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text(widget.camp.name),
-          actions: [
-            RefreshButton(onRefresh: _donors.refresh),
-            ExportButton(onExport: _export),
-          ],
-        ),
-        body: SharedView<List<Applicant>>(
-          value: _donors,
-          builder: (context, donors) => donors.isEmpty
-              ? const CenteredMessage('No donors yet.')
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: donors.length,
-                  itemBuilder: (context, index) {
-                    final donor = donors[index];
-                    return InfoCard(
-                      title: donor.name,
-                      badge: donor.bloodGroup,
-                      lines: [
-                        InfoLine(Icons.info, _result(donor.status)),
-                        InfoLine(
-                          Icons.cake,
-                          'Born ${formatIsoDate(donor.birthDate)}',
-                        ),
-                        InfoLine(Icons.person, donor.gender),
-                        InfoLine(Icons.mail, donor.email),
-                        InfoLine(Icons.phone, donor.phone),
-                      ],
-                    );
-                  },
-                ),
-        ),
-      );
+    appBar: AppBar(
+      title: Text(widget.camp.name),
+      actions: [
+        RefreshButton(onRefresh: _donors.refresh),
+        ExportButton(onExport: _export),
+      ],
+    ),
+    body: SharedView<List<Applicant>>(
+      value: _donors,
+      builder: (context, donors) => donors.isEmpty
+          ? const CenteredMessage('No donors yet.')
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: donors.length,
+              itemBuilder: (context, index) {
+                final donor = donors[index];
+                return InfoCard(
+                  title: donor.name,
+                  badge: donor.bloodGroup,
+                  lines: [
+                    InfoLine(Icons.info, _result(donor.status)),
+                    InfoLine(
+                      Icons.cake,
+                      'Born ${formatIsoDate(donor.birthDate)}',
+                    ),
+                    InfoLine(Icons.person, donor.gender),
+                    InfoLine(Icons.mail, donor.email),
+                    InfoLine.phone(donor.phone),
+                  ],
+                );
+              },
+            ),
+    ),
+  );
 }

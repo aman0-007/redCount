@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:app_map/app_map.dart';
 import 'package:app_map/src/map_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -10,32 +10,36 @@ void main() {
   const moved = MapPoint(20, 73);
   late AppMap map;
 
-  setUp(() => AppMap.testBuilder = (widget) {
-        map = widget;
-        return const SizedBox.expand();
-      });
+  setUp(
+    () => AppMap.testBuilder = (widget) {
+      map = widget;
+      return const SizedBox.expand();
+    },
+  );
   tearDown(() => AppMap.testBuilder = null);
 
   testWidgets('returns the middle of the map and its address', (tester) async {
     PickedPlace? picked;
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () async => picked = await Navigator.push<PickedPlace>(
-            context,
-            MaterialPageRoute(
-              builder: (_) => LocationPicker(
-                initial: home,
-                fallback: home,
-                locate: () async => null,
-                addressOf: (point) async => 'At ${point.latitude}',
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => picked = await Navigator.push<PickedPlace>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => LocationPicker(
+                  initial: home,
+                  fallback: home,
+                  locate: () async => null,
+                  addressOf: (point) async => 'At ${point.latitude}',
+                ),
               ),
             ),
+            child: const Text('Open'),
           ),
-          child: const Text('Open'),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text('At 19.0'), findsOneWidget);
@@ -54,13 +58,15 @@ void main() {
   });
 
   testWidgets('says when the position is unavailable', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: LocationPicker(
-        fallback: home,
-        locate: () async => null,
-        addressOf: (_) async => '',
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LocationPicker(
+          fallback: home,
+          locate: () async => null,
+          addressOf: (_) async => '',
+        ),
       ),
-    ));
+    );
     await tester.tap(find.byTooltip('Use my location'));
     await tester.pump();
     expect(find.textContaining('location is unavailable'), findsOneWidget);

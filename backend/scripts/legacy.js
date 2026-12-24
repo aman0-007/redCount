@@ -37,6 +37,14 @@ function legacyPoint(value) {
     : null;
 }
 
+/** About one kilometre: enough to sort by distance, not to find a home. */
+function approximate(point) {
+  return {
+    latitude: Math.round(point.latitude * 100) / 100,
+    longitude: Math.round(point.longitude * 100) / 100,
+  };
+}
+
 /**
  * Reads the old collections and works out the new documents. Changes nothing.
  * Documents that already exist in the new layout are left alone, so running
@@ -80,8 +88,7 @@ export async function planMigration(db) {
         data: {
           name: data.name,
           bloodGroup: data.BloodGroup,
-          latitude: Math.round(location.latitude * 100) / 100,
-          longitude: Math.round(location.longitude * 100) / 100,
+          ...approximate(location),
         },
       });
     }
@@ -185,13 +192,10 @@ export async function planMigration(db) {
       path,
       data: {
         requesterId: data.userId,
-        patientName: data.patientName || "Unknown",
-        gender: data.gender || "Other",
         bloodGroup: data.selectedBloodGroup,
         units: data.numberOfUnits ?? 1,
         unitsReceived: solved ? 1 : 0,
-        address: data.address ?? "",
-        location,
+        ...approximate(location),
         requiredBy,
         status: solved ? "fulfilled" : "open",
         acceptedBy: donors.map(([donorId]) => donorId),
@@ -200,7 +204,13 @@ export async function planMigration(db) {
     });
     writes.push({
       path: `${path}/private/contact`,
-      data: {mobile: data.mobile ?? ""},
+      data: {
+        patientName: data.patientName || "Unknown",
+        gender: data.gender || "Other",
+        mobile: data.mobile ?? "",
+        address: data.address ?? "",
+        location,
+      },
     });
     for (const [donorId, donor] of donors) {
       const donated = solved && data.solvedBy === donorId;

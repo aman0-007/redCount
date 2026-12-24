@@ -12,13 +12,15 @@ void main() {
     FakeHospitals? hospitals,
     FakeAdmin? admin,
   }) async {
-    await tester.pumpWidget(withFakes(
-      const BloodDonationApp(),
-      auth: auth,
-      donors: donors,
-      hospitals: hospitals,
-      admin: admin,
-    ));
+    await tester.pumpWidget(
+      withFakes(
+        const BloodDonationApp(),
+        auth: auth,
+        donors: donors,
+        hospitals: hospitals,
+        admin: admin,
+      ),
+    );
     await settle(tester);
   }
 
@@ -59,8 +61,9 @@ void main() {
     expect(find.text('New camp'), findsNothing);
   });
 
-  testWidgets('no profile: asked to complete it, not treated as a hospital',
-      (tester) async {
+  testWidgets('no profile: asked to complete it, not treated as a hospital', (
+    tester,
+  ) async {
     await open(tester);
     expect(find.text('Complete your profile'), findsOneWidget);
   });

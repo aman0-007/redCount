@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Calls [onChanged] with lower-case text, ready for a `contains` check.
 class SearchField extends StatelessWidget {
@@ -9,13 +9,13 @@ class SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-        child: TextField(
-          onChanged: (value) => onChanged(value.trim().toLowerCase()),
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixIcon: const Icon(Icons.search),
-          ),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+    child: TextField(
+      onChanged: (value) => onChanged(value.trim().toLowerCase()),
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixIcon: const Icon(Icons.search),
+      ),
+    ),
+  );
 }

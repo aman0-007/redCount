@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -59,44 +59,43 @@ class _TypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        selected: selected,
-        child: Material(
-          color: selected ? AppColors.tint : Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: selected ? AppColors.primary : AppColors.outline,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  Icon(
-                    type.icon,
-                    size: 32,
-                    color: selected ? AppColors.primary : AppColors.muted,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    type.label,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    type.hint,
-                    textAlign: TextAlign.center,
-                    style:
-                        const TextStyle(color: AppColors.muted, fontSize: 12),
-                  ),
-                ],
+    button: true,
+    selected: selected,
+    child: Material(
+      color: selected ? AppColors.tint : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: selected ? AppColors.primary : AppColors.outline,
+          width: selected ? 2 : 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              Icon(
+                type.icon,
+                size: 32,
+                color: selected ? AppColors.primary : AppColors.muted,
               ),
-            ),
+              const SizedBox(height: 6),
+              Text(
+                type.label,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                type.hint,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

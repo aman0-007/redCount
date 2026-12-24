@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/medical/medical_policy.dart';
@@ -21,13 +21,16 @@ class ImpactCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         child: ListenableBuilder(
-          listenable:
-              Listenable.merge([session.applications, session.responses]),
+          listenable: Listenable.merge([
+            session.applications,
+            session.responses,
+          ]),
           builder: (context, _) {
             final donations = session.donations;
             final last = donations?.last;
-            final next =
-                last == null ? null : nextDonationDate(last, donor.gender);
+            final next = last == null
+                ? null
+                : nextDonationDate(last, donor.gender);
             final mustWait = next != null && next.isAfter(DateTime.now());
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,8 +45,8 @@ class ImpactCard extends StatelessWidget {
                   value: donations == null
                       ? '–'
                       : last == null
-                          ? 'None yet'
-                          : formatDate(last),
+                      ? 'None yet'
+                      : formatDate(last),
                   label: 'Last donation',
                 ),
                 _Fact(
@@ -51,10 +54,10 @@ class ImpactCard extends StatelessWidget {
                   value: donations == null
                       ? '–'
                       : mustWait
-                          ? formatDate(next)
-                          : donor.eligibility == Eligibility.notEligible
-                              ? 'Not now'
-                              : 'Any time',
+                      ? formatDate(next)
+                      : donor.eligibility == Eligibility.notEligible
+                      ? 'Not now'
+                      : 'Any time',
                   label: 'Next donation',
                 ),
               ],
@@ -75,22 +78,21 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Column(
-          children: [
-            Icon(icon, color: AppColors.primary),
-            const SizedBox(height: 6),
-            FittedBox(
-              child: Text(
-                value,
-                style:
-                    const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
-            Text(
-              label,
-              style: const TextStyle(color: AppColors.muted, fontSize: 12),
-            ),
-          ],
+    child: Column(
+      children: [
+        Icon(icon, color: AppColors.primary),
+        const SizedBox(height: 6),
+        FittedBox(
+          child: Text(
+            value,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
         ),
-      );
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.muted, fontSize: 12),
+        ),
+      ],
+    ),
+  );
 }

@@ -29,6 +29,21 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // Needed for anything that shares contact details with other people.
+    function hasConfirmedEmail() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && !exists(/databases/$(database)/documents/blockedUsers/$(request.auth.uid));
+    }
+
+    // Deleting an account removes the profile first. An account without one
+    // may then delete everything else that belongs to it.
+    function isLeaving() {
+      return signedIn()
+        && !exists(/databases/$(database)/documents/donors/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/hospitals/$(request.auth.uid));
+    }
+
     function myProfile() {
       return get(/databases/$(database)/documents/donors/$(request.auth.uid)).data;
     }
@@ -80,7 +95,7 @@ service cloud.firestore {
     }
 
     function mayDonate(donor) {
-      return donor.eligibility != 'notEligible' && isOldEnough(donor.birthDate);
+      return donor.eligibility == 'eligible' && isOldEnough(donor.birthDate);
     }
 
     function answersAreComplete(a) {
@@ -106,6 +121,34 @@ service cloud.firestore {
       allow get: if isUser(uid);
     }
 
+    // People an admin has blocked. They can sign in, but not contact anyone.
+    match /blockedUsers/{uid} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && hasExactly(request.resource.data, ['blockedBy', 'blockedAt'])
+        && request.resource.data.blockedBy == request.auth.uid
+        && request.resource.data.blockedAt == request.time;
+    }
+
+    // Users report a blood request; admins look at it. One report per user and
+    // request, so the id holds both.
+    match /reports/{reportId} {
+      allow read, delete: if isAdmin();
+      allow create: if hasConfirmedEmail() && isNewReport();
+
+      function isNewReport() {
+        let d = request.resource.data;
+        return hasExactly(d, ['requestId', 'requesterId', 'reporterId', 'reason', 'createdAt'])
+          && reportId == d.requestId + '_' + request.auth.uid
+          && d.reporterId == request.auth.uid
+          && d.requesterId
+            == get(/databases/$(database)/documents/bloodRequests/$(d.requestId)).data.requesterId
+          && d.requesterId != request.auth.uid
+          && d.reason in ['fake', 'money', 'abuse', 'other']
+          && d.createdAt == request.time;
+      }
+    }
+
     // ---------- Donors ----------
 
     match /donors/{uid} {
@@ -114,14 +157,18 @@ service cloud.firestore {
       allow create: if isNewProfile();
       // Old accounts have an empty document here until they are completed.
       allow update: if (!('name' in resource.data) && isNewProfile())
-        || (isUser(uid) && (changesLocation() || changesEligibility()));
+        || (isUser(uid) && (changesLocation() || changesPhone() || changesEligibility()));
+      // Together with the public listing.
+      allow delete: if isUser(uid)
+        && !existsAfter(/databases/$(database)/documents/donorDirectory/$(uid));
 
       function isNewProfile() {
         let d = request.resource.data;
         return isUser(uid)
           && !exists(/databases/$(database)/documents/hospitals/$(uid))
           && hasExactly(d, ['name', 'email', 'phone', 'birthDate', 'gender',
-              'bloodGroup', 'location', 'address', 'eligibility'])
+              'bloodGroup', 'location', 'address', 'eligibility', 'acceptedTermsAt'])
+          && d.acceptedTermsAt == request.time
           && isText(d.name, 100)
           && d.email == request.auth.token.email
           && isPhone(d.phone)
@@ -139,6 +186,10 @@ service cloud.firestore {
           && isText(request.resource.data.address, 500);
       }
 
+      function changesPhone() {
+        return changesOnly(['phone']) && isPhone(request.resource.data.phone);
+      }
+
       // One self-check a week, by the server's clock.
       function mayCheckAgain() {
         return !('eligibilityCheckedAt' in resource.data)
@@ -153,6 +204,20 @@ service cloud.firestore {
           && (request.resource.data.eligibility == 'eligible'
             || (request.resource.data.eligibility == 'notEligible'
               && !existsAfter(/databases/$(database)/documents/donorDirectory/$(uid))));
+      }
+
+      // Limits a donor to three new blood requests in 24 hours. Each request
+      // uses one of three slots, and a slot is free again after a day.
+      match /requestSlots/{slot} {
+        allow read: if isUser(uid);
+        allow delete: if isUser(uid) && isLeaving();
+        allow create, update: if isUser(uid)
+          && slot in ['0', '1', '2']
+          && (resource == null
+            || request.time >= resource.data.usedAt + duration.value(1, 'd'))
+          && hasExactly(request.resource.data, ['requestId', 'usedAt'])
+          && request.resource.data.requestId is string
+          && request.resource.data.usedAt == request.time;
       }
     }
 
@@ -185,11 +250,14 @@ service cloud.firestore {
       allow update: if isAdmin()
         && changesOnly(['status'])
         && request.resource.data.status in ['approved', 'rejected'];
+      allow delete: if isUser(hospitalId);
       allow create: if isUser(hospitalId)
+        && hasConfirmedEmail()
         && (!exists(/databases/$(database)/documents/donors/$(hospitalId))
           || !('name' in myProfile()))
         && hasExactly(request.resource.data,
-            ['name', 'email', 'address', 'location', 'status'])
+            ['name', 'email', 'address', 'location', 'status', 'acceptedTermsAt'])
+        && request.resource.data.acceptedTermsAt == request.time
         && isText(request.resource.data.name, 150)
         && request.resource.data.email == request.auth.token.email
         && isText(request.resource.data.address, 500)
@@ -198,6 +266,7 @@ service cloud.firestore {
 
       match /camps/{campId} {
         allow create: if isApprovedHospital(hospitalId) && isNewCamp();
+        allow delete: if isUser(hospitalId) && isLeaving();
         allow update: if isApprovedHospital(hospitalId)
           && changesOnly(['status'])
           && resource.data.status == 'open'
@@ -234,6 +303,12 @@ service cloud.firestore {
           allow update: if isApprovedHospital(hospitalId)
             && campIsOpen()
             && isScreening();
+          // Donors can cancel until they are screened. A screened record stays,
+          // unless its donor deletes their account.
+          allow delete: if (isUser(applicantId)
+              && (resource.data.status == 'pending' || isLeaving()))
+            || (isUser(hospitalId) && isLeaving()
+              && (resource.data.status == 'pending' || resource.data.donorId == null));
 
           function isNewApplicant() {
             let d = request.resource.data;
@@ -247,6 +322,7 @@ service cloud.firestore {
             let d = request.resource.data;
             let donor = myProfile();
             return isUser(applicantId)
+              && hasConfirmedEmail()
               && d.donorId == applicantId
               && d.name == donor.name
               && d.email == donor.email
@@ -301,37 +377,46 @@ service cloud.firestore {
 
     // ---------- Blood requests ----------
 
+    // Everyone sees what is needed, when and roughly where. Who the patient is
+    // stays in "private" until a donor accepts.
     match /bloodRequests/{requestId} {
       allow read: if signedIn();
-      allow create: if signedIn() && isNewRequest();
-      allow update: if signedIn() && resource.data.status == 'open'
-        && (isCancelling() || isAccepting() || isConfirmingUnit());
+      allow create: if hasConfirmedEmail() && isNewRequest();
+      allow update: if signedIn()
+        && ((resource.data.status == 'open'
+            && (isCancelling() || isAccepting() || isConfirmingUnit()))
+          || isWithdrawing());
+      allow delete: if signedIn()
+        && resource.data.requesterId == request.auth.uid && isLeaving();
 
       function isNewRequest() {
         let d = request.resource.data;
-        return hasExactly(d, ['requesterId', 'patientName', 'gender', 'bloodGroup',
-            'units', 'unitsReceived', 'address', 'location', 'requiredBy', 'status',
-            'acceptedBy', 'createdAt'])
+        return hasExactly(d, ['requesterId', 'bloodGroup', 'units', 'unitsReceived',
+            'latitude', 'longitude', 'requiredBy', 'status', 'acceptedBy',
+            'createdAt', 'slot'])
           && d.requesterId == request.auth.uid
           && 'name' in myProfile()
-          && isText(d.patientName, 100)
-          && isGender(d.gender)
           && isBloodGroup(d.bloodGroup)
           && d.units is int && d.units >= 1 && d.units <= 7
           && d.unitsReceived == 0
-          && isText(d.address, 500)
-          && d.location is latlng
+          && d.latitude is number && d.latitude >= -90 && d.latitude <= 90
+          && d.longitude is number && d.longitude >= -180 && d.longitude <= 180
           && isDate(d.requiredBy)
           // One day of slack, because time zones differ.
           && dateNumber(d.requiredBy) >= dayNumber(request.time - duration.value(1, 'd'))
           && d.status == 'open'
           && d.acceptedBy == []
           && d.createdAt == request.time
+          && d.slot in ['0', '1', '2']
+          && getAfter(/databases/$(database)/documents/donors/$(request.auth.uid)/requestSlots/$(d.slot))
+            .data.requestId == requestId
+          && getAfter(/databases/$(database)/documents/donors/$(request.auth.uid)/requestSlots/$(d.slot))
+            .data.usedAt == request.time
           && existsAfter(/databases/$(database)/documents/bloodRequests/$(requestId)/private/contact);
       }
 
       function isCancelling() {
-        return resource.data.requesterId == request.auth.uid
+        return (resource.data.requesterId == request.auth.uid || isAdmin())
           && changesOnly(['status'])
           && request.resource.data.status == 'cancelled';
       }
@@ -344,6 +429,15 @@ service cloud.firestore {
           && request.resource.data.acceptedBy
             == resource.data.acceptedBy.concat([request.auth.uid])
           && existsAfter(/databases/$(database)/documents/bloodRequests/$(requestId)/responses/$(request.auth.uid));
+      }
+
+      // Only together with their contact details, and not after donating.
+      function isWithdrawing() {
+        return changesOnly(['acceptedBy'])
+          && request.auth.uid in resource.data.acceptedBy
+          && request.resource.data.acceptedBy
+            == resource.data.acceptedBy.removeAll([request.auth.uid])
+          && !existsAfter(/databases/$(database)/documents/bloodRequests/$(requestId)/responses/$(request.auth.uid));
       }
 
       function isConfirmingUnit() {
@@ -362,21 +456,34 @@ service cloud.firestore {
         return getAfter(/databases/$(database)/documents/bloodRequests/$(requestId)).data;
       }
 
-      // The patient's phone number.
+      // Who the patient is, and how to reach them.
       match /private/contact {
         allow get: if signedIn()
           && (before().requesterId == request.auth.uid
             || request.auth.uid in before().acceptedBy);
         allow create: if signedIn()
           && after().requesterId == request.auth.uid
-          && hasExactly(request.resource.data, ['mobile'])
-          && isPhone(request.resource.data.mobile);
+          && hasExactly(request.resource.data,
+              ['patientName', 'gender', 'mobile', 'address', 'location'])
+          && isText(request.resource.data.patientName, 100)
+          && isGender(request.resource.data.gender)
+          && isPhone(request.resource.data.mobile)
+          && isText(request.resource.data.address, 500)
+          && request.resource.data.location is latlng;
+        allow delete: if signedIn()
+          && before().requesterId == request.auth.uid && isLeaving();
       }
 
       // Contact details of a donor who accepted.
       match /responses/{donorId} {
         allow read: if signedIn() && before().requesterId == request.auth.uid;
-        allow create: if isUser(donorId) && isNewResponse();
+        allow create: if isUser(donorId) && hasConfirmedEmail() && isNewResponse();
+        // Donors can withdraw until they have donated. A donation stays, unless
+        // its donor deletes their account.
+        allow delete: if (isUser(donorId)
+            && (resource.data.status == 'accepted' || isLeaving()))
+          || (signedIn() && resource.data.status == 'accepted'
+            && before().requesterId == request.auth.uid && isLeaving());
         allow update: if signedIn()
           && before().requesterId == request.auth.uid
           && before().status == 'open'

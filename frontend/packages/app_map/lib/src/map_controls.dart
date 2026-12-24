@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Round white button that floats on the map.
 class MapButton extends StatelessWidget {
@@ -15,14 +15,14 @@ class MapButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
-        elevation: 3,
-        shape: const CircleBorder(),
-        child: IconButton(
-          tooltip: tooltip,
-          icon: Icon(icon),
-          color: const Color(0xFF3C4043),
-          onPressed: onPressed,
-        ),
-      );
+    color: Colors.white,
+    elevation: 3,
+    shape: const CircleBorder(),
+    child: IconButton(
+      tooltip: tooltip,
+      icon: Icon(icon),
+      color: const Color(0xFF3C4043),
+      onPressed: onPressed,
+    ),
+  );
 }

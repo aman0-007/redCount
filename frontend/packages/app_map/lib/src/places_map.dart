@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_map_view.dart';
 import 'map_controls.dart';
@@ -32,9 +32,9 @@ class _PlacesMapState<T> extends State<PlacesMap<T>> {
   String? _selected;
 
   List<MapPoint> get _allPoints => [
-        for (final place in widget.places) widget.pointOf(place),
-        if (widget.myPosition != null) widget.myPosition!,
-      ];
+    for (final place in widget.places) widget.pointOf(place),
+    if (widget.myPosition != null) widget.myPosition!,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -48,8 +48,9 @@ class _PlacesMapState<T> extends State<PlacesMap<T>> {
       children: [
         AppMap(
           controller: _map,
-          initialCenter:
-              points.isEmpty ? const MapPoint(20.59, 78.96) : points.last,
+          initialCenter: points.isEmpty
+              ? const MapPoint(20.59, 78.96)
+              : points.last,
           initialZoom: points.isEmpty ? 4 : 11,
           myPosition: widget.myPosition,
           markers: [

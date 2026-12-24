@@ -13,7 +13,8 @@ String formatDateTime(DateTime date) =>
 int? ageOn(String birthDate, DateTime today) {
   final birth = DateTime.tryParse(birthDate);
   if (birth == null) return null;
-  final hadBirthday = today.month > birth.month ||
+  final hadBirthday =
+      today.month > birth.month ||
       (today.month == birth.month && today.day >= birth.day);
   return today.year - birth.year - (hadBirthday ? 0 : 1);
 }

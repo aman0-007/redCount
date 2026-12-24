@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_map_view.dart';
 import 'map_controls.dart';
@@ -64,9 +64,11 @@ class _LocationPickerState extends State<LocationPicker> {
     final position = await widget.locate();
     if (!mounted) return;
     if (position == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Your location is unavailable. Move the map instead.'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Your location is unavailable. Move the map instead.'),
+        ),
+      );
       return;
     }
     setState(() => _myPosition = position);
@@ -74,10 +76,10 @@ class _LocationPickerState extends State<LocationPicker> {
   }
 
   void _onMoveStart() => setState(() {
-        _moving = true;
-        _loading = true;
-        _lookup++;
-      });
+    _moving = true;
+    _loading = true;
+    _lookup++;
+  });
 
   void _onMoveEnd(MapPoint point) {
     _moving = false;
@@ -98,54 +100,54 @@ class _LocationPickerState extends State<LocationPicker> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  AppMap(
-                    controller: _map,
-                    initialCenter: _point,
-                    initialZoom: 16,
-                    myPosition: _myPosition,
-                    onReady: widget.initial == null ? _goToMyPosition : null,
-                    onMoveStart: _onMoveStart,
-                    onMoveEnd: _onMoveEnd,
-                  ),
-                  _CenterPin(lifted: _moving),
-                  Positioned(
-                    top: 0,
-                    left: 12,
-                    child: SafeArea(
-                      minimum: const EdgeInsets.only(top: 12),
-                      child: MapButton(
-                        icon: Icons.arrow_back,
-                        tooltip: 'Back',
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 12,
-                    bottom: 44,
-                    child: MapButton(
-                      icon: Icons.my_location,
-                      tooltip: 'Use my location',
-                      onPressed: _goToMyPosition,
-                    ),
-                  ),
-                ],
+    body: Column(
+      children: [
+        Expanded(
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              AppMap(
+                controller: _map,
+                initialCenter: _point,
+                initialZoom: 16,
+                myPosition: _myPosition,
+                onReady: widget.initial == null ? _goToMyPosition : null,
+                onMoveStart: _onMoveStart,
+                onMoveEnd: _onMoveEnd,
               ),
-            ),
-            _AddressPanel(
-              address: _loading ? null : _address,
-              onConfirm: () =>
-                  Navigator.pop(context, PickedPlace(_point, _address)),
-            ),
-          ],
+              _CenterPin(lifted: _moving),
+              Positioned(
+                top: 0,
+                left: 12,
+                child: SafeArea(
+                  minimum: const EdgeInsets.only(top: 12),
+                  child: MapButton(
+                    icon: Icons.arrow_back,
+                    tooltip: 'Back',
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 12,
+                bottom: 44,
+                child: MapButton(
+                  icon: Icons.my_location,
+                  tooltip: 'Use my location',
+                  onPressed: _goToMyPosition,
+                ),
+              ),
+            ],
+          ),
         ),
-      );
+        _AddressPanel(
+          address: _loading ? null : _address,
+          onConfirm: () =>
+              Navigator.pop(context, PickedPlace(_point, _address)),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Its tip marks the middle of the map. It lifts while the map moves.
@@ -156,29 +158,29 @@ class _CenterPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: Stack(
-          alignment: Alignment.center,
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 10,
-              height: 5,
-              decoration: const BoxDecoration(
-                color: Colors.black26,
-                borderRadius: BorderRadius.all(Radius.elliptical(10, 5)),
-              ),
-            ),
-            AnimatedPadding(
-              duration: const Duration(milliseconds: 160),
-              curve: Curves.easeOut,
-              padding: EdgeInsets.only(
-                bottom: PinIcon.size.height - 7 + (lifted ? 28 : 0),
-              ),
-              child: PinIcon(color: Theme.of(context).colorScheme.primary),
-            ),
-          ],
+    child: Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: 10,
+          height: 5,
+          decoration: const BoxDecoration(
+            color: Colors.black26,
+            borderRadius: BorderRadius.all(Radius.elliptical(10, 5)),
+          ),
         ),
-      );
+        AnimatedPadding(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(
+            bottom: PinIcon.size.height - 7 + (lifted ? 28 : 0),
+          ),
+          child: PinIcon(color: Theme.of(context).colorScheme.primary),
+        ),
+      ],
+    ),
+  );
 }
 
 class _AddressPanel extends StatelessWidget {
@@ -221,8 +223,9 @@ class _AddressPanel extends StatelessWidget {
                         child: Text(
                           switch (address) {
                             null => 'Finding address…',
-                            '' => 'No address found. You can type it on the '
-                                'next page.',
+                            '' =>
+                              'No address found. You can type it on the '
+                                  'next page.',
                             final address => address,
                           },
                           maxLines: 2,

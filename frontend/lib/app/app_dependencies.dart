@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../core/excel_export.dart';
 import '../core/location/location_service.dart';
+import '../features/account/data/account_repository.dart';
 import '../features/admin/data/admin_repository.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/account_type.dart';
@@ -23,6 +24,7 @@ class AppDependencies extends StatelessWidget {
   const AppDependencies({
     super.key,
     required this.auth,
+    required this.account,
     required this.donors,
     required this.hospitals,
     required this.camps,
@@ -35,10 +37,11 @@ class AppDependencies extends StatelessWidget {
 
   factory AppDependencies.firebase({required Widget child}) {
     final db = FirebaseFirestore.instance;
-    final auth = AuthRepository(FirebaseAuth.instance, GoogleSignIn());
+    final auth = AuthRepository(FirebaseAuth.instance, GoogleSignIn.instance);
     final donors = DonorRepository(db, auth);
     return AppDependencies(
       auth: auth,
+      account: AccountRepository(db, auth),
       donors: donors,
       hospitals: HospitalRepository(db, auth),
       camps: CampRepository(db, donors),
@@ -51,6 +54,7 @@ class AppDependencies extends StatelessWidget {
   }
 
   final AuthRepository auth;
+  final AccountRepository account;
   final DonorRepository donors;
   final HospitalRepository hospitals;
   final CampRepository camps;
@@ -62,29 +66,30 @@ class AppDependencies extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MultiProvider(
-        providers: [
-          Provider.value(value: auth),
-          Provider.value(value: donors),
-          Provider.value(value: hospitals),
-          Provider.value(value: camps),
-          Provider.value(value: requests),
-          Provider.value(value: location),
-          Provider.value(value: admin),
-          Provider.value(value: export),
-          Provider(
-            create: (_) => Session(
-              auth: auth,
-              donors: donors,
-              hospitals: hospitals,
-              camps: camps,
-              requests: requests,
-              location: location,
-              admin: admin,
-            ),
-            dispose: (_, session) => session.dispose(),
-          ),
-          ChangeNotifierProvider(create: (_) => AccountTypeChoice()),
-        ],
-        child: child,
-      );
+    providers: [
+      Provider.value(value: auth),
+      Provider.value(value: account),
+      Provider.value(value: donors),
+      Provider.value(value: hospitals),
+      Provider.value(value: camps),
+      Provider.value(value: requests),
+      Provider.value(value: location),
+      Provider.value(value: admin),
+      Provider.value(value: export),
+      Provider(
+        create: (_) => Session(
+          auth: auth,
+          donors: donors,
+          hospitals: hospitals,
+          camps: camps,
+          requests: requests,
+          location: location,
+          admin: admin,
+        ),
+        dispose: (_, session) => session.dispose(),
+      ),
+      ChangeNotifierProvider(create: (_) => AccountTypeChoice()),
+    ],
+    child: child,
+  );
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../backend/app_exception.dart';
 import 'messages.dart';
@@ -22,8 +22,8 @@ class ExportButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: 'Export to Excel',
-        icon: const Icon(Icons.download),
-        onPressed: onExport == null ? null : () => _export(context),
-      );
+    tooltip: 'Export to Excel',
+    icon: const Icon(Icons.download),
+    onPressed: onExport == null ? null : () => _export(context),
+  );
 }

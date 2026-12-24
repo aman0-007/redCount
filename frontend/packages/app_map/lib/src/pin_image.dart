@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _width = 40.0;
 const _height = 50.0;
@@ -47,10 +47,7 @@ void paintPin(Canvas canvas, Size size, Color color, IconData? icon) {
         ),
       ),
     )..layout();
-    glyph.paint(
-      canvas,
-      center - Offset(glyph.width / 2, glyph.height / 2),
-    );
+    glyph.paint(canvas, center - Offset(glyph.width / 2, glyph.height / 2));
     glyph.dispose();
   }
   canvas.restore();

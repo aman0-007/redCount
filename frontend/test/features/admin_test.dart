@@ -1,6 +1,6 @@
 import 'package:blood_donor/app/app.dart';
 import 'package:blood_donor/features/hospitals/data/hospital.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fakes.dart';
@@ -19,8 +19,9 @@ void main() {
         export: export,
       );
 
-  testWidgets('email not verified: no data, can ask for the email',
-      (tester) async {
+  testWidgets('email not verified: no data, can ask for the email', (
+    tester,
+  ) async {
     await tester.pumpWidget(adminApp(auth: FakeAuth('me', false)));
     await tester.pumpAndSettle();
     expect(find.text('Send the email'), findsOneWidget);

@@ -58,8 +58,12 @@ it("copies old data into the new layout and is safe to repeat", async () => {
   expect(camp.startsAt.toDate()).toEqual(new Date("2024-10-20T09:30:00+05:30"));
   expect(await get("hospitals/h1/camps/Camp A/applicants/d1"))
     .toMatchObject({donorId: "d1", status: "accepted"});
-  expect(await get("bloodRequests/n1")).not.toHaveProperty("mobile");
-  expect(await get("bloodRequests/n1/private/contact")).toEqual({mobile: "912"});
+  const request = await get("bloodRequests/n1");
+  expect(request).toMatchObject({latitude: 19, longitude: 72});
+  expect(request).not.toHaveProperty("mobile");
+  expect(request).not.toHaveProperty("patientName");
+  expect(await get("bloodRequests/n1/private/contact"))
+    .toMatchObject({mobile: "912", patientName: "Ravi"});
   expect(await get("bloodRequests/n1/responses/d1"))
     .toMatchObject({donorId: "d1", status: "donated"});
   expect(await get("users/d1")).toMatchObject({lifeSaved: 2});

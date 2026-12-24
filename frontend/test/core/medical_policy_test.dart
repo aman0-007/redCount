@@ -53,11 +53,9 @@ void main() {
     ScreeningOutcome outcome(
       Set<ScreeningQuestion> yes, {
       bool reviewConfirmed = false,
-    }) =>
-        screeningOutcome(
-          {for (final q in ScreeningQuestion.values) q: yes.contains(q)},
-          reviewConfirmed: reviewConfirmed,
-        );
+    }) => screeningOutcome({
+      for (final q in ScreeningQuestion.values) q: yes.contains(q),
+    }, reviewConfirmed: reviewConfirmed);
 
     test('accepts a donor without risks', () {
       expect(outcome({}), ScreeningOutcome.accepted);

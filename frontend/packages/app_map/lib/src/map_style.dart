@@ -59,22 +59,22 @@ const _fontsUrl = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 ///
 /// Layers are drawn in order, so later ones are on top.
 String buildMapStyle(MapPalette colors) => jsonEncode({
-      'version': 8,
-      'sources': {
-        'map': {'type': 'vector', 'url': _dataUrl},
-      },
-      'glyphs': _fontsUrl,
-      'layers': [
-        {
-          'id': 'land',
-          'type': 'background',
-          'paint': {'background-color': _css(colors.land)},
-        },
-        ..._areas(colors),
-        ..._roads(colors),
-        ..._labels(colors),
-      ],
-    });
+  'version': 8,
+  'sources': {
+    'map': {'type': 'vector', 'url': _dataUrl},
+  },
+  'glyphs': _fontsUrl,
+  'layers': [
+    {
+      'id': 'land',
+      'type': 'background',
+      'paint': {'background-color': _css(colors.land)},
+    },
+    ..._areas(colors),
+    ..._roads(colors),
+    ..._labels(colors),
+  ],
+});
 
 const _regular = ['Noto Sans Regular'];
 const _bold = ['Noto Sans Bold'];
@@ -92,23 +92,23 @@ const _mainRoads = ['primary', 'secondary'];
 const _streets = ['tertiary', 'minor', 'service'];
 
 String _css(Color color) =>
-    '#${(color.value & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 List<Object> _classIn(List<String> classes) => [
-      'match',
-      ['get', 'class'],
-      classes,
-      true,
-      false,
-    ];
+  'match',
+  ['get', 'class'],
+  classes,
+  true,
+  false,
+];
 
 /// A value that grows with the zoom level: {zoom: value}.
 List<Object> _byZoom(Map<num, num> stops, {double curve = 1.4}) => [
-      'interpolate',
-      ['exponential', curve],
-      ['zoom'],
-      for (final stop in stops.entries) ...[stop.key, stop.value],
-    ];
+  'interpolate',
+  ['exponential', curve],
+  ['zoom'],
+  for (final stop in stops.entries) ...[stop.key, stop.value],
+];
 
 Map<String, Object> _layer(
   String id,
@@ -119,18 +119,17 @@ Map<String, Object> _layer(
   double? maxZoom,
   Map<String, Object> layout = const {},
   required Map<String, Object> paint,
-}) =>
-    {
-      'id': id,
-      'type': type,
-      'source': 'map',
-      'source-layer': data,
-      if (filter != null) 'filter': filter,
-      if (minZoom != null) 'minzoom': minZoom,
-      if (maxZoom != null) 'maxzoom': maxZoom,
-      'layout': layout,
-      'paint': paint,
-    };
+}) => {
+  'id': id,
+  'type': type,
+  'source': 'map',
+  'source-layer': data,
+  'filter': ?filter,
+  'minzoom': ?minZoom,
+  'maxzoom': ?maxZoom,
+  'layout': layout,
+  'paint': paint,
+};
 
 List<Map<String, Object>> _areas(MapPalette colors) {
   Map<String, Object> area(
@@ -141,16 +140,15 @@ List<Map<String, Object>> _areas(MapPalette colors) {
     double? minZoom,
     double? maxZoom,
     Object opacity = 1,
-  }) =>
-      _layer(
-        id,
-        'fill',
-        data,
-        filter: filter,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        paint: {'fill-color': _css(color), 'fill-opacity': opacity},
-      );
+  }) => _layer(
+    id,
+    'fill',
+    data,
+    filter: filter,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    paint: {'fill-color': _css(color), 'fill-opacity': opacity},
+  );
 
   return [
     area(
@@ -227,16 +225,15 @@ List<Map<String, Object>> _roads(MapPalette colors) {
     Color color,
     Map<num, num> width, {
     double? minZoom,
-  }) =>
-      _layer(
-        id,
-        'line',
-        'transportation',
-        filter: _classIn(classes),
-        minZoom: minZoom,
-        layout: round,
-        paint: {'line-color': _css(color), 'line-width': _byZoom(width)},
-      );
+  }) => _layer(
+    id,
+    'line',
+    'transportation',
+    filter: _classIn(classes),
+    minZoom: minZoom,
+    layout: round,
+    paint: {'line-color': _css(color), 'line-width': _byZoom(width)},
+  );
 
   return [
     _layer(
@@ -252,18 +249,36 @@ List<Map<String, Object>> _roads(MapPalette colors) {
         'line-dasharray': [2, 2],
       },
     ),
-    road('street-edge', _streets, colors.roadEdge, {13: 1, 16: 8, 19: 30},
-        minZoom: 13),
-    road('main-edge', _mainRoads, colors.roadEdge, {9: 1, 13: 4.5, 19: 40},
-        minZoom: 9),
-    road('highway-edge', _highways, colors.highwayEdge, {6: 1, 13: 6.5, 19: 48},
-        minZoom: 6),
-    road('street', _streets, colors.road, {13: 0.5, 16: 6.5, 19: 28},
-        minZoom: 13),
-    road('main', _mainRoads, colors.road, {9: 0.6, 13: 3.2, 19: 37},
-        minZoom: 9),
-    road('highway', _highways, colors.highway, {6: 0.6, 13: 5, 19: 45},
-        minZoom: 6),
+    road('street-edge', _streets, colors.roadEdge, {
+      13: 1,
+      16: 8,
+      19: 30,
+    }, minZoom: 13),
+    road('main-edge', _mainRoads, colors.roadEdge, {
+      9: 1,
+      13: 4.5,
+      19: 40,
+    }, minZoom: 9),
+    road('highway-edge', _highways, colors.highwayEdge, {
+      6: 1,
+      13: 6.5,
+      19: 48,
+    }, minZoom: 6),
+    road('street', _streets, colors.road, {
+      13: 0.5,
+      16: 6.5,
+      19: 28,
+    }, minZoom: 13),
+    road('main', _mainRoads, colors.road, {
+      9: 0.6,
+      13: 3.2,
+      19: 37,
+    }, minZoom: 9),
+    road('highway', _highways, colors.highway, {
+      6: 0.6,
+      13: 5,
+      19: 45,
+    }, minZoom: 6),
     _layer(
       'rail',
       'line',
@@ -314,27 +329,26 @@ List<Map<String, Object>> _labels(MapPalette colors) {
     List<String> font = _regular,
     required Object size,
     Map<String, Object> layout = const {},
-  }) =>
-      _layer(
-        id,
-        'symbol',
-        data,
-        filter: filter,
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        layout: {
-          'text-field': _name,
-          'text-font': font,
-          'text-size': size,
-          'text-max-width': 8,
-          ...layout,
-        },
-        paint: {
-          'text-color': _css(color),
-          'text-halo-color': _css(colors.halo),
-          'text-halo-width': 1.4,
-        },
-      );
+  }) => _layer(
+    id,
+    'symbol',
+    data,
+    filter: filter,
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    layout: {
+      'text-field': _name,
+      'text-font': font,
+      'text-size': size,
+      'text-max-width': 8,
+      ...layout,
+    },
+    paint: {
+      'text-color': _css(color),
+      'text-halo-color': _css(colors.halo),
+      'text-halo-width': 1.4,
+    },
+  );
 
   Map<String, Object> place(
     String id,
@@ -344,24 +358,23 @@ List<Map<String, Object>> _labels(MapPalette colors) {
     double? maxZoom,
     List<String> font = _regular,
     required Object size,
-  }) =>
-      label(
-        id,
-        'place',
-        color,
-        filter: _classIn(classes),
-        minZoom: minZoom,
-        maxZoom: maxZoom,
-        font: font,
-        size: size,
-        layout: {
-          'symbol-sort-key': [
-            'coalesce',
-            ['get', 'rank'],
-            99,
-          ],
-        },
-      );
+  }) => label(
+    id,
+    'place',
+    color,
+    filter: _classIn(classes),
+    minZoom: minZoom,
+    maxZoom: maxZoom,
+    font: font,
+    size: size,
+    layout: {
+      'symbol-sort-key': [
+        'coalesce',
+        ['get', 'rank'],
+        99,
+      ],
+    },
+  );
 
   /// A dot with a name, for places such as schools and hospitals.
   List<Map<String, Object>> pointsOfInterest(
@@ -369,34 +382,33 @@ List<Map<String, Object>> _labels(MapPalette colors) {
     Color color,
     Object filter, {
     required double minZoom,
-  }) =>
-      [
-        _layer(
-          '$id-dot',
-          'circle',
-          'poi',
-          filter: filter,
-          minZoom: minZoom,
-          paint: {
-            'circle-color': _css(color),
-            'circle-radius': 3.5,
-            'circle-stroke-color': _css(colors.halo),
-            'circle-stroke-width': 1.5,
-          },
-        ),
-        label(
-          '$id-name',
-          'poi',
-          color,
-          filter: filter,
-          minZoom: minZoom,
-          size: 11.5,
-          layout: {
-            'text-anchor': 'top',
-            'text-offset': [0, 0.6],
-          },
-        ),
-      ];
+  }) => [
+    _layer(
+      '$id-dot',
+      'circle',
+      'poi',
+      filter: filter,
+      minZoom: minZoom,
+      paint: {
+        'circle-color': _css(color),
+        'circle-radius': 3.5,
+        'circle-stroke-color': _css(colors.halo),
+        'circle-stroke-width': 1.5,
+      },
+    ),
+    label(
+      '$id-name',
+      'poi',
+      color,
+      filter: filter,
+      minZoom: minZoom,
+      size: 11.5,
+      layout: {
+        'text-anchor': 'top',
+        'text-offset': [0, 0.6],
+      },
+    ),
+  ];
 
   const nature = ['park', 'golf', 'cemetery'];
   const health = ['hospital'];
@@ -412,18 +424,18 @@ List<Map<String, Object>> _labels(MapPalette colors) {
     'post',
   ];
   List<Object> important(List<String> classes, int rank) => [
-        'all',
-        _classIn(classes),
-        [
-          '<=',
-          [
-            'coalesce',
-            ['get', 'rank'],
-            99,
-          ],
-          rank,
-        ],
-      ];
+    'all',
+    _classIn(classes),
+    [
+      '<=',
+      [
+        'coalesce',
+        ['get', 'rank'],
+        99,
+      ],
+      rank,
+    ],
+  ];
 
   return [
     label('water-name', 'water_name', colors.waterLabel, size: 13),

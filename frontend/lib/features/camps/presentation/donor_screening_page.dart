@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/medical/medical_policy.dart';
@@ -44,14 +44,14 @@ class _DonorScreeningPageState extends State<DonorScreeningPage> {
 
   Future<ScreeningOutcome> _send({required bool reviewConfirmed}) =>
       context.read<CampRepository>().screen(
-            widget.camp,
-            widget.applicant,
-            answers: _answers,
-            vesAutonomous: _vesAutonomous.text,
-            bdcSource: _bdcSource.text,
-            reference: _reference.text,
-            reviewConfirmed: reviewConfirmed,
-          );
+        widget.camp,
+        widget.applicant,
+        answers: _answers,
+        vesAutonomous: _vesAutonomous.text,
+        bdcSource: _bdcSource.text,
+        reference: _reference.text,
+        reviewConfirmed: reviewConfirmed,
+      );
 
   Future<void> _submit() async {
     var outcome = await _send(reviewConfirmed: false);
@@ -60,7 +60,8 @@ class _DonorScreeningPageState extends State<DonorScreeningPage> {
       final confirmed = await confirm(
         context,
         title: 'Medical review needed',
-        message: 'The donor has diabetes or was vaccinated recently. Has a '
+        message:
+            'The donor has diabetes or was vaccinated recently. Has a '
             'medical professional confirmed that they can donate?',
         action: 'Yes, accept',
       );
@@ -81,53 +82,54 @@ class _DonorScreeningPageState extends State<DonorScreeningPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.applicant.name)),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final question in ScreeningQuestion.values)
-                _YesNoQuestion(
-                  text: question.text,
-                  value: _answers[question],
-                  onChanged: (value) =>
-                      setState(() => _answers[question] = value),
-                ),
-              TextField(
-                controller: _vesAutonomous,
-                decoration: const InputDecoration(
-                  labelText: 'VES autonomous (optional)',
-                ),
-              ),
-              fieldGap,
-              TextField(
-                controller: _bdcSource,
-                decoration:
-                    const InputDecoration(labelText: 'BDC source (optional)'),
-              ),
-              fieldGap,
-              TextField(
-                controller: _reference,
-                decoration:
-                    const InputDecoration(labelText: 'Reference (optional)'),
-              ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: _verified,
-                onChanged: (value) => setState(() => _verified = value!),
-                title: const Text('I checked these answers with the donor'),
-              ),
-              fieldGap,
-              ActionButton(
-                label: 'Submit screening',
-                onPressed: _complete ? _submit : null,
-              ),
-            ],
+    appBar: AppBar(title: Text(widget.applicant.name)),
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final question in ScreeningQuestion.values)
+            _YesNoQuestion(
+              text: question.text,
+              value: _answers[question],
+              onChanged: (value) => setState(() => _answers[question] = value),
+            ),
+          TextField(
+            controller: _vesAutonomous,
+            decoration: const InputDecoration(
+              labelText: 'VES autonomous (optional)',
+            ),
           ),
-        ),
-      );
+          fieldGap,
+          TextField(
+            controller: _bdcSource,
+            decoration: const InputDecoration(
+              labelText: 'BDC source (optional)',
+            ),
+          ),
+          fieldGap,
+          TextField(
+            controller: _reference,
+            decoration: const InputDecoration(
+              labelText: 'Reference (optional)',
+            ),
+          ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _verified,
+            onChanged: (value) => setState(() => _verified = value!),
+            title: const Text('I checked these answers with the donor'),
+          ),
+          fieldGap,
+          ActionButton(
+            label: 'Submit screening',
+            onPressed: _complete ? _submit : null,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _YesNoQuestion extends StatelessWidget {
@@ -143,24 +145,24 @@ class _YesNoQuestion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            SegmentedButton<bool>(
-              emptySelectionAllowed: true,
-              segments: const [
-                ButtonSegment(value: true, label: Text('Yes')),
-                ButtonSegment(value: false, label: Text('No')),
-              ],
-              selected: {if (value != null) value!},
-              onSelectionChanged: (selection) {
-                if (selection.isNotEmpty) onChanged(selection.first);
-              },
-            ),
+    padding: const EdgeInsets.only(bottom: 20),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        SegmentedButton<bool>(
+          emptySelectionAllowed: true,
+          segments: const [
+            ButtonSegment(value: true, label: Text('Yes')),
+            ButtonSegment(value: false, label: Text('No')),
           ],
+          selected: {?value},
+          onSelectionChanged: (selection) {
+            if (selection.isNotEmpty) onChanged(selection.first);
+          },
         ),
-      );
+      ],
+    ),
+  );
 }

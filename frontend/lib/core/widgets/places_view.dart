@@ -1,5 +1,5 @@
 import 'package:app_map/app_map.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/session/session.dart';
@@ -31,49 +31,48 @@ class PlacesView<T> extends StatelessWidget {
 
   /// [distance] is null when it is unknown.
   final Widget Function(BuildContext context, T place, String? distance)
-      cardBuilder;
+  cardBuilder;
   final String emptyMessage;
   final bool Function(T place)? where;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
-        valueListenable: context.read<Session>().position,
-        builder: (context, position, _) {
-          Widget card(BuildContext context, T place) => cardBuilder(
-                context,
+    valueListenable: context.read<Session>().position,
+    builder: (context, position, _) {
+      Widget card(BuildContext context, T place) => cardBuilder(
+        context,
+        place,
+        distanceLabel(position.data, locationOf(place)),
+      );
+      if (!showMap) {
+        return SharedListView<T>(
+          value: places,
+          where: where,
+          emptyMessage: emptyMessage,
+          itemBuilder: card,
+        );
+      }
+      return SharedView<List<T>>(
+        value: places,
+        builder: (context, all) {
+          final shown = [
+            for (final place in all)
+              if (locationOf(place) != null && (where == null || where!(place)))
                 place,
-                distanceLabel(position.data, locationOf(place)),
-              );
-          if (!showMap) {
-            return SharedListView<T>(
-              value: places,
-              where: where,
-              emptyMessage: emptyMessage,
-              itemBuilder: card,
-            );
-          }
-          return SharedView<List<T>>(
-            value: places,
-            builder: (context, all) {
-              final shown = [
-                for (final place in all)
-                  if (locationOf(place) != null &&
-                      (where == null || where!(place)))
-                    place,
-              ];
-              if (shown.isEmpty) return CenteredMessage(emptyMessage);
-              return PlacesMap<T>(
-                places: shown,
-                idOf: idOf,
-                pointOf: (place) => locationOf(place)!.toMapPoint(),
-                icon: icon,
-                cardBuilder: card,
-                myPosition: position.data?.toMapPoint(),
-              );
-            },
+          ];
+          if (shown.isEmpty) return CenteredMessage(emptyMessage);
+          return PlacesMap<T>(
+            places: shown,
+            idOf: idOf,
+            pointOf: (place) => locationOf(place)!.toMapPoint(),
+            icon: icon,
+            cardBuilder: card,
+            myPosition: position.data?.toMapPoint(),
           );
         },
       );
+    },
+  );
 }
 
 /// App bar button that switches a [PlacesView].
@@ -85,8 +84,8 @@ class MapSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: showMap ? 'Show list' : 'Show map',
-        icon: Icon(showMap ? Icons.list : Icons.map_outlined),
-        onPressed: () => onChanged(!showMap),
-      );
+    tooltip: showMap ? 'Show list' : 'Show map',
+    icon: Icon(showMap ? Icons.list : Icons.map_outlined),
+    onPressed: () => onChanged(!showMap),
+  );
 }

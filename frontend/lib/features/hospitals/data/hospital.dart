@@ -5,10 +5,8 @@ enum HospitalStatus {
   approved,
   rejected;
 
-  static HospitalStatus parse(Object? value) => values.firstWhere(
-        (item) => item.name == value,
-        orElse: () => pending,
-      );
+  static HospitalStatus parse(Object? value) =>
+      values.firstWhere((item) => item.name == value, orElse: () => pending);
 }
 
 class Hospital {
@@ -22,13 +20,13 @@ class Hospital {
   });
 
   factory Hospital.fromMap(String id, Map<String, dynamic> data) => Hospital(
-        id: id,
-        name: data['name'] as String? ?? '',
-        email: data['email'] as String? ?? '',
-        address: data['address'] as String? ?? '',
-        location: GeoLocation.fromFirestore(data['location']),
-        status: HospitalStatus.parse(data['status']),
-      );
+    id: id,
+    name: data['name'] as String? ?? '',
+    email: data['email'] as String? ?? '',
+    address: data['address'] as String? ?? '',
+    location: GeoLocation.fromFirestore(data['location']),
+    status: HospitalStatus.parse(data['status']),
+  );
 
   final String id;
   final String name;

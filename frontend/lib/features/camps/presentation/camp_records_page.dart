@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/state/shared_value.dart';
@@ -21,8 +21,9 @@ class CampRecordsPage extends StatefulWidget {
 
 class _CampRecordsPageState extends State<CampRecordsPage> {
   late final _repository = context.read<CampRepository>();
-  late final _applicants =
-      SharedValue.live(() => _repository.watchApplicants(widget.camp));
+  late final _applicants = SharedValue.live(
+    () => _repository.watchApplicants(widget.camp),
+  );
   String _query = '';
 
   @override
@@ -36,47 +37,44 @@ class _CampRecordsPageState extends State<CampRecordsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.camp.name)),
-        body: Column(
-          children: [
-            SearchField(
-              hint: 'Search by name, email or blood group',
-              onChanged: (value) => setState(() => _query = value),
-            ),
-            Expanded(
-              child: SharedListView<Applicant>(
-                value: _applicants,
-                where: (donor) => _hasDonated(donor) && donor.matches(_query),
-                emptyMessage: 'No donors recorded.',
-                itemBuilder: (context, donor) => InfoCard(
-                  title: donor.name,
-                  badge: donor.bloodGroup,
-                  lines: [
-                    InfoLine(Icons.mail, donor.email),
-                    InfoLine(Icons.phone, donor.phone),
-                    InfoLine(Icons.person, donor.gender),
-                    InfoLine(
-                      Icons.cake,
-                      'Born ${formatIsoDate(donor.birthDate)}',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: ValueListenableBuilder(
-                  valueListenable: _applicants,
-                  builder: (context, snapshot, _) => Text(
-                    'Total donors: '
-                    '${snapshot.data?.where(_hasDonated).length ?? '–'}',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ),
-          ],
+    appBar: AppBar(title: Text(widget.camp.name)),
+    body: Column(
+      children: [
+        SearchField(
+          hint: 'Search by name, email or blood group',
+          onChanged: (value) => setState(() => _query = value),
         ),
-      );
+        Expanded(
+          child: SharedListView<Applicant>(
+            value: _applicants,
+            where: (donor) => _hasDonated(donor) && donor.matches(_query),
+            emptyMessage: 'No donors recorded.',
+            itemBuilder: (context, donor) => InfoCard(
+              title: donor.name,
+              badge: donor.bloodGroup,
+              lines: [
+                InfoLine(Icons.mail, donor.email),
+                InfoLine.phone(donor.phone),
+                InfoLine(Icons.person, donor.gender),
+                InfoLine(Icons.cake, 'Born ${formatIsoDate(donor.birthDate)}'),
+              ],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: ValueListenableBuilder(
+              valueListenable: _applicants,
+              builder: (context, snapshot, _) => Text(
+                'Total donors: '
+                '${snapshot.data?.where(_hasDonated).length ?? '–'}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

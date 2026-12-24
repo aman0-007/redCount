@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -9,6 +9,7 @@ import '../../hospitals/data/hospital.dart';
 import '../../session/session.dart';
 import 'all_donors_page.dart';
 import 'all_hospitals_page.dart';
+import 'reports_page.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -26,7 +27,12 @@ class DashboardPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Admin'),
         actions: [
-          RefreshButton(onRefresh: session.donorCount.refresh),
+          RefreshButton(
+            onRefresh: () => Future.wait([
+              session.donorCount.refresh(),
+              session.reports.refresh(),
+            ]),
+          ),
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
@@ -60,7 +66,8 @@ class DashboardPage extends StatelessWidget {
                 ValueListenableBuilder(
                   valueListenable: session.allHospitals,
                   builder: (context, snapshot, _) {
-                    final waiting = snapshot.data
+                    final waiting =
+                        snapshot.data
                             ?.where(
                               (item) => item.status == HospitalStatus.pending,
                             )
@@ -75,6 +82,22 @@ class DashboardPage extends StatelessWidget {
                           : 'See hospitals, camps and their donors',
                       highlight: waiting > 0,
                       onTap: () => open(const AllHospitalsPage()),
+                    );
+                  },
+                ),
+                ValueListenableBuilder(
+                  valueListenable: session.reports,
+                  builder: (context, snapshot, _) {
+                    final waiting = snapshot.data?.isNotEmpty ?? false;
+                    return _StatCard(
+                      icon: Icons.flag,
+                      label: 'Reports',
+                      count: _count(snapshot, snapshot.data?.length),
+                      hint: waiting
+                          ? 'Requests that need a look'
+                          : 'Reported requests and blocked users',
+                      highlight: waiting,
+                      onTap: () => open(const ReportsPage()),
                     );
                   },
                 ),
@@ -108,53 +131,49 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: AppColors.tint,
-                  foregroundColor: AppColors.primary,
-                  child: Icon(icon, size: 30),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        hint,
-                        style: TextStyle(
-                          color:
-                              highlight ? AppColors.warning : AppColors.muted,
-                          fontWeight: highlight ? FontWeight.bold : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  count,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.muted),
-              ],
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: AppColors.tint,
+              foregroundColor: AppColors.primary,
+              child: Icon(icon, size: 30),
             ),
-          ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    hint,
+                    style: TextStyle(
+                      color: highlight ? AppColors.warning : AppColors.muted,
+                      fontWeight: highlight ? FontWeight.bold : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              count,
+              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.muted),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

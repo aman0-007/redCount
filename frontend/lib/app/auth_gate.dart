@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/widgets/action_button.dart';
@@ -41,10 +41,12 @@ class _AccountGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.read<Session>();
     return ListenableBuilder(
-      listenable: Listenable.merge(
-        [session.isAdmin, session.donor, session.hospital],
-      ),
-      builder: (_, __) => _page(
+      listenable: Listenable.merge([
+        session.isAdmin,
+        session.donor,
+        session.hospital,
+      ]),
+      builder: (_, _) => _page(
         session.isAdmin.value,
         session.donor.value,
         session.hospital.value,
@@ -79,21 +81,21 @@ class _LoadFailedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Your account could not be loaded.'),
-                const SizedBox(height: 16),
-                ActionButton(
-                  label: 'Sign out',
-                  onPressed: context.read<AuthRepository>().signOut,
-                ),
-              ],
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Your account could not be loaded.'),
+            const SizedBox(height: 16),
+            ActionButton(
+              label: 'Sign out',
+              onPressed: context.read<AuthRepository>().signOut,
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

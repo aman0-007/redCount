@@ -9,10 +9,27 @@ import 'app_exception.dart';
 Future<void> firestoreWrite(
   FirebaseFirestore db,
   Future<void> Function(Transaction transaction) action,
-) =>
-    withUserMessages(
-      () => db.runTransaction(action, timeout: const Duration(seconds: 15)),
+) async {
+  // Firestore may replace an error thrown inside a transaction with its own,
+  // so ours is kept here.
+  AppException? refused;
+  try {
+    await withUserMessages(
+      () => db.runTransaction((transaction) async {
+        refused = null;
+        try {
+          await action(transaction);
+        } on AppException catch (error) {
+          refused = error;
+          rethrow;
+        }
+      }, timeout: const Duration(seconds: 15)),
     );
+  } catch (_) {
+    if (refused != null) throw refused!;
+    rethrow;
+  }
+}
 
 /// Turns Firestore errors into messages for the user.
 Future<T> withUserMessages<T>(Future<T> Function() action) async {

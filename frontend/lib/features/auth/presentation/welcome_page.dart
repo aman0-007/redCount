@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -42,8 +42,9 @@ class WelcomePage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
                   decoration: const BoxDecoration(
                     color: AppColors.background,
-                    borderRadius:
-                        BorderRadius.vertical(top: Radius.circular(28)),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(28),
+                    ),
                   ),
                   child: SafeArea(
                     top: false,

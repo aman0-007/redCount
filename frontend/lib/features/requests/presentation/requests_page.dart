@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'patient_card.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../auth/presentation/confirm_email.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/action_button.dart';
@@ -30,23 +33,39 @@ class RequestsPage extends StatelessWidget {
         appBar: AppBar(
           title: const Text('Blood requests'),
           bottom: const TabBar(
-            tabs: [Tab(text: 'Received'), Tab(text: 'My requests')],
+            tabs: [
+              Tab(text: 'Received'),
+              Tab(text: 'My requests'),
+            ],
           ),
         ),
         body: TabBarView(
           children: [
-            ValueListenableBuilder(
-              valueListenable: session.position,
-              builder: (context, position, _) => SharedListView<BloodRequest>(
-                value: session.openRequests,
-                where: (request) => request.requesterId != uid,
-                emptyMessage: 'No one needs blood right now.',
-                itemBuilder: (_, request) => _ReceivedRequestCard(
-                  request: request,
-                  accepted: request.acceptedBy.contains(uid),
-                  distance: distanceLabel(position.data, request.location),
-                ),
-              ),
+            ListenableBuilder(
+              listenable: Listenable.merge([
+                session.position,
+                session.responses,
+              ]),
+              builder: (context, _) {
+                final donated = {
+                  for (final response in session.responses.value.data ?? [])
+                    if (response.hasDonated) response.requestId,
+                };
+                return SharedListView<BloodRequest>(
+                  value: session.openRequests,
+                  where: (request) => request.requesterId != uid,
+                  emptyMessage: 'No one near you needs blood right now.',
+                  itemBuilder: (_, request) => _ReceivedRequestCard(
+                    request: request,
+                    accepted: request.acceptedBy.contains(uid),
+                    donated: donated.contains(request.id),
+                    distance: distanceLabel(
+                      session.position.value.data,
+                      request.location,
+                    ),
+                  ),
+                );
+              },
             ),
             SharedListView<BloodRequest>(
               value: session.myRequests,
@@ -61,35 +80,37 @@ class RequestsPage extends StatelessWidget {
 }
 
 List<InfoLine> _requestLines(BloodRequest request) => [
-      InfoLine(Icons.person, request.gender),
-      InfoLine(Icons.place, request.address),
-      InfoLine(
-        Icons.water_drop,
-        '${request.unitsReceived} of ${request.units} units received',
-      ),
-      InfoLine(
-        Icons.event,
-        'Needed by ${formatIsoDate(request.requiredBy)}',
-      ),
-    ];
+  InfoLine(
+    Icons.water_drop,
+    '${request.unitsReceived} of ${request.units} units received',
+  ),
+  InfoLine(Icons.event, 'Needed by ${formatIsoDate(request.requiredBy)}'),
+];
 
 class _ReceivedRequestCard extends StatelessWidget {
   const _ReceivedRequestCard({
     required this.request,
     required this.accepted,
+    required this.donated,
     required this.distance,
   });
 
   final BloodRequest request;
   final bool accepted;
+
+  /// The requester has confirmed this donor's donation.
+  final bool donated;
   final String? distance;
 
   Future<void> _accept(BuildContext context) async {
     final repository = context.read<RequestRepository>();
+    if (!await requireConfirmedEmail(context) || !context.mounted) return;
     final confirmed = await confirm(
       context,
       title: 'Accept this request?',
-      message: 'Your name and phone number will be shared with the requester.',
+      message:
+          'Your name and phone number will be shared with the requester, and '
+          'you will see how to reach them.',
       action: 'Accept',
     );
     if (!confirmed) return;
@@ -97,44 +118,84 @@ class _ReceivedRequestCard extends StatelessWidget {
     if (context.mounted) showMessage(context, 'Request accepted. Thank you!');
   }
 
-  Future<void> _showContact(BuildContext context) async {
-    final number =
-        await context.read<RequestRepository>().contactNumber(request.id);
-    if (!context.mounted) return;
-    await showDialog<void>(
+  Future<void> _withdraw(BuildContext context) async {
+    final repository = context.read<RequestRepository>();
+    final confirmed = await confirm(
+      context,
+      title: 'Withdraw from this request?',
+      message:
+          'The requester will no longer see you as a donor. If they expect '
+          'you, please call them first.',
+      action: 'Withdraw',
+    );
+    if (!confirmed) return;
+    await repository.withdraw(request.id);
+    if (context.mounted) showMessage(context, 'You have withdrawn');
+  }
+
+  Future<void> _report(BuildContext context) async {
+    final repository = context.read<RequestRepository>();
+    if (!await requireConfirmedEmail(context) || !context.mounted) return;
+    final reason = await showDialog<ReportReason>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(request.patientName),
-        content: SelectableText('Phone: $number\n\n${request.address}'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
+      builder: (context) => SimpleDialog(
+        title: const Text('What is wrong with this request?'),
+        children: [
+          for (final reason in ReportReason.values)
+            SimpleDialogOption(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              onPressed: () => Navigator.pop(context, reason),
+              child: Text(reason.label),
+            ),
         ],
       ),
     );
+    if (reason == null) return;
+    await repository.report(request, reason);
+    if (context.mounted) {
+      showMessage(context, 'Thank you. An admin will look at it.');
+    }
   }
 
   @override
-  Widget build(BuildContext context) => InfoCard(
-        title: request.patientName,
+  Widget build(BuildContext context) {
+    final actions = [
+      if (donated)
+        const Text(
+          'You donated for this request. Thank you!',
+          style: TextStyle(
+            color: AppColors.success,
+            fontWeight: FontWeight.bold,
+          ),
+        )
+      else if (accepted)
+        ActionButton(
+          label: 'Withdraw',
+          outlined: true,
+          onPressed: () => _withdraw(context),
+        )
+      else
+        ActionButton(label: 'Accept', onPressed: () => _accept(context)),
+      ActionLink(
+        label: 'Report this request',
+        onPressed: () => _report(context),
+      ),
+    ];
+    if (!accepted) {
+      return InfoCard(
+        title: 'Blood needed',
         badge: request.bloodGroup,
-        lines: [
-          ..._requestLines(request),
-          InfoLine(Icons.near_me, distance),
-        ],
-        actions: [
-          if (accepted)
-            ActionButton(
-              label: 'Accepted: show contact',
-              outlined: true,
-              onPressed: () => _showContact(context),
-            )
-          else
-            ActionButton(label: 'Accept', onPressed: () => _accept(context)),
-        ],
+        lines: [..._requestLines(request), InfoLine(Icons.near_me, distance)],
+        actions: actions,
       );
+    }
+    return PatientCard(
+      request: request,
+      showContact: true,
+      lines: [..._requestLines(request), InfoLine(Icons.near_me, distance)],
+      actions: actions,
+    );
+  }
 }
 
 class _MyRequestCard extends StatelessWidget {
@@ -156,19 +217,16 @@ class _MyRequestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accepted = request.acceptedBy.length;
-    return InfoCard(
-      title: request.patientName,
-      badge: request.bloodGroup,
+    return PatientCard(
+      request: request,
       lines: [
         ..._requestLines(request),
-        InfoLine(
-            Icons.info,
-            switch (request.status) {
-              RequestStatus.fulfilled => 'Fulfilled',
-              RequestStatus.cancelled => 'Cancelled',
-              RequestStatus.open when accepted == 0 => 'Waiting for donors',
-              RequestStatus.open => 'Accepted by $accepted donor(s)',
-            }),
+        InfoLine(Icons.info, switch (request.status) {
+          RequestStatus.fulfilled => 'Fulfilled',
+          RequestStatus.cancelled => 'Cancelled',
+          RequestStatus.open when accepted == 0 => 'Waiting for donors',
+          RequestStatus.open => 'Accepted by $accepted donor(s)',
+        }),
       ],
       actions: [
         if (accepted > 0)

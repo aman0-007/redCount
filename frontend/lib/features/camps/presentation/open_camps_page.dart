@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../auth/presentation/confirm_email.dart';
+import '../../auth/data/auth_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/action_button.dart';
@@ -24,6 +26,7 @@ class _OpenCampsPageState extends State<OpenCampsPage> {
 
   Future<void> _apply(Camp camp) async {
     final repository = context.read<CampRepository>();
+    if (!await requireConfirmedEmail(context) || !mounted) return;
     final confirmed = await confirm(
       context,
       title: 'Donate at this camp?',
@@ -33,6 +36,20 @@ class _OpenCampsPageState extends State<OpenCampsPage> {
     if (!confirmed) return;
     await repository.apply(camp);
     if (mounted) showMessage(context, 'You have applied to ${camp.name}');
+  }
+
+  Future<void> _cancel(Camp camp) async {
+    final repository = context.read<CampRepository>();
+    final uid = context.read<AuthRepository>().userId;
+    final confirmed = await confirm(
+      context,
+      title: 'Cancel your application?',
+      message: '${camp.hospitalName} will no longer expect you.',
+      action: 'Cancel application',
+    );
+    if (!confirmed) return;
+    await repository.cancelApplication(camp, uid);
+    if (mounted) showMessage(context, 'Application cancelled');
   }
 
   @override
@@ -58,9 +75,9 @@ class _OpenCampsPageState extends State<OpenCampsPage> {
           icon: Icons.water_drop,
           emptyMessage: 'No donation camps right now.',
           cardBuilder: (context, camp, distance) {
-            final applied = applications.data
-                    ?.any((application) => application.campPath == camp.path) ??
-                false;
+            final application = applications.data
+                ?.where((application) => application.campPath == camp.path)
+                .firstOrNull;
             return InfoCard(
               title: camp.name,
               badge: camp.hasStarted ? 'Live' : null,
@@ -74,16 +91,26 @@ class _OpenCampsPageState extends State<OpenCampsPage> {
                       : '${camp.address}, near ${camp.landmark}',
                 ),
                 InfoLine(Icons.event, formatDateTime(camp.startsAt)),
-                InfoLine(Icons.phone, camp.contact),
+                InfoLine.phone(camp.contact),
                 InfoLine(Icons.near_me, distance),
               ],
               actions: [
-                ActionButton(
-                  label: applied ? 'Applied' : 'Apply',
-                  onPressed: applied || !applications.hasData
-                      ? null
-                      : () => _apply(camp),
-                ),
+                switch (application?.status) {
+                  null => ActionButton(
+                    label: 'Apply',
+                    onPressed: applications.hasData ? () => _apply(camp) : null,
+                  ),
+                  ApplicantStatus.pending => ActionButton(
+                    label: 'Applied: cancel',
+                    outlined: true,
+                    onPressed: () => _cancel(camp),
+                  ),
+                  ApplicantStatus.accepted ||
+                  ApplicantStatus.rejected => const ActionButton(
+                    label: 'Screening done',
+                    onPressed: null,
+                  ),
+                },
               ],
             );
           },

@@ -10,19 +10,15 @@ import 'package:flutter/widgets.dart';
 class SharedValue<T> extends ChangeNotifier
     implements ValueListenable<AsyncSnapshot<T>> {
   /// Stays up to date by itself: the server only sends what has changed.
-  SharedValue.live(this._open)
-      : _maxAge = null,
-        _keep = null;
+  SharedValue.live(this._open) : _maxAge = null, _keep = null;
 
-  /// Loads once. Loads again after [maxAge], after [refresh], or when [keep]
+  /// Loads once. Loads again after [_maxAge], after [refresh], or when [_keep]
   /// says that the result is not worth keeping.
   SharedValue.cached(
     Future<T> Function() load, {
-    required Duration maxAge,
-    bool Function(T data)? keep,
-  })  : _open = (() => Stream.fromFuture(load())),
-        _maxAge = maxAge,
-        _keep = keep;
+    required Duration this._maxAge,
+    this._keep,
+  }) : _open = (() => Stream.fromFuture(load()));
 
   final Stream<T> Function() _open;
   final Duration? _maxAge;

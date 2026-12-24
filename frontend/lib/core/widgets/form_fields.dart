@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils/blood_groups.dart';
 import '../utils/dates.dart';
@@ -28,20 +28,20 @@ class _PasswordFieldState extends State<PasswordField> {
 
   @override
   Widget build(BuildContext context) => TextFormField(
-        controller: widget.controller,
-        obscureText: _hidden,
-        validator: widget.validator,
-        decoration: InputDecoration(
-          labelText: widget.label,
-          errorMaxLines: 3,
-          prefixIcon: const Icon(Icons.lock_outline),
-          suffixIcon: IconButton(
-            tooltip: _hidden ? 'Show password' : 'Hide password',
-            icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
-            onPressed: () => setState(() => _hidden = !_hidden),
-          ),
-        ),
-      );
+    controller: widget.controller,
+    obscureText: _hidden,
+    validator: widget.validator,
+    decoration: InputDecoration(
+      labelText: widget.label,
+      errorMaxLines: 3,
+      prefixIcon: const Icon(Icons.lock_outline),
+      suffixIcon: IconButton(
+        tooltip: _hidden ? 'Show password' : 'Hide password',
+        icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
+        onPressed: () => setState(() => _hidden = !_hidden),
+      ),
+    ),
+  );
 }
 
 class PhoneField extends StatelessWidget {
@@ -56,14 +56,14 @@ class PhoneField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TextFormField(
-        controller: controller,
-        keyboardType: TextInputType.phone,
-        validator: validatePhone,
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: const Icon(Icons.phone_outlined),
-        ),
-      );
+    controller: controller,
+    keyboardType: TextInputType.phone,
+    validator: validatePhone,
+    decoration: InputDecoration(
+      labelText: label,
+      prefixIcon: const Icon(Icons.phone_outlined),
+    ),
+  );
 }
 
 class ChoiceField extends StatelessWidget {
@@ -75,12 +75,12 @@ class ChoiceField extends StatelessWidget {
   });
 
   const ChoiceField.gender({super.key, required this.onChanged})
-      : label = 'Gender',
-        options = genders;
+    : label = 'Gender',
+      options = genders;
 
   const ChoiceField.bloodGroup({super.key, required this.onChanged})
-      : label = 'Blood group',
-        options = bloodGroups;
+    : label = 'Blood group',
+      options = bloodGroups;
 
   final String label;
   final List<String> options;
@@ -88,14 +88,14 @@ class ChoiceField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
-        decoration: InputDecoration(labelText: label),
-        items: [
-          for (final option in options)
-            DropdownMenuItem(value: option, child: Text(option)),
-        ],
-        validator: requiredText,
-        onChanged: onChanged,
-      );
+    decoration: InputDecoration(labelText: label),
+    items: [
+      for (final option in options)
+        DropdownMenuItem(value: option, child: Text(option)),
+    ],
+    validator: requiredText,
+    onChanged: onChanged,
+  );
 }
 
 class DateField extends StatelessWidget {
@@ -110,10 +110,10 @@ class DateField extends StatelessWidget {
 
   /// A birth date. The picker opens on an adult's year of birth.
   DateField.birthDate({super.key, required this.onChanged})
-      : label = 'Date of birth',
-        firstDate = DateTime(1900),
-        lastDate = DateTime.now(),
-        initialPickerDate = DateTime(DateTime.now().year - 20);
+    : label = 'Date of birth',
+      firstDate = DateTime(1900),
+      lastDate = DateTime.now(),
+      initialPickerDate = DateTime(DateTime.now().year - 20);
 
   final String label;
   final DateTime firstDate;
@@ -123,28 +123,28 @@ class DateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FormField<DateTime>(
-        validator: (value) => value == null ? 'Required' : null,
-        builder: (field) => InkWell(
-          onTap: () async {
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: field.value ?? initialPickerDate ?? firstDate,
-              firstDate: firstDate,
-              lastDate: lastDate,
-            );
-            if (picked == null) return;
-            field.didChange(picked);
-            onChanged(picked);
-          },
-          child: InputDecorator(
-            isEmpty: field.value == null,
-            decoration: InputDecoration(
-              labelText: label,
-              errorText: field.errorText,
-              suffixIcon: const Icon(Icons.calendar_today),
-            ),
-            child: field.value == null ? null : Text(formatDate(field.value!)),
-          ),
+    validator: (value) => value == null ? 'Required' : null,
+    builder: (field) => InkWell(
+      onTap: () async {
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: field.value ?? initialPickerDate ?? firstDate,
+          firstDate: firstDate,
+          lastDate: lastDate,
+        );
+        if (picked == null) return;
+        field.didChange(picked);
+        onChanged(picked);
+      },
+      child: InputDecorator(
+        isEmpty: field.value == null,
+        decoration: InputDecoration(
+          labelText: label,
+          errorText: field.errorText,
+          suffixIcon: const Icon(Icons.calendar_today),
         ),
-      );
+        child: field.value == null ? null : Text(formatDate(field.value!)),
+      ),
+    ),
+  );
 }

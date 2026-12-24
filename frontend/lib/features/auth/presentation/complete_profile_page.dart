@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../data/auth_repository.dart';
+import '../../account/presentation/account_page.dart';
 import 'account_type.dart';
 import 'auth_layout.dart';
 import 'donor_profile_form.dart';
@@ -13,22 +13,16 @@ class CompleteProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AuthLayout(
-        title: 'Complete your profile',
-        subtitle: 'Step 2 of 2',
-        actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: context.read<AuthRepository>().signOut,
-          ),
-        ],
-        children: [
-          const AccountTypeSelector(),
-          const SizedBox(height: 24),
-          switch (context.watch<AccountTypeChoice>().value) {
-            AccountType.donor => const DonorProfileForm(),
-            AccountType.hospital => const HospitalProfileForm(),
-          },
-        ],
-      );
+    title: 'Complete your profile',
+    subtitle: 'Step 2 of 2',
+    actions: [const AccountButton()],
+    children: [
+      const AccountTypeSelector(),
+      const SizedBox(height: 24),
+      switch (context.watch<AccountTypeChoice>().value) {
+        AccountType.donor => const DonorProfileForm(),
+        AccountType.hospital => const HospitalProfileForm(),
+      },
+    ],
+  );
 }

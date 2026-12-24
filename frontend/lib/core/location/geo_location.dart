@@ -12,6 +12,12 @@ class GeoLocation {
   final double latitude;
   final double longitude;
 
+  /// Two decimals is about one kilometre: enough to sort by, not to locate.
+  GeoLocation get approximate {
+    double round(double degrees) => (degrees * 100).round() / 100;
+    return GeoLocation(round(latitude), round(longitude));
+  }
+
   GeoPoint toFirestore() => GeoPoint(latitude, longitude);
 
   MapPoint toMapPoint() => MapPoint(latitude, longitude);
@@ -22,7 +28,8 @@ class GeoLocation {
     double radians(double degrees) => degrees * pi / 180;
     final dLat = radians(other.latitude - latitude);
     final dLon = radians(other.longitude - longitude);
-    final a = pow(sin(dLat / 2), 2) +
+    final a =
+        pow(sin(dLat / 2), 2) +
         cos(radians(latitude)) *
             cos(radians(other.latitude)) *
             pow(sin(dLon / 2), 2);
@@ -33,7 +40,7 @@ class GeoLocation {
 /// "About 3.2 km away", or null when either place is unknown.
 String? distanceLabel(GeoLocation? from, GeoLocation? to) =>
     from == null || to == null
-        ? null
-        : from.distanceKmTo(to) < 1
-            ? 'Less than 1 km away'
-            : 'About ${from.distanceKmTo(to).toStringAsFixed(1)} km away';
+    ? null
+    : from.distanceKmTo(to) < 1
+    ? 'Less than 1 km away'
+    : 'About ${from.distanceKmTo(to).toStringAsFixed(1)} km away';

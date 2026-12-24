@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/backend/app_exception.dart';
@@ -25,8 +25,9 @@ class CampApplicantsPage extends StatefulWidget {
 
 class _CampApplicantsPageState extends State<CampApplicantsPage> {
   late final _repository = context.read<CampRepository>();
-  late final _applicants =
-      SharedValue.live(() => _repository.watchApplicants(widget.camp));
+  late final _applicants = SharedValue.live(
+    () => _repository.watchApplicants(widget.camp),
+  );
   String _query = '';
 
   @override
@@ -56,54 +57,50 @@ class _CampApplicantsPageState extends State<CampApplicantsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text(widget.camp.name),
-          actions: [
-            TextButton(
-              onPressed: _close,
-              style: TextButton.styleFrom(foregroundColor: Colors.white),
-              child: const Text('Close camp'),
-            ),
-          ],
+    appBar: AppBar(
+      title: Text(widget.camp.name),
+      actions: [
+        TextButton(
+          onPressed: _close,
+          style: TextButton.styleFrom(foregroundColor: Colors.white),
+          child: const Text('Close camp'),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          icon: const Icon(Icons.person_add),
-          label: const Text('Walk-in donor'),
-          onPressed: () => _open(WalkInDonorPage(camp: widget.camp)),
+      ],
+    ),
+    floatingActionButton: FloatingActionButton.extended(
+      icon: const Icon(Icons.person_add),
+      label: const Text('Walk-in donor'),
+      onPressed: () => _open(WalkInDonorPage(camp: widget.camp)),
+    ),
+    body: Column(
+      children: [
+        SearchField(
+          hint: 'Search by name, email or blood group',
+          onChanged: (value) => setState(() => _query = value),
         ),
-        body: Column(
-          children: [
-            SearchField(
-              hint: 'Search by name, email or blood group',
-              onChanged: (value) => setState(() => _query = value),
-            ),
-            Expanded(
-              child: SharedListView<Applicant>(
-                value: _applicants,
-                where: (item) =>
-                    item.status == ApplicantStatus.pending &&
-                    item.matches(_query),
-                emptyMessage: 'No donors waiting.',
-                itemBuilder: (context, applicant) => InfoCard(
-                  title: applicant.name,
-                  badge: applicant.bloodGroup,
-                  lines: [
-                    InfoLine(
-                      Icons.cake,
-                      'Born ${formatIsoDate(applicant.birthDate)}',
-                    ),
-                    InfoLine(Icons.phone, applicant.phone),
-                  ],
-                  onTap: () => _open(
-                    DonorScreeningPage(
-                      camp: widget.camp,
-                      applicant: applicant,
-                    ),
-                  ),
+        Expanded(
+          child: SharedListView<Applicant>(
+            value: _applicants,
+            where: (item) =>
+                item.status == ApplicantStatus.pending && item.matches(_query),
+            emptyMessage: 'No donors waiting.',
+            itemBuilder: (context, applicant) => InfoCard(
+              title: applicant.name,
+              badge: applicant.bloodGroup,
+              lines: [
+                InfoLine(
+                  Icons.cake,
+                  'Born ${formatIsoDate(applicant.birthDate)}',
                 ),
+                InfoLine.phone(applicant.phone),
+              ],
+              onTap: () => _open(
+                DonorScreeningPage(camp: widget.camp, applicant: applicant),
               ),
             ),
-          ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }

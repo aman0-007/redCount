@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
 import 'map_point.dart';
@@ -15,14 +15,12 @@ class AppMapController {
 
   /// The middle of the map, or null before the map is ready.
   MapPoint? get center => switch (_map?.cameraPosition?.target) {
-        null => null,
-        final target => MapPoint(target.latitude, target.longitude),
-      };
+    null => null,
+    final target => MapPoint(target.latitude, target.longitude),
+  };
 
   Future<void> moveTo(MapPoint point, {double zoom = 15}) async =>
-      _map?.animateCamera(
-        CameraUpdate.newLatLngZoom(_toLatLng(point), zoom),
-      );
+      _map?.animateCamera(CameraUpdate.newLatLngZoom(_toLatLng(point), zoom));
 
   /// Shows all [points] at once.
   Future<void> show(List<MapPoint> points) async {
@@ -225,7 +223,7 @@ class _AppMapState extends State<AppMap> {
   }
 
   static String _pinName(MapMarker marker) =>
-      'pin-${marker.icon.codePoint}-${marker.color.value}';
+      'pin-${marker.icon.codePoint}-${marker.color.toARGB32()}';
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +249,7 @@ class _AppMapState extends State<AppMap> {
           },
           onMapCreated: _onCreated,
           onStyleLoadedCallback: _onStyleLoaded,
-          onMapClick: (_, __) => widget.onMapTap?.call(),
+          onMapClick: (_, _) => widget.onMapTap?.call(),
         ),
         const Positioned(left: 6, bottom: 4, child: _Credit()),
       ],
@@ -265,20 +263,20 @@ class _Credit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Color(0xB3FFFFFF),
-            borderRadius: BorderRadius.all(Radius.circular(6)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            child: Text(
-              'OpenFreeMap © OpenMapTiles, data from OpenStreetMap',
-              style: TextStyle(fontSize: 9, color: Color(0xFF5F6368)),
-            ),
-          ),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Color(0xB3FFFFFF),
+        borderRadius: BorderRadius.all(Radius.circular(6)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          'OpenFreeMap © OpenMapTiles, data from OpenStreetMap',
+          style: TextStyle(fontSize: 9, color: Color(0xFF5F6368)),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 LatLng _toLatLng(MapPoint point) => LatLng(point.latitude, point.longitude);

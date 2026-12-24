@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/backend/app_exception.dart';
 import '../../../core/backend/firestore_write.dart';
 import '../../../core/location/geo_location.dart';
+import '../../../core/location/near_query.dart';
 import '../../../core/medical/medical_policy.dart';
 import '../../../core/utils/dates.dart';
 import '../../auth/data/auth_repository.dart';
@@ -14,7 +15,8 @@ class DonorRepository {
   /// The security rules refuse directory searches larger than this.
   static const _searchLimit = 100;
   static const searchRadiusKm = 50.0;
-  static const _kmPerDegreeLatitude = 111.0;
+  static const _searchSteps = [5.0, 15.0, searchRadiusKm];
+  static const _enoughDonors = 20;
 
   final FirebaseFirestore _db;
   final AuthRepository _auth;
@@ -30,45 +32,50 @@ class DonorRepository {
     required String bloodGroup,
     required GeoLocation location,
     required String address,
-  }) =>
-      firestoreWrite(_db, (transaction) async {
-        final donor = Donor(
-          id: _auth.userId,
-          name: name.trim(),
-          email: _auth.email,
-          phone: phone.trim(),
-          birthDate: toIsoDate(birthDate),
-          gender: gender,
-          bloodGroup: bloodGroup,
-          address: address.trim(),
-          location: location,
-          eligibility: Eligibility.pending,
-        );
-        transaction.set(_donor(donor.id), {
-          'name': donor.name,
-          'email': donor.email,
-          'phone': donor.phone,
-          'birthDate': donor.birthDate,
-          'gender': donor.gender,
-          'bloodGroup': donor.bloodGroup,
-          'address': donor.address,
-          'location': location.toFirestore(),
-          'eligibility': donor.eligibility.name,
-        });
-        _updateListing(transaction, donor, location, donor.eligibility);
-      });
+  }) => firestoreWrite(_db, (transaction) async {
+    final donor = Donor(
+      id: _auth.userId,
+      name: name.trim(),
+      email: _auth.email,
+      phone: phone.trim(),
+      birthDate: toIsoDate(birthDate),
+      gender: gender,
+      bloodGroup: bloodGroup,
+      address: address.trim(),
+      location: location,
+      eligibility: Eligibility.pending,
+    );
+    transaction.set(_donor(donor.id), {
+      'name': donor.name,
+      'email': donor.email,
+      'phone': donor.phone,
+      'birthDate': donor.birthDate,
+      'gender': donor.gender,
+      'bloodGroup': donor.bloodGroup,
+      'address': donor.address,
+      'location': location.toFirestore(),
+      'eligibility': donor.eligibility.name,
+      'acceptedTermsAt': FieldValue.serverTimestamp(),
+    });
+    _updateListing(transaction, donor, location, donor.eligibility);
+  });
 
   Future<void> updateLocation(
     Donor donor,
     GeoLocation location,
     String address,
-  ) =>
+  ) => firestoreWrite(_db, (transaction) async {
+    transaction.update(_donor(donor.id), {
+      'location': location.toFirestore(),
+      'address': address.trim(),
+    });
+    _updateListing(transaction, donor, location, donor.eligibility);
+  });
+
+  /// Requests and applications the donor has already sent keep the old number.
+  Future<void> updatePhone(String phone) =>
       firestoreWrite(_db, (transaction) async {
-        transaction.update(_donor(donor.id), {
-          'location': location.toFirestore(),
-          'address': address.trim(),
-        });
-        _updateListing(transaction, donor, location, donor.eligibility);
+        transaction.update(_donor(_auth.userId), {'phone': phone.trim()});
       });
 
   /// The security rules also refuse a second check within
@@ -81,8 +88,9 @@ class DonorRepository {
     if (next != null) {
       throw AppException('You can check again on ${formatDateTime(next)}.');
     }
-    final result =
-        answers.mayDonate ? Eligibility.eligible : Eligibility.notEligible;
+    final result = answers.mayDonate
+        ? Eligibility.eligible
+        : Eligibility.notEligible;
     await firestoreWrite(_db, (transaction) async {
       transaction.update(_donor(donor.id), {
         'eligibility': result.name,
@@ -105,6 +113,12 @@ class DonorRepository {
     if (donor == null) {
       throw const AppException('Complete your donor profile first.');
     }
+    if (donor.eligibility == Eligibility.pending) {
+      throw const AppException(
+        'Check your eligibility on the home page first. It is four quick '
+        'questions.',
+      );
+    }
     if (donor.eligibility == Eligibility.notEligible) {
       final next = donor.nextSelfCheck;
       throw AppException(
@@ -121,29 +135,41 @@ class DonorRepository {
   }
 
   /// Other listed donors within [searchRadiusKm] of [center], nearest first.
+  ///
+  /// Looks close by first, and further away only while there are few results.
+  /// So a big city cannot fill the search limit with people who live far away.
   Future<List<DonorListing>> search(
     GeoLocation center, {
     String? bloodGroup,
   }) async {
-    const latitudeRange = searchRadiusKm / _kmPerDegreeLatitude;
+    for (final radius in _searchSteps) {
+      final found = await _searchWithin(radius, center, bloodGroup);
+      if (found.length >= _enoughDonors || radius == _searchSteps.last) {
+        return found;
+      }
+    }
+    return const [];
+  }
+
+  Future<List<DonorListing>> _searchWithin(
+    double radiusKm,
+    GeoLocation center,
+    String? bloodGroup,
+  ) async {
     Query<Map<String, dynamic>> query = _db.collection('donorDirectory');
     if (bloodGroup != null) {
       query = query.where('bloodGroup', isEqualTo: bloodGroup);
     }
-    final snapshot = await query
-        .where(
-          'latitude',
-          isGreaterThanOrEqualTo: center.latitude - latitudeRange,
-          isLessThanOrEqualTo: center.latitude + latitudeRange,
-        )
-        .orderBy('latitude')
-        .limit(_searchLimit)
-        .get();
+    final snapshot = await whereNear(
+      query,
+      center,
+      radiusKm,
+    ).orderBy('latitude').orderBy('longitude').limit(_searchLimit).get();
     double distance(DonorListing donor) => center.distanceKmTo(donor.location);
     return snapshot.docs
         .where((doc) => doc.id != _auth.userId)
         .map((doc) => DonorListing.fromMap(doc.data()))
-        .where((donor) => distance(donor) <= searchRadiusKm)
+        .where((donor) => distance(donor) <= radiusKm)
         .toList()
       ..sort((a, b) => distance(a).compareTo(distance(b)));
   }
@@ -173,11 +199,8 @@ class DonorRepository {
     transaction.set(listing, {
       'name': donor.name,
       'bloodGroup': donor.bloodGroup,
-      'latitude': _approximate(location.latitude),
-      'longitude': _approximate(location.longitude),
+      'latitude': location.approximate.latitude,
+      'longitude': location.approximate.longitude,
     });
   }
-
-  /// Two decimals is about one kilometre: enough to sort by, not to locate.
-  static double _approximate(double degrees) => (degrees * 100).round() / 100;
 }

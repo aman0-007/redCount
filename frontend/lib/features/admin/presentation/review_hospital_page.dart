@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -35,9 +35,9 @@ class _ReviewHospitalPageState extends State<ReviewHospitalPage> {
       title: approving ? 'Approve this hospital?' : 'Reject this hospital?',
       message: approving
           ? '${widget.hospital.name} will be able to run camps and see the '
-              'details of donors who apply. Check first that it is real.'
+                'details of donors who apply. Check first that it is real.'
           : '${widget.hospital.name} will not be able to create camps or '
-              'screen donors.',
+                'screen donors.',
       action: approving ? 'Approve' : 'Reject',
     );
     if (!confirmed) return;
@@ -49,71 +49,73 @@ class _ReviewHospitalPageState extends State<ReviewHospitalPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text(widget.hospital.name),
-          actions: [RefreshButton(onRefresh: _camps.refresh)],
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            InfoCard(
-              title: 'Status',
-              badge: _status.label,
-              badgeColor: _status.color,
-              lines: [
-                InfoLine(Icons.mail, widget.hospital.email),
-                InfoLine(Icons.place, widget.hospital.address),
-              ],
-              actions: [
-                if (_status != HospitalStatus.approved)
-                  ActionButton(
-                    label: 'Approve',
-                    onPressed: () => _change(HospitalStatus.approved),
-                  ),
-                if (_status != HospitalStatus.rejected)
-                  ActionButton(
-                    label: 'Reject',
-                    outlined: true,
-                    onPressed: () => _change(HospitalStatus.rejected),
-                  ),
-              ],
-            ),
-            SharedView<List<CampSummary>>(
-              value: _camps,
-              builder: (context, camps) {
-                final donors =
-                    camps.fold(0, (total, item) => total + item.donorCount);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        'Camps: ${camps.length}   Donors: $donors',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    for (final CampSummary(:camp, :donorCount) in camps)
-                      InfoCard(
-                        title: camp.name,
-                        badge: camp.isOpen ? 'Open' : null,
-                        badgeColor: AppColors.success,
-                        lines: [
-                          InfoLine(Icons.event, formatDate(camp.startsAt)),
-                          InfoLine(Icons.groups, 'Donors: $donorCount'),
-                        ],
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => CampDonorsPage(camp: camp),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
+    appBar: AppBar(
+      title: Text(widget.hospital.name),
+      actions: [RefreshButton(onRefresh: _camps.refresh)],
+    ),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        InfoCard(
+          title: 'Status',
+          badge: _status.label,
+          badgeColor: _status.color,
+          lines: [
+            InfoLine(Icons.mail, widget.hospital.email),
+            InfoLine(Icons.place, widget.hospital.address),
+          ],
+          actions: [
+            if (_status != HospitalStatus.approved)
+              ActionButton(
+                label: 'Approve',
+                onPressed: () => _change(HospitalStatus.approved),
+              ),
+            if (_status != HospitalStatus.rejected)
+              ActionButton(
+                label: 'Reject',
+                outlined: true,
+                onPressed: () => _change(HospitalStatus.rejected),
+              ),
           ],
         ),
-      );
+        SharedView<List<CampSummary>>(
+          value: _camps,
+          builder: (context, camps) {
+            final donors = camps.fold(
+              0,
+              (total, item) => total + item.donorCount,
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    'Camps: ${camps.length}   Donors: $donors',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                for (final CampSummary(:camp, :donorCount) in camps)
+                  InfoCard(
+                    title: camp.name,
+                    badge: camp.isOpen ? 'Open' : null,
+                    badgeColor: AppColors.success,
+                    lines: [
+                      InfoLine(Icons.event, formatDate(camp.startsAt)),
+                      InfoLine(Icons.groups, 'Donors: $donorCount'),
+                    ],
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => CampDonorsPage(camp: camp),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    ),
+  );
 }

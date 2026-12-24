@@ -1,6 +1,6 @@
 import 'package:blood_donor/core/medical/medical_policy.dart';
 import 'package:blood_donor/features/camps/presentation/donor_screening_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fakes.dart';
@@ -9,14 +9,16 @@ void main() {
   Future<void> open(WidgetTester tester, FakeCamps camps) async {
     tester.view.physicalSize = const Size(1200, 4000);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(withFakes(
-      MaterialApp(
-        home: Scaffold(
-          body: DonorScreeningPage(camp: camp, applicant: applicant),
+    await tester.pumpWidget(
+      withFakes(
+        MaterialApp(
+          home: Scaffold(
+            body: DonorScreeningPage(camp: camp, applicant: applicant),
+          ),
         ),
+        camps: camps,
       ),
-      camps: camps,
-    ));
+    );
   }
 
   Future<void> answerAllNo(WidgetTester tester) async {
@@ -35,9 +37,8 @@ void main() {
 
   testWidgets('needs every answer and the confirmation', (tester) async {
     await open(tester, FakeCamps());
-    FilledButton button() => tester.widget(
-          find.widgetWithText(FilledButton, 'Submit screening'),
-        );
+    FilledButton button() =>
+        tester.widget(find.widgetWithText(FilledButton, 'Submit screening'));
     expect(button().onPressed, isNull);
     await answerAllNo(tester);
     expect(button().onPressed, isNull);
@@ -58,10 +59,9 @@ void main() {
   });
 
   testWidgets('confirming the review sends it again', (tester) async {
-    final camps = FakeCamps(outcomes: [
-      ScreeningOutcome.needsReview,
-      ScreeningOutcome.accepted,
-    ]);
+    final camps = FakeCamps(
+      outcomes: [ScreeningOutcome.needsReview, ScreeningOutcome.accepted],
+    );
     await open(tester, camps);
     await answerAllNo(tester);
     await submit(tester);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 
@@ -31,25 +31,25 @@ class DonationTips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        children: [
-          for (final topic in _topics)
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: ExpansionTile(
-                shape: const Border(),
-                leading: Icon(topic.icon, color: AppColors.primary),
-                title: Text(topic.title),
-                expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                children: [
-                  for (final tip in topic.tips)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text('•  $tip'),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      );
+    children: [
+      for (final topic in _topics)
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: ExpansionTile(
+            shape: const Border(),
+            leading: Icon(topic.icon, color: AppColors.primary),
+            title: Text(topic.title),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            children: [
+              for (final tip in topic.tips)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text('•  $tip'),
+                ),
+            ],
+          ),
+        ),
+    ],
+  );
 }

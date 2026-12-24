@@ -2,7 +2,7 @@ import 'package:blood_donor/app/app.dart';
 import 'package:blood_donor/features/auth/presentation/account_type.dart';
 import 'package:blood_donor/features/auth/presentation/complete_profile_page.dart';
 import 'package:blood_donor/features/auth/presentation/sign_up_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 

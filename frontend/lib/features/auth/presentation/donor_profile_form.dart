@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../legal/consent_field.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/location/location_form_field.dart';
 import '../../../core/utils/validators.dart';
@@ -36,51 +37,53 @@ class _DonorProfileFormState extends State<DonorProfileForm> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     await context.read<DonorRepository>().register(
-          name: _name.text,
-          phone: _phone.text,
-          birthDate: _birthDate!,
-          gender: _gender!,
-          bloodGroup: _bloodGroup!,
-          location: _location!,
-          address: _address.text,
-        );
+      name: _name.text,
+      phone: _phone.text,
+      birthDate: _birthDate!,
+      gender: _gender!,
+      bloodGroup: _bloodGroup!,
+      location: _location!,
+      address: _address.text,
+    );
   }
 
   @override
   Widget build(BuildContext context) => Form(
-        key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(
-              controller: _name,
-              validator: requiredText,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Name'),
-            ),
-            fieldGap,
-            PhoneField(controller: _phone),
-            fieldGap,
-            DateField.birthDate(onChanged: (value) => _birthDate = value),
-            fieldGap,
-            ChoiceField.gender(onChanged: (value) => _gender = value),
-            fieldGap,
-            ChoiceField.bloodGroup(onChanged: (value) => _bloodGroup = value),
-            fieldGap,
-            LocationFormField(
-              address: _address,
-              onChanged: (value) => _location = value,
-            ),
-            fieldGap,
-            Text(
-              'Other users see your name, blood group and approximate '
-              'distance. Your phone number is shared only when you accept a '
-              'request or apply to a camp.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            fieldGap,
-            ActionButton(label: 'Register as donor', onPressed: _submit),
-          ],
+    key: _form,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          controller: _name,
+          validator: requiredText,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(labelText: 'Name'),
         ),
-      );
+        fieldGap,
+        PhoneField(controller: _phone),
+        fieldGap,
+        DateField.birthDate(onChanged: (value) => _birthDate = value),
+        fieldGap,
+        ChoiceField.gender(onChanged: (value) => _gender = value),
+        fieldGap,
+        ChoiceField.bloodGroup(onChanged: (value) => _bloodGroup = value),
+        fieldGap,
+        LocationFormField(
+          address: _address,
+          onChanged: (value) => _location = value,
+        ),
+        fieldGap,
+        Text(
+          'Other users see your name, blood group and approximate '
+          'distance. Your phone number is shared only when you accept a '
+          'request or apply to a camp.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        fieldGap,
+        const ConsentField(),
+        fieldGap,
+        ActionButton(label: 'Register as donor', onPressed: _submit),
+      ],
+    ),
+  );
 }

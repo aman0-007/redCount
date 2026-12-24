@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../legal/consent_field.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/form_fields.dart';
@@ -41,46 +42,44 @@ class _SignUpPageState extends State<SignUpPage> {
 
   @override
   Widget build(BuildContext context) => Form(
-        key: _form,
-        child: AuthLayout(
-          title: 'Create an account',
-          subtitle: 'Step 1 of 2',
-          children: [
-            const AccountTypeSelector(),
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              validator: validateNewEmail,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.mail_outline),
-              ),
-            ),
-            fieldGap,
-            PasswordField(
-              controller: _password,
-              validator: validateNewPassword,
-            ),
-            fieldGap,
-            PasswordField(
-              controller: _confirmPassword,
-              label: 'Confirm password',
-              validator: (value) =>
-                  value == _password.text ? null : 'Passwords do not match',
-            ),
-            const SizedBox(height: 24),
-            ActionButton(label: 'Create account', onPressed: _signUp),
-            fieldGap,
-            const GoogleButton(),
-            TextButton(
-              onPressed: () => Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginPage()),
-              ),
-              child: const Text('Already have an account? Sign in'),
-            ),
-          ],
+    key: _form,
+    child: AuthLayout(
+      title: 'Create an account',
+      subtitle: 'Step 1 of 2',
+      children: [
+        const AccountTypeSelector(),
+        const SizedBox(height: 24),
+        TextFormField(
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          validator: validateNewEmail,
+          decoration: const InputDecoration(
+            labelText: 'Email',
+            prefixIcon: Icon(Icons.mail_outline),
+          ),
         ),
-      );
+        fieldGap,
+        PasswordField(controller: _password, validator: validateNewPassword),
+        fieldGap,
+        PasswordField(
+          controller: _confirmPassword,
+          label: 'Confirm password',
+          validator: (value) =>
+              value == _password.text ? null : 'Passwords do not match',
+        ),
+        const SizedBox(height: 24),
+        ActionButton(label: 'Create account', onPressed: _signUp),
+        fieldGap,
+        const GoogleButton(),
+        TextButton(
+          onPressed: () => Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const LoginPage()),
+          ),
+          child: const Text('Already have an account? Sign in'),
+        ),
+        const LegalLinks(),
+      ],
+    ),
+  );
 }

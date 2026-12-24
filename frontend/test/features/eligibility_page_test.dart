@@ -1,5 +1,5 @@
 import 'package:blood_donor/features/eligibility/presentation/eligibility_page.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fakes.dart';
@@ -9,10 +9,12 @@ void main() {
 
   Future<void> answer(WidgetTester tester, List<String> answers) async {
     donors = FakeDonors();
-    await tester.pumpWidget(withFakes(
-      MaterialApp(home: EligibilityPage(donor: donor())),
-      donors: donors,
-    ));
+    await tester.pumpWidget(
+      withFakes(
+        MaterialApp(home: EligibilityPage(donor: donor())),
+        donors: donors,
+      ),
+    );
     for (final text in answers) {
       await tester.tap(find.text(text));
       await tester.pump();
@@ -29,15 +31,21 @@ void main() {
   });
 
   testWidgets('going back replaces the previous answer', (tester) async {
-    await answer(
-      tester,
-      ['Yes', 'Previous question', 'No', 'No', 'No', 'No', 'Submit'],
-    );
+    await answer(tester, [
+      'Yes',
+      'Previous question',
+      'No',
+      'No',
+      'No',
+      'No',
+      'Submit',
+    ]);
     expect(donors.submitted!.mayDonate, isTrue);
   });
 
-  testWidgets('cannot submit before every question is answered',
-      (tester) async {
+  testWidgets('cannot submit before every question is answered', (
+    tester,
+  ) async {
     await answer(tester, ['No', 'No', 'No']);
     expect(find.text('Submit'), findsNothing);
   });

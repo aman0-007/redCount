@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -25,39 +25,39 @@ class AdminAccessPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lock, size: 56, color: AppColors.primary),
-                  const SizedBox(height: 16),
-                  Text(message, textAlign: TextAlign.center),
-                  const SizedBox(height: 32),
-                  if (canVerify) ...[
-                    ActionButton(
-                      label: 'Send the email',
-                      onPressed: () => _sendEmail(context),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  OutlinedButton(
-                    onPressed: onRetry,
-                    child: const Text('Check again'),
-                  ),
-                  const SizedBox(height: 12),
-                  ActionButton(
-                    label: 'Sign out',
-                    outlined: true,
-                    onPressed: context.read<AuthRepository>().signOut,
-                  ),
-                ],
+    body: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lock, size: 56, color: AppColors.primary),
+              const SizedBox(height: 16),
+              Text(message, textAlign: TextAlign.center),
+              const SizedBox(height: 32),
+              if (canVerify) ...[
+                ActionButton(
+                  label: 'Send the email',
+                  onPressed: () => _sendEmail(context),
+                ),
+                const SizedBox(height: 12),
+              ],
+              OutlinedButton(
+                onPressed: onRetry,
+                child: const Text('Check again'),
               ),
-            ),
+              const SizedBox(height: 12),
+              ActionButton(
+                label: 'Sign out',
+                outlined: true,
+                onPressed: context.read<AuthRepository>().signOut,
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

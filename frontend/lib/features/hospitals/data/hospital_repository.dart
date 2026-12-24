@@ -23,24 +23,25 @@ class HospitalRepository {
       .where('status', isEqualTo: HospitalStatus.approved.name)
       .limit(200)
       .snapshots()
-      .map((snapshot) => [
-            for (final doc in snapshot.docs)
-              Hospital.fromMap(doc.id, doc.data()),
-          ]);
+      .map(
+        (snapshot) => [
+          for (final doc in snapshot.docs) Hospital.fromMap(doc.id, doc.data()),
+        ],
+      );
 
   /// Starts as pending. An admin approves it.
   Future<void> register({
     required String name,
     required GeoLocation location,
     required String address,
-  }) =>
-      firestoreWrite(_db, (transaction) async {
-        transaction.set(_db.collection('hospitals').doc(_auth.userId), {
-          'name': name.trim(),
-          'email': _auth.email,
-          'address': address.trim(),
-          'location': location.toFirestore(),
-          'status': HospitalStatus.pending.name,
-        });
-      });
+  }) => firestoreWrite(_db, (transaction) async {
+    transaction.set(_db.collection('hospitals').doc(_auth.userId), {
+      'name': name.trim(),
+      'email': _auth.email,
+      'address': address.trim(),
+      'location': location.toFirestore(),
+      'status': HospitalStatus.pending.name,
+      'acceptedTermsAt': FieldValue.serverTimestamp(),
+    });
+  });
 }

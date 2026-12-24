@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/validators.dart';
@@ -37,45 +37,45 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) => Form(
-        key: _form,
-        child: AuthLayout(
-          title: 'Welcome back',
-          subtitle: 'One login for donors, hospitals and admins',
-          children: [
-            TextFormField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              validator: validateEmail,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.mail_outline),
-              ),
-            ),
-            fieldGap,
-            PasswordField(controller: _password),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (_) => _ResetPasswordDialog(email: _email.text),
-                ),
-                child: const Text('Forgot password?'),
-              ),
-            ),
-            ActionButton(label: 'Login', onPressed: _signIn),
-            fieldGap,
-            const GoogleButton(),
-            TextButton(
-              onPressed: () => Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const SignUpPage()),
-              ),
-              child: const Text("Don't have an account? Sign up"),
-            ),
-          ],
+    key: _form,
+    child: AuthLayout(
+      title: 'Welcome back',
+      subtitle: 'One login for donors, hospitals and admins',
+      children: [
+        TextFormField(
+          controller: _email,
+          keyboardType: TextInputType.emailAddress,
+          validator: validateEmail,
+          decoration: const InputDecoration(
+            labelText: 'Email',
+            prefixIcon: Icon(Icons.mail_outline),
+          ),
         ),
-      );
+        fieldGap,
+        PasswordField(controller: _password),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => _ResetPasswordDialog(email: _email.text),
+            ),
+            child: const Text('Forgot password?'),
+          ),
+        ),
+        ActionButton(label: 'Login', onPressed: _signIn),
+        fieldGap,
+        const GoogleButton(),
+        TextButton(
+          onPressed: () => Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const SignUpPage()),
+          ),
+          child: const Text("Don't have an account? Sign up"),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ResetPasswordDialog extends StatefulWidget {
@@ -107,16 +107,16 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: const Text('Reset password'),
-        content: Form(
-          key: _form,
-          child: TextFormField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            validator: validateEmail,
-            decoration: const InputDecoration(labelText: 'Email'),
-          ),
-        ),
-        actions: [ActionButton(label: 'Send reset link', onPressed: _send)],
-      );
+    title: const Text('Reset password'),
+    content: Form(
+      key: _form,
+      child: TextFormField(
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        validator: validateEmail,
+        decoration: const InputDecoration(labelText: 'Email'),
+      ),
+    ),
+    actions: [ActionButton(label: 'Send reset link', onPressed: _send)],
+  );
 }

@@ -30,32 +30,44 @@ class Session {
     required RequestRepository requests,
     required LocationService location,
     required AdminRepository admin,
-  })  : _donors = donors,
-        _admin = admin,
-        userId = SharedValue.live(() => auth.userIds) {
+  }) : _donors = donors,
+       _requests = requests,
+       _admin = admin,
+       userId = SharedValue.live(() => auth.userIds) {
     String uid() => auth.userId;
     isAdmin = _add(SharedValue.live(() => admin.watchIsAdmin(uid())));
     donor = _add(SharedValue.live(() => donors.watch(uid())));
     hospital = _add(SharedValue.live(() => hospitals.watch(uid())));
 
-    openRequests = _add(SharedValue.live(requests.watchOpen));
+    openRequests = _add(
+      SharedValue.live(() async* {
+        // The saved place first, because it needs no permission.
+        final near =
+            _movedTo ?? donor.value.data?.location ?? await position.get();
+        yield* requests.watchOpen(near: near);
+      }),
+    );
     myRequests = _add(SharedValue.live(() => requests.watchMine(uid())));
     responses = _add(SharedValue.live(() => requests.watchResponses(uid())));
     openCamps = _add(SharedValue.live(camps.watchOpen));
     applications = _add(SharedValue.live(() => camps.watchApplications(uid())));
     bloodBanks = _add(SharedValue.live(hospitals.watchApproved));
-    position = _add(SharedValue.cached(
-      location.current,
-      maxAge: const Duration(minutes: 10),
-      keep: (position) => position != null,
-    ));
-
-    hospitalCamps = _add(
-      SharedValue.live(() => camps.watchForHospital(uid())),
+    position = _add(
+      SharedValue.cached(
+        location.current,
+        maxAge: const Duration(minutes: 10),
+        keep: (position) => position != null,
+      ),
     );
+
+    hospitalCamps = _add(SharedValue.live(() => camps.watchForHospital(uid())));
 
     allHospitals = _add(SharedValue.live(admin.watchHospitals));
     donorCount = _add(SharedValue.cached(admin.countDonors, maxAge: _maxAge));
+    reports = _add(SharedValue.cached(admin.loadReports, maxAge: _maxAge));
+    blockedUsers = _add(
+      SharedValue.cached(admin.loadBlockedUsers, maxAge: _maxAge),
+    );
     allDonors = _add(SharedValue.cached(admin.loadDonors, maxAge: _maxAge));
 
     userId.addListener(_onUserChanged);
@@ -64,10 +76,14 @@ class Session {
   static const _maxAge = Duration(minutes: 10);
 
   final DonorRepository _donors;
+  final RequestRepository _requests;
   final AdminRepository _admin;
   final List<SharedValue<Object?>> _all = [];
   final Map<String, SharedValue<Object?>> _byKey = {};
   String? _currentUser;
+
+  /// A new saved location that [donor] may not show yet.
+  GeoLocation? _movedTo;
   bool _userKnown = false;
 
   // ---------- Account ----------
@@ -101,27 +117,39 @@ class Session {
 
   /// Donors of one blood group near the user, or of all groups.
   SharedValue<NearbyDonors> nearbyDonors(String? bloodGroup) => _keyed(
-        'nearby/$bloodGroup',
-        () => SharedValue.cached(
-          () async {
-            final center = await position.get() ?? donor.value.data?.location;
-            if (center == null) return null;
-            return (
-              center: center,
-              donors: await _donors.search(center, bloodGroup: bloodGroup),
-            );
-          },
-          maxAge: _maxAge,
-          keep: (result) => result != null,
-        ),
-      );
+    'nearby/$bloodGroup',
+    () => SharedValue.cached(
+      () async {
+        final center = await position.get() ?? donor.value.data?.location;
+        if (center == null) return null;
+        return (
+          center: center,
+          donors: await _donors.search(center, bloodGroup: bloodGroup),
+        );
+      },
+      maxAge: _maxAge,
+      keep: (result) => result != null,
+    ),
+  );
 
   /// For when the user's saved location has changed.
-  void forgetNearbyDonors() {
+  void onLocationChanged(GeoLocation location) {
+    _movedTo = location;
+    openRequests.refresh();
     for (final MapEntry(:key, :value) in _byKey.entries) {
       if (key.startsWith('nearby/')) value.reset();
     }
   }
+
+  /// The patient of the user's own request, or of one they accepted. Never
+  /// changes, so it is loaded once.
+  SharedValue<PatientDetails> patientOf(String requestId) => _keyed(
+    'patient/$requestId',
+    () => SharedValue.cached(
+      () => _requests.patient(requestId),
+      maxAge: const Duration(days: 1),
+    ),
+  );
 
   // ---------- Hospitals ----------
 
@@ -132,22 +160,20 @@ class Session {
   late final SharedValue<List<Hospital>> allHospitals;
   late final SharedValue<int> donorCount;
   late final SharedValue<List<DonorRecord>> allDonors;
+  late final SharedValue<List<ReportedRequest>> reports;
+  late final SharedValue<List<BlockedUser>> blockedUsers;
 
   SharedValue<List<CampSummary>> campsOf(String hospitalId) => _keyed(
-        'camps/$hospitalId',
-        () => SharedValue.cached(
-          () => _admin.loadCamps(hospitalId),
-          maxAge: _maxAge,
-        ),
-      );
+    'camps/$hospitalId',
+    () =>
+        SharedValue.cached(() => _admin.loadCamps(hospitalId), maxAge: _maxAge),
+  );
 
   SharedValue<List<Applicant>> donorsOf(Camp camp) => _keyed(
-        'donors/${camp.path}',
-        () => SharedValue.cached(
-          () => _admin.loadCampDonors(camp),
-          maxAge: _maxAge,
-        ),
-      );
+    'donors/${camp.path}',
+    () =>
+        SharedValue.cached(() => _admin.loadCampDonors(camp), maxAge: _maxAge),
+  );
 
   void dispose() {
     userId.dispose();
@@ -170,6 +196,7 @@ class Session {
     _userKnown = true;
     _currentUser = user;
     if (!changed) return;
+    _movedTo = null;
     for (final value in [..._all, ..._byKey.values]) {
       value.reset();
     }

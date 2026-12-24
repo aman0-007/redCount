@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/excel_export.dart';
@@ -41,8 +41,9 @@ class _AllDonorsPageState extends State<AllDonorsPage> {
         'Last Donation',
       ],
       rows: [
-        for (final DonorRecord(:donor, :lastDonation)
-            in donors.where((item) => item.matches(_query)))
+        for (final DonorRecord(:donor, :lastDonation) in donors.where(
+          (item) => item.matches(_query),
+        ))
           [
             donor.name,
             donor.bloodGroup,
@@ -77,8 +78,9 @@ class _AllDonorsPageState extends State<AllDonorsPage> {
             child: SharedView<List<DonorRecord>>(
               value: _donors,
               builder: (context, all) {
-                final donors =
-                    all.where((donor) => donor.matches(_query)).toList();
+                final donors = all
+                    .where((donor) => donor.matches(_query))
+                    .toList();
                 if (donors.isEmpty) {
                   return const CenteredMessage('No donors found.');
                 }
@@ -94,10 +96,12 @@ class _AllDonorsPageState extends State<AllDonorsPage> {
                       lines: [
                         InfoLine(
                           Icons.person,
-                          [donor.gender, if (age != null) '$age years']
-                              .join(', '),
+                          [
+                            donor.gender,
+                            if (age != null) '$age years',
+                          ].join(', '),
                         ),
-                        InfoLine(Icons.phone, donor.phone),
+                        InfoLine.phone(donor.phone),
                         InfoLine(
                           Icons.water_drop,
                           'Last donation: ${_dateOrNone(lastDonation)}',

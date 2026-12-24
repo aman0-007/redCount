@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -28,42 +28,40 @@ class _HospitalCampsPageState extends State<HospitalCampsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text(widget.showRecords ? 'Records' : 'Open camps'),
+    appBar: AppBar(title: Text(widget.showRecords ? 'Records' : 'Open camps')),
+    body: Column(
+      children: [
+        SearchField(
+          hint: 'Search by name',
+          onChanged: (value) => setState(() => _query = value),
         ),
-        body: Column(
-          children: [
-            SearchField(
-              hint: 'Search by name',
-              onChanged: (value) => setState(() => _query = value),
-            ),
-            Expanded(
-              child: SharedListView<Camp>(
-                value: context.read<Session>().hospitalCamps,
-                where: (camp) =>
-                    (widget.showRecords || camp.isOpen) &&
-                    camp.name.toLowerCase().contains(_query),
-                emptyMessage: 'No camps found.',
-                itemBuilder: (context, camp) => InfoCard(
-                  title: camp.name,
-                  badge: camp.isOpen ? 'Open' : 'Closed',
-                  badgeColor: camp.isOpen ? AppColors.success : AppColors.muted,
-                  lines: [
-                    InfoLine(Icons.event, formatDateTime(camp.startsAt)),
-                    InfoLine(Icons.place, camp.address),
-                  ],
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => widget.showRecords
-                          ? CampRecordsPage(camp: camp)
-                          : CampApplicantsPage(camp: camp),
-                    ),
-                  ),
+        Expanded(
+          child: SharedListView<Camp>(
+            value: context.read<Session>().hospitalCamps,
+            where: (camp) =>
+                (widget.showRecords || camp.isOpen) &&
+                camp.name.toLowerCase().contains(_query),
+            emptyMessage: 'No camps found.',
+            itemBuilder: (context, camp) => InfoCard(
+              title: camp.name,
+              badge: camp.isOpen ? 'Open' : 'Closed',
+              badgeColor: camp.isOpen ? AppColors.success : AppColors.muted,
+              lines: [
+                InfoLine(Icons.event, formatDateTime(camp.startsAt)),
+                InfoLine(Icons.place, camp.address),
+              ],
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => widget.showRecords
+                      ? CampRecordsPage(camp: camp)
+                      : CampApplicantsPage(camp: camp),
                 ),
               ),
             ),
-          ],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }

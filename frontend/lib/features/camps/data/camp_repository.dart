@@ -19,6 +19,13 @@ class CampRepository {
   Stream<List<Camp>> watchOpen() => _db
       .collectionGroup('camps')
       .where('status', isEqualTo: 'open')
+      // Hospitals may forget to close a camp, so older ones are left out.
+      .where(
+        'startsAt',
+        isGreaterThan: Timestamp.fromDate(
+          DateTime.now().subtract(const Duration(days: 1)),
+        ),
+      )
       .orderBy('startsAt')
       .limit(100)
       .snapshots()
@@ -33,24 +40,29 @@ class CampRepository {
       .snapshots()
       .map(_toCamps);
 
-  Stream<List<Applicant>> watchApplicants(Camp camp) =>
-      _applicants(camp).snapshots().map((snapshot) => [
-            for (final doc in snapshot.docs)
-              Applicant.fromMap(doc.id, doc.data()),
-          ]);
+  Stream<List<Applicant>> watchApplicants(Camp camp) => _applicants(camp)
+      .snapshots()
+      .map(
+        (snapshot) => [
+          for (final doc in snapshot.docs)
+            Applicant.fromMap(doc.id, doc.data()),
+        ],
+      );
 
   /// Everything the donor has applied to, at any camp.
   Stream<List<CampApplication>> watchApplications(String donorId) => _db
       .collectionGroup('applicants')
       .where('donorId', isEqualTo: donorId)
       .snapshots()
-      .map((snapshot) => [
-            for (final doc in snapshot.docs)
-              CampApplication.fromMap(
-                doc.reference.parent.parent!.path,
-                doc.data(),
-              ),
-          ]);
+      .map(
+        (snapshot) => [
+          for (final doc in snapshot.docs)
+            CampApplication.fromMap(
+              doc.reference.parent.parent!.path,
+              doc.data(),
+            ),
+        ],
+      );
 
   Future<void> create(
     Hospital hospital, {
@@ -66,8 +78,10 @@ class CampRepository {
       throw const AppException('Choose a start time in the future.');
     }
     await firestoreWrite(_db, (transaction) async {
-      final camps =
-          _db.collection('hospitals').doc(hospital.id).collection('camps');
+      final camps = _db
+          .collection('hospitals')
+          .doc(hospital.id)
+          .collection('camps');
       transaction.set(camps.doc(), {
         'name': name.trim(),
         'hospitalId': hospital.id,
@@ -84,8 +98,8 @@ class CampRepository {
   }
 
   Future<void> close(Camp camp) => firestoreWrite(_db, (transaction) async {
-        transaction.update(_db.doc(camp.path), {'status': 'closed'});
-      });
+    transaction.update(_db.doc(camp.path), {'status': 'closed'});
+  });
 
   Future<void> apply(Camp camp) async {
     final donor = await _donors.requireMayDonate();
@@ -103,6 +117,12 @@ class CampRepository {
       });
     });
   }
+
+  /// Possible until the hospital has screened the donor.
+  Future<void> cancelApplication(Camp camp, String donorId) =>
+      firestoreWrite(_db, (transaction) async {
+        transaction.delete(_applicants(camp).doc(donorId));
+      });
 
   /// Adds someone who has no account in the app.
   Future<void> addWalkInDonor(
@@ -166,6 +186,7 @@ class CampRepository {
   CollectionReference<Map<String, dynamic>> _applicants(Camp camp) =>
       _db.doc(camp.path).collection('applicants');
 
-  static List<Camp> _toCamps(QuerySnapshot<Map<String, dynamic>> snapshot) =>
-      [for (final doc in snapshot.docs) Camp.fromMap(doc.id, doc.data())];
+  static List<Camp> _toCamps(QuerySnapshot<Map<String, dynamic>> snapshot) => [
+    for (final doc in snapshot.docs) Camp.fromMap(doc.id, doc.data()),
+  ];
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/validators.dart';
@@ -36,13 +36,13 @@ class _WalkInDonorPageState extends State<WalkInDonorPage> {
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
     await context.read<CampRepository>().addWalkInDonor(
-          widget.camp,
-          name: _name.text,
-          phone: _phone.text,
-          birthDate: _birthDate!,
-          gender: _gender!,
-          bloodGroup: _bloodGroup!,
-        );
+      widget.camp,
+      name: _name.text,
+      phone: _phone.text,
+      birthDate: _birthDate!,
+      gender: _gender!,
+      bloodGroup: _bloodGroup!,
+    );
     if (!mounted) return;
     showMessage(context, 'Donor added');
     Navigator.pop(context);
@@ -50,35 +50,33 @@ class _WalkInDonorPageState extends State<WalkInDonorPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Walk-in donor')),
-        body: Form(
-          key: _form,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextFormField(
-                  controller: _name,
-                  validator: requiredText,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Name'),
-                ),
-                fieldGap,
-                PhoneField(controller: _phone),
-                fieldGap,
-                DateField.birthDate(onChanged: (value) => _birthDate = value),
-                fieldGap,
-                ChoiceField.gender(onChanged: (value) => _gender = value),
-                fieldGap,
-                ChoiceField.bloodGroup(
-                  onChanged: (value) => _bloodGroup = value,
-                ),
-                const SizedBox(height: 24),
-                ActionButton(label: 'Add donor', onPressed: _submit),
-              ],
+    appBar: AppBar(title: const Text('Walk-in donor')),
+    body: Form(
+      key: _form,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _name,
+              validator: requiredText,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Name'),
             ),
-          ),
+            fieldGap,
+            PhoneField(controller: _phone),
+            fieldGap,
+            DateField.birthDate(onChanged: (value) => _birthDate = value),
+            fieldGap,
+            ChoiceField.gender(onChanged: (value) => _gender = value),
+            fieldGap,
+            ChoiceField.bloodGroup(onChanged: (value) => _bloodGroup = value),
+            const SizedBox(height: 24),
+            ActionButton(label: 'Add donor', onPressed: _submit),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }

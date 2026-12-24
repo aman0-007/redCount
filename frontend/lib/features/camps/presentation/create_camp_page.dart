@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/location/geo_location.dart';
@@ -45,21 +45,21 @@ class _CreateCampPageState extends State<CreateCampPage> {
     final date = _date!;
     final time = _time!;
     await context.read<CampRepository>().create(
-          widget.hospital,
-          name: _name.text,
-          email: _email.text.trim(),
-          contact: _contact.text,
-          location: _location!,
-          address: _address.text,
-          landmark: _landmark.text,
-          startsAt: DateTime(
-            date.year,
-            date.month,
-            date.day,
-            time.hour,
-            time.minute,
-          ),
-        );
+      widget.hospital,
+      name: _name.text,
+      email: _email.text.trim(),
+      contact: _contact.text,
+      location: _location!,
+      address: _address.text,
+      landmark: _landmark.text,
+      startsAt: DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time.hour,
+        time.minute,
+      ),
+    );
     if (!mounted) return;
     showMessage(context, 'Camp created');
     Navigator.pop(context);
@@ -99,8 +99,9 @@ class _CreateCampPageState extends State<CreateCampPage> {
               fieldGap,
               TextFormField(
                 controller: _landmark,
-                decoration:
-                    const InputDecoration(labelText: 'Landmark (optional)'),
+                decoration: const InputDecoration(
+                  labelText: 'Landmark (optional)',
+                ),
               ),
               fieldGap,
               DateField(
@@ -128,27 +129,26 @@ class _TimeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FormField<TimeOfDay>(
-        validator: (value) => value == null ? 'Required' : null,
-        builder: (field) => InkWell(
-          onTap: () async {
-            final picked = await showTimePicker(
-              context: context,
-              initialTime: field.value ?? const TimeOfDay(hour: 9, minute: 0),
-            );
-            if (picked == null) return;
-            field.didChange(picked);
-            onChanged(picked);
-          },
-          child: InputDecorator(
-            isEmpty: field.value == null,
-            decoration: InputDecoration(
-              labelText: 'Start time',
-              errorText: field.errorText,
-              suffixIcon: const Icon(Icons.schedule),
-            ),
-            child:
-                field.value == null ? null : Text(field.value!.format(context)),
-          ),
+    validator: (value) => value == null ? 'Required' : null,
+    builder: (field) => InkWell(
+      onTap: () async {
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: field.value ?? const TimeOfDay(hour: 9, minute: 0),
+        );
+        if (picked == null) return;
+        field.didChange(picked);
+        onChanged(picked);
+      },
+      child: InputDecorator(
+        isEmpty: field.value == null,
+        decoration: InputDecoration(
+          labelText: 'Start time',
+          errorText: field.errorText,
+          suffixIcon: const Icon(Icons.schedule),
         ),
-      );
+        child: field.value == null ? null : Text(field.value!.format(context)),
+      ),
+    ),
+  );
 }

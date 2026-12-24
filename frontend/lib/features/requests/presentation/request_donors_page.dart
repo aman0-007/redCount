@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/state/shared_value.dart';
@@ -44,28 +44,26 @@ class _RequestDonorsPageState extends State<RequestDonorsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Donors')),
-        body: SharedListView<RequestDonor>(
-          value: _donors,
-          emptyMessage: 'No donors yet.',
-          itemBuilder: (context, donor) => InfoCard(
-            title: donor.name,
-            badge: donor.bloodGroup,
-            lines: [
-              InfoLine(Icons.phone, donor.phone),
-              InfoLine(Icons.person, donor.gender),
-              if (donor.hasDonated)
-                const InfoLine(Icons.check_circle, 'Donated'),
-            ],
-            actions: [
-              if (!donor.hasDonated &&
-                  widget.request.status == RequestStatus.open)
-                ActionButton(
-                  label: 'Blood received',
-                  onPressed: () => _confirmDonation(donor),
-                ),
-            ],
-          ),
-        ),
-      );
+    appBar: AppBar(title: const Text('Donors')),
+    body: SharedListView<RequestDonor>(
+      value: _donors,
+      emptyMessage: 'No donors yet.',
+      itemBuilder: (context, donor) => InfoCard(
+        title: donor.name,
+        badge: donor.bloodGroup,
+        lines: [
+          InfoLine.phone(donor.phone),
+          InfoLine(Icons.person, donor.gender),
+          if (donor.hasDonated) const InfoLine(Icons.check_circle, 'Donated'),
+        ],
+        actions: [
+          if (!donor.hasDonated && widget.request.status == RequestStatus.open)
+            ActionButton(
+              label: 'Blood received',
+              onPressed: () => _confirmDonation(donor),
+            ),
+        ],
+      ),
+    ),
+  );
 }

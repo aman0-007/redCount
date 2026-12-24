@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../backend/app_exception.dart';
 import '../state/shared_value.dart';
@@ -54,17 +54,17 @@ class SharedListView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SharedView<List<T>>(
-        value: value,
-        builder: (context, all) {
-          final items = where == null ? all : all.where(where!).toList();
-          if (items.isEmpty) return CenteredMessage(emptyMessage);
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: items.length,
-            itemBuilder: (context, index) => itemBuilder(context, items[index]),
-          );
-        },
+    value: value,
+    builder: (context, all) {
+      final items = where == null ? all : all.where(where!).toList();
+      if (items.isEmpty) return CenteredMessage(emptyMessage);
+      return ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: items.length,
+        itemBuilder: (context, index) => itemBuilder(context, items[index]),
       );
+    },
+  );
 }
 
 /// App bar button for data that does not update by itself.
@@ -88,16 +88,16 @@ class _RefreshButtonState extends State<RefreshButton> {
 
   @override
   Widget build(BuildContext context) => IconButton(
-        tooltip: 'Refresh',
-        onPressed: _busy ? null : _refresh,
-        icon: _busy
-            ? const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : const Icon(Icons.refresh),
-      );
+    tooltip: 'Refresh',
+    onPressed: _busy ? null : _refresh,
+    icon: _busy
+        ? const SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: Colors.white,
+            ),
+          )
+        : const Icon(Icons.refresh),
+  );
 }

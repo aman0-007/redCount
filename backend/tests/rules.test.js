@@ -5,15 +5,16 @@ import {
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import {
-  arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc,
+  arrayRemove, arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc,
   GeoPoint, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc,
   Timestamp, updateDoc, where, writeBatch,
 } from "firebase/firestore";
 import {afterAll, beforeAll, beforeEach, describe, it} from "vitest";
 
 let env;
-const as = (uid) =>
-  env.authenticatedContext(uid, {email: `${uid}@gmail.com`}).firestore();
+const as = (uid, verified = true) => env.authenticatedContext(
+  uid, {email: `${uid}@gmail.com`, email_verified: verified},
+).firestore();
 const point = new GeoPoint(19.07609, 72.87743);
 const inDays = (days) => new Date(Date.now() + days * 86_400_000);
 const isoDate = (date) => date.toISOString().slice(0, 10);
@@ -21,8 +22,10 @@ const isoDate = (date) => date.toISOString().slice(0, 10);
 const donor = (uid, more = {}) => ({
   name: "Asha", email: `${uid}@gmail.com`, phone: "9876543210",
   birthDate: "1995-04-12", gender: "Female", bloodGroup: "O+",
-  location: point, address: "Chembur", eligibility: "pending", ...more,
+  location: point, address: "Chembur", eligibility: "pending",
+  acceptedTermsAt: serverTimestamp(), ...more,
 });
+const fit = {eligibility: "eligible"};
 const checked = (eligibility) => ({
   eligibility, eligibilityCheckedAt: serverTimestamp(),
 });
@@ -31,7 +34,7 @@ const listing = {
 };
 const hospital = (uid, more = {}) => ({
   name: "City", email: `${uid}@gmail.com`, address: "Sion", location: point,
-  status: "pending", ...more,
+  status: "pending", acceptedTermsAt: serverTimestamp(), ...more,
 });
 const camp = (hospitalId, more = {}) => ({
   name: "Winter camp", hospitalId, hospitalName: "City",
@@ -55,10 +58,14 @@ const screening = (status, more = {}) => ({
   screenedAt: serverTimestamp(), ...more,
 });
 const bloodRequest = (uid, more = {}) => ({
-  requesterId: uid, patientName: "Ravi", gender: "Male", bloodGroup: "O+",
-  units: 2, unitsReceived: 0, address: "Ward 3", location: point,
-  requiredBy: isoDate(inDays(1)), status: "open", acceptedBy: [],
-  createdAt: serverTimestamp(), ...more,
+  requesterId: uid, bloodGroup: "O+", units: 2, unitsReceived: 0,
+  latitude: 19.08, longitude: 72.88, requiredBy: isoDate(inDays(1)),
+  status: "open", acceptedBy: [], createdAt: serverTimestamp(), slot: "0",
+  ...more,
+});
+const patient = (more = {}) => ({
+  patientName: "Ravi", gender: "Male", mobile: "9123456780",
+  address: "Ward 3", location: point, ...more,
 });
 const response = (uid, more = {}) => ({
   donorId: uid, name: "Asha", phone: "9876543210", gender: "Female",
@@ -69,8 +76,8 @@ const CAMP = "hospitals/h1/camps/c1";
 const REQUEST = "bloodRequests/r1";
 
 /** Writes several documents at once: {path: data}. */
-const create = (uid, documents) => {
-  const db = as(uid);
+const create = (uid, documents, verified = true) => {
+  const db = as(uid, verified);
   const batch = writeBatch(db);
   for (const [path, data] of Object.entries(documents)) {
     batch.set(doc(db, path), data);
@@ -96,10 +103,13 @@ afterAll(() => env.cleanup());
 beforeEach(async () => {
   await env.clearFirestore();
   await given({
-    "donors/d1": donor("d1"),
-    "donors/d2": donor("d2"),
+    "donors/d1": donor("d1", fit),
+    "donors/d2": donor("d2", fit),
+    "donors/unchecked": donor("unchecked"),
     "donors/unfit": donor("unfit", {eligibility: "notEligible"}),
-    "donors/young": donor("young", {birthDate: isoDate(inDays(-17 * 365))}),
+    "donors/young": donor("young", {
+      ...fit, birthDate: isoDate(inDays(-17 * 365)),
+    }),
     "donors/p1": donor("p1"),
     "donorDirectory/d1": listing,
     "hospitals/h1": hospital("h1", {status: "approved"}),
@@ -108,7 +118,7 @@ beforeEach(async () => {
     [CAMP]: camp("h1"),
     "hospitals/h1/camps/closed": camp("h1", {status: "closed"}),
     [REQUEST]: bloodRequest("p1"),
-    [`${REQUEST}/private/contact`]: {mobile: "9123456780"},
+    [`${REQUEST}/private/contact`]: patient(),
   });
 });
 
@@ -133,6 +143,9 @@ describe("donor profiles", () => {
     ["an unknown blood group", {bloodGroup: "Z"}],
     ["a bad birth date", {birthDate: "12/04/1995"}],
     ["extra fields", {admin: true}],
+    ["an invented consent date", {
+      acceptedTermsAt: Timestamp.fromDate(inDays(-1)),
+    }],
   ])("refuses %s", async (_, change) => {
     await assertFails(create("new", {"donors/new": donor("new", change)}));
   });
@@ -150,12 +163,15 @@ describe("donor profiles", () => {
     await assertFails(getDocs(collection(as("d2"), "donors")));
   });
 
-  it("only changes location or eligibility, by the owner", async () => {
+  it("only changes location, phone or eligibility, by the owner", async () => {
     const ref = (uid) => doc(as(uid), "donors/d1");
     await assertSucceeds(updateDoc(ref("d1"), {location: point, address: "X"}));
     await assertFails(updateDoc(ref("d2"), checked("eligible")));
     await assertSucceeds(updateDoc(ref("d1"), checked("eligible")));
     await assertFails(updateDoc(ref("d1"), {bloodGroup: "A+"}));
+    await assertSucceeds(updateDoc(ref("d1"), {phone: "9000000000"}));
+    await assertFails(updateDoc(ref("d1"), {phone: "call me"}));
+    await assertFails(updateDoc(ref("d2"), {phone: "9000000000"}));
   });
 
   it("allows one eligibility check a week", async () => {
@@ -166,6 +182,7 @@ describe("donor profiles", () => {
         eligibilityCheckedAt: Timestamp.fromDate(inDays(-days)),
       }),
     });
+    await given({"donors/d1": donor("d1")});
     await assertFails(updateDoc(ref, {eligibility: "eligible"}));
     await assertFails(updateDoc(ref, {
       eligibility: "eligible",
@@ -219,6 +236,9 @@ describe("donor directory", () => {
 
 describe("hospitals", () => {
   it("start as pending and cannot approve themselves", async () => {
+    await assertFails(
+      create("new", {"hospitals/new": hospital("new")}, false),
+    );
     await assertSucceeds(create("new", {"hospitals/new": hospital("new")}));
     await assertFails(create("new2", {
       "hospitals/new2": hospital("new2", {status: "approved"}),
@@ -269,17 +289,32 @@ describe("camps", () => {
 });
 
 describe("camp applicants", () => {
-  const apply = (uid, more, campPath = CAMP) =>
-    setDoc(doc(as(uid), `${campPath}/applicants/${uid}`), applicant(uid, more));
+  const apply = (uid, more, campPath = CAMP, verified = true) =>
+    setDoc(doc(as(uid, verified), `${campPath}/applicants/${uid}`), applicant(uid, more));
 
   it("lets fit adults apply once, with their real details", async () => {
     await assertFails(apply("d1", {bloodGroup: "A+"}));
     await assertFails(apply("d1", {status: "accepted"}));
     await assertFails(apply("d1", {}, "hospitals/h1/camps/closed"));
     await assertFails(apply("unfit"));
+    await assertFails(apply("unchecked"));
+    await assertFails(apply("d1", {}, CAMP, false));
     await assertFails(apply("young", {birthDate: isoDate(inDays(-17 * 365))}));
     await assertSucceeds(apply("d1"));
     await assertFails(apply("d1"));
+  });
+
+  it("lets donors cancel until they are screened", async () => {
+    const cancel = (uid) =>
+      deleteDoc(doc(as(uid), `${CAMP}/applicants/d1`));
+    await given({[`${CAMP}/applicants/d1`]: applicant("d1")});
+    await assertFails(cancel("d2"));
+    await assertFails(cancel("h1"));
+    await assertSucceeds(cancel("d1"));
+    await given({
+      [`${CAMP}/applicants/d1`]: applicant("d1", {status: "accepted"}),
+    });
+    await assertFails(cancel("d1"));
   });
 
   it("lets only the hospital add walk-in donors", async () => {
@@ -343,15 +378,29 @@ describe("camp applicants", () => {
 });
 
 describe("blood requests", () => {
-  const post = (uid, more = {}) => create(uid, {
-    "bloodRequests/new": bloodRequest(uid, more),
-    "bloodRequests/new/private/contact": {mobile: "9123456780"},
-  });
-  const accept = (uid, more = {}) => {
-    const db = as(uid);
+  const post = (uid, more = {}, {
+    id = "new", contact = patient(), slot = {}, verified = true,
+  } = {}) => {
+    const request = bloodRequest(uid, more);
+    return create(uid, {
+      [`bloodRequests/${id}`]: request,
+      [`bloodRequests/${id}/private/contact`]: contact,
+      [`donors/${uid}/requestSlots/${request.slot}`]:
+        {requestId: id, usedAt: serverTimestamp(), ...slot},
+    }, verified);
+  };
+  const accept = (uid, more = {}, verified = true) => {
+    const db = as(uid, verified);
     const batch = writeBatch(db);
     batch.update(doc(db, REQUEST), {acceptedBy: arrayUnion(uid)});
     batch.set(doc(db, `${REQUEST}/responses/${uid}`), response(uid, more));
+    return batch.commit();
+  };
+  const withdraw = (uid) => {
+    const db = as(uid);
+    const batch = writeBatch(db);
+    batch.update(doc(db, REQUEST), {acceptedBy: arrayRemove(uid)});
+    batch.delete(doc(db, `${REQUEST}/responses/${uid}`));
     return batch.commit();
   };
   const confirmUnit = (uid, donorId, unitsReceived, status) => {
@@ -371,7 +420,35 @@ describe("blood requests", () => {
     await assertFails(post("p1", {requesterId: "d1"}));
     await assertFails(post("p1", {units: 8}));
     await assertFails(post("h1"));
+    await assertFails(post("p1", {}, {verified: false}));
+    await assertFails(post("p1", {}, {contact: {mobile: "9123456780"}}));
+    await assertFails(post("p1", {patientName: "Ravi"}));
     await assertSucceeds(post("p1"));
+  });
+
+  it("are limited to three a day", async () => {
+    await assertFails(create("p1", {
+      "bloodRequests/new": bloodRequest("p1"),
+      "bloodRequests/new/private/contact": patient(),
+    }));
+    await assertFails(post("p1", {}, {slot: {requestId: "another"}}));
+    await assertFails(post("p1", {}, {
+      slot: {usedAt: Timestamp.fromDate(inDays(-2))},
+    }));
+    await assertFails(post("p1", {slot: "3"}));
+    for (const slot of ["0", "1", "2"]) {
+      await assertSucceeds(post("p1", {slot}, {id: `n${slot}`}));
+    }
+    for (const slot of ["0", "1", "2"]) {
+      await assertFails(post("p1", {slot}, {id: "fourth"}));
+      await assertFails(
+        deleteDoc(doc(as("p1"), `donors/p1/requestSlots/${slot}`)),
+      );
+    }
+    await given({"donors/p1/requestSlots/1": {
+      requestId: "n1", usedAt: Timestamp.fromDate(inDays(-1.01)),
+    }});
+    await assertSucceeds(post("p1", {slot: "1"}, {id: "fourth"}));
   });
 
   it("can be cancelled by the requester only", async () => {
@@ -385,6 +462,8 @@ describe("blood requests", () => {
   it("can be accepted once by fit adults, not by the requester", async () => {
     await assertFails(accept("p1"));
     await assertFails(accept("unfit"));
+    await assertFails(accept("unchecked"));
+    await assertFails(accept("d1", {}, false));
     await assertFails(accept("young"));
     await assertFails(accept("d1", {phone: "0000000000"}));
     await assertSucceeds(accept("d1"));
@@ -401,7 +480,23 @@ describe("blood requests", () => {
     );
   });
 
-  it("show the patient's number only after accepting", async () => {
+  it("can be withdrawn from until the donation", async () => {
+    await accept("d1");
+    await accept("d2");
+    await assertFails(
+      updateDoc(doc(as("d1"), REQUEST), {acceptedBy: arrayRemove("d1")}),
+    );
+    await assertFails(
+      updateDoc(doc(as("d1"), REQUEST), {acceptedBy: arrayRemove("d2")}),
+    );
+    await assertSucceeds(withdraw("d1"));
+    await assertFails(getDoc(doc(as("d1"), `${REQUEST}/private/contact`)));
+    await assertSucceeds(accept("d1"));
+    await assertSucceeds(confirmUnit("p1", "d1", 1, "open"));
+    await assertFails(withdraw("d1"));
+  });
+
+  it("show who the patient is only after accepting", async () => {
     const contact = (uid) => getDoc(doc(as(uid), `${REQUEST}/private/contact`));
     await assertSucceeds(contact("p1"));
     await assertFails(contact("d1"));
@@ -434,6 +529,110 @@ describe("blood requests", () => {
     await assertSucceeds(confirmUnit("p1", "d1", 1, "open"));
     await assertFails(confirmUnit("p1", "d1", 2, "fulfilled"));
     await assertSucceeds(confirmUnit("p1", "d2", 2, "fulfilled"));
+  });
+});
+
+describe("reports and blocking", () => {
+  const report = (uid, more = {}, verified = true) => setDoc(
+    doc(as(uid, verified), `reports/r1_${uid}`),
+    {
+      requestId: "r1", requesterId: "p1", reporterId: uid, reason: "fake",
+      createdAt: serverTimestamp(), ...more,
+    },
+  );
+  const block = (uid) => setDoc(doc(as(uid), "blockedUsers/d1"), {
+    blockedBy: uid, blockedAt: serverTimestamp(),
+  });
+  beforeEach(() => given({"admins/boss": {}}));
+
+  it("accepts one honest report per user", async () => {
+    await assertFails(report("d1", {}, false));
+    await assertFails(report("d1", {requesterId: "d2"}));
+    await assertFails(report("d1", {reporterId: "d2"}));
+    await assertFails(report("d1", {reason: "I do not like them"}));
+    await assertFails(report("p1"));
+    await assertSucceeds(report("d1"));
+    await assertFails(report("d1"));
+  });
+
+  it("shows reports to admins only, who can remove the request", async () => {
+    await report("d1");
+    await assertFails(getDocs(collection(as("d1"), "reports")));
+    await assertSucceeds(getDocs(collection(as("boss"), "reports")));
+    await assertSucceeds(
+      updateDoc(doc(as("boss"), REQUEST), {status: "cancelled"}),
+    );
+    await assertSucceeds(deleteDoc(doc(as("boss"), "reports/r1_d1")));
+  });
+
+  it("stops blocked users from contacting anyone", async () => {
+    const apply = () =>
+      setDoc(doc(as("d1"), `${CAMP}/applicants/d1`), applicant("d1"));
+    await assertFails(block("d2"));
+    await assertSucceeds(block("boss"));
+    await assertFails(apply());
+    await assertFails(report("d1"));
+    await assertFails(deleteDoc(doc(as("d1"), "blockedUsers/d1")));
+    await assertSucceeds(deleteDoc(doc(as("boss"), "blockedUsers/d1")));
+    await assertSucceeds(apply());
+  });
+});
+
+describe("deleting an account", () => {
+  const remove = (uid, ...paths) => {
+    const db = as(uid);
+    const batch = writeBatch(db);
+    for (const path of paths) batch.delete(doc(db, path));
+    return batch.commit();
+  };
+
+  it("removes a donor's profile, history and requests", async () => {
+    await given({
+      [`${CAMP}/applicants/d1`]: applicant("d1", {status: "accepted"}),
+      [REQUEST]: bloodRequest("p1", {status: "fulfilled", acceptedBy: ["d1"]}),
+      [`${REQUEST}/responses/d1`]: response("d1", {status: "donated"}),
+      "donors/d1/requestSlots/0": {requestId: "own", usedAt: Timestamp.now()},
+      "bloodRequests/own": bloodRequest("d1", {acceptedBy: ["d2", "d3"]}),
+      "bloodRequests/own/private/contact": patient(),
+      "bloodRequests/own/responses/d2": response("d2"),
+      "bloodRequests/own/responses/d3": response("d3", {status: "donated"}),
+    });
+    const own = [
+      "bloodRequests/own/private/contact", "bloodRequests/own/responses/d2",
+      "bloodRequests/own",
+    ];
+    await assertFails(remove("d1", ...own));
+    await assertFails(remove("d1", `${CAMP}/applicants/d1`));
+    await assertFails(remove("d1", "donors/d1"));
+    await assertFails(remove("d2", "donors/d1", "donorDirectory/d1"));
+
+    await assertSucceeds(remove("d1", "donors/d1", "donorDirectory/d1"));
+    // Another donor's donation is theirs to keep.
+    await assertFails(remove("d1", "bloodRequests/own/responses/d3"));
+    await assertSucceeds(remove("d1", ...own));
+    await assertSucceeds(remove("d1", `${CAMP}/applicants/d1`));
+    await assertSucceeds(remove("d1", "donors/d1/requestSlots/0"));
+    const db = as("d1");
+    const batch = writeBatch(db);
+    batch.delete(doc(db, `${REQUEST}/responses/d1`));
+    batch.update(doc(db, REQUEST), {acceptedBy: arrayRemove("d1")});
+    await assertSucceeds(batch.commit());
+  });
+
+  it("removes a hospital, but not its donors' donations", async () => {
+    await given({
+      [`${CAMP}/applicants/d1`]: applicant("d1", {status: "accepted"}),
+      [`${CAMP}/applicants/d2`]: applicant("d2"),
+      [`${CAMP}/applicants/w`]: walkIn({status: "accepted"}),
+    });
+    await assertFails(remove("h1", CAMP));
+    await assertFails(remove("h2", "hospitals/h1"));
+    await assertSucceeds(remove("h1", "hospitals/h1"));
+    await assertFails(remove("h1", `${CAMP}/applicants/d1`));
+    await assertFails(remove("h2", CAMP));
+    await assertSucceeds(remove(
+      "h1", `${CAMP}/applicants/d2`, `${CAMP}/applicants/w`, CAMP,
+    ));
   });
 });
 

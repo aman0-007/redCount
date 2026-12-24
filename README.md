@@ -20,6 +20,8 @@ free Spark plan.
   reviewed by a medical professional.** Do that before real use.
 - Donors can do the self-check once in 7 days. The rules enforce it with
   `eligibilityCheckedAt` and the server's clock.
+- Donors must pass the self-check before they can accept a request or apply to a
+  camp.
 - Donors report their own eligibility answers, so treat them as a first filter.
   The screening at the camp is what counts.
 
@@ -29,7 +31,9 @@ frontend/lib/
   core/       shared code: shared state, Firestore writes, medical rules, theme, widgets
   features/   one folder per feature: data/ (models, repository), presentation/ (screens)
     session/    everything the signed-in user's screens show, loaded once
-    admin/      approving hospitals, all donors and camps, Excel export
+    account/    account page and account deletion
+    legal/      privacy policy, terms and the consent box
+    admin/      approving hospitals, reports, all donors and camps, Excel export
   main.dart
 frontend/packages/
   app_map/    the map, as a separate package that any screen or app can use
@@ -69,26 +73,44 @@ screens that match the document which exists for the account:
 An admin always gets the admin screens, even if the account also has a donor or
 hospital profile. Use a separate account to donate.
 
+## Privacy and safety
+
+- **Consent:** new accounts accept the [privacy policy](frontend/assets/legal/privacy.md)
+  and [terms](frontend/assets/legal/terms.md). The app shows the same files. Keep them
+  true when you change what is stored, and have a lawyer check them before a real launch.
+- **Patients:** a request shows the blood group, units, date and place to about 1 km.
+  The name, phone number and address are visible only to donors who accept.
+- **Confirmed email:** needed to post or accept a request, apply to a camp, register
+  a hospital or send a report.
+- **Limit:** three new requests in 24 hours per donor (`requestSlots`).
+- **Reports:** users can report a request. Admins see reports on the dashboard, and
+  can remove the request or block the user.
+- **Deleting an account:** in the app under **Account**. It removes the profile first;
+  the rules then let the account delete the rest of its data, and nothing else.
+- **Crash reports:** released apps send crashes to Firebase Crashlytics, without
+  names, emails or user ids.
+
 ## Data
 
-Admins can also read donors, hospitals, camps, applicants and responses. The only
-thing they can change is a hospital's status.
+Admins can also read donors, hospitals, camps, applicants, responses and reports. They
+can approve and reject hospitals, cancel requests, close reports and block users.
 
 | Path | Who can read it |
 |---|---|
 | `admins/{uid}` | That admin. Only the command in `backend/admin` can change it |
-| `donors/{uid}` | That donor |
+| `donors/{uid}` and its `requestSlots` | That donor |
 | `donorDirectory/{uid}`: name, blood group, location to about 1 km | Signed-in users |
 | `hospitals/{uid}` | That hospital; everyone signed in once approved |
 | `hospitals/{uid}/camps/{id}` | Signed-in users |
 | `.../camps/{id}/applicants/{uid}` | That hospital and that donor |
 | `bloodRequests/{id}` | Signed-in users |
-| `bloodRequests/{id}/private/contact` | The requester and donors who accepted |
+| `bloodRequests/{id}/private/contact`: who the patient is | The requester and donors who accepted |
 | `bloodRequests/{id}/responses/{uid}` | The requester and that donor |
+| `reports/{id}`, `blockedUsers/{uid}` | Admins only |
 
 ## Run it locally
 
-Needs Flutter 3.24, Node 22 and Java 21.
+Needs Flutter 3.50, Node 22 and Java 21.
 
 ```sh
 cd backend
@@ -132,7 +154,7 @@ flutter test integration_test --dart-define=EMULATOR_HOST=10.0.2.2
 
 ## Android APK from GitHub
 
-Every push builds a release APK. On GitHub, open **Actions > Android APK**, click the
+Every push runs the tests and then builds a release APK for Android 16 (API 36). On GitHub, open **Actions > Android APK**, click the
 latest run and download the file under **Artifacts**. You need to be logged in.
 It runs on 64-bit phones with Android 12 or newer.
 
@@ -198,7 +220,8 @@ details of donors who apply.
 
 Firestore's free quota is 50,000 reads, 20,000 writes and 1 GiB of storage, and
 reads and writes start again each day. Every item shown in a list counts as a
-read. Opening the donor list as an admin reads every donor and donation once.
+read. Nearby donors are searched within 5 km first, then 15 and 50 km, so a search
+rarely reads more than it needs. Opening the donor list as an admin reads every donor and donation once.
 When a limit is reached the app stops loading until the next day; nothing
 is charged. The Firebase console shows the usage.
 

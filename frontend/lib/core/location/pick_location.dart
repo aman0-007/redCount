@@ -1,5 +1,5 @@
 import 'package:app_map/app_map.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/session/session.dart';
@@ -28,9 +28,8 @@ Future<PickedLocation?> pickLocation(
           await position.refresh();
           return position.value.data?.toMapPoint();
         },
-        addressOf: (point) => service.addressOf(
-          GeoLocation(point.latitude, point.longitude),
-        ),
+        addressOf: (point) =>
+            service.addressOf(GeoLocation(point.latitude, point.longitude)),
       ),
     ),
   );

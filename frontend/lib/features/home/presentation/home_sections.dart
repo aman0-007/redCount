@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../requests/presentation/patient_card.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
@@ -24,21 +25,20 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 52,
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                text,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-            ),
-            if (onSeeAll != null)
-              TextButton(onPressed: onSeeAll, child: const Text('See all')),
-          ],
+    height: 52,
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
         ),
-      );
+        if (onSeeAll != null)
+          TextButton(onPressed: onSeeAll, child: const Text('See all')),
+      ],
+    ),
+  );
 }
 
 /// The user's most urgent open request, if there is one.
@@ -47,47 +47,46 @@ class MyRequestSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
-        valueListenable: context.read<Session>().myRequests,
-        builder: (context, requests, _) {
-          final today = toIsoDate(DateTime.now());
-          final open = [
-            for (final request in requests.data ?? const <BloodRequest>[])
-              if (request.status == RequestStatus.open &&
-                  request.requiredBy.compareTo(today) >= 0)
-                request,
-          ]..sort((a, b) => a.requiredBy.compareTo(b.requiredBy));
-          if (open.isEmpty) return const SizedBox();
-          final request = open.first;
-          final accepted = request.acceptedBy.length;
-          void openMine() => _open(context, const RequestsPage(showMine: true));
-          return Column(
-            children: [
-              SectionTitle(
-                'Your request',
-                onSeeAll: open.length > 1 ? openMine : null,
+    valueListenable: context.read<Session>().myRequests,
+    builder: (context, requests, _) {
+      final today = toIsoDate(DateTime.now());
+      final open = [
+        for (final request in requests.data ?? const <BloodRequest>[])
+          if (request.status == RequestStatus.open &&
+              request.requiredBy.compareTo(today) >= 0)
+            request,
+      ]..sort((a, b) => a.requiredBy.compareTo(b.requiredBy));
+      if (open.isEmpty) return const SizedBox();
+      final request = open.first;
+      final accepted = request.acceptedBy.length;
+      void openMine() => _open(context, const RequestsPage(showMine: true));
+      return Column(
+        children: [
+          SectionTitle(
+            'Your request',
+            onSeeAll: open.length > 1 ? openMine : null,
+          ),
+          PatientCard(
+            request: request,
+            lines: [
+              InfoLine(
+                Icons.groups,
+                accepted == 0
+                    ? 'Waiting for donors'
+                    : 'Accepted by $accepted donor(s)',
               ),
-              InfoCard(
-                title: request.patientName,
-                badge: request.bloodGroup,
-                lines: [
-                  InfoLine(
-                    Icons.groups,
-                    accepted == 0
-                        ? 'Waiting for donors'
-                        : 'Accepted by $accepted donor(s)',
-                  ),
-                  InfoLine(
-                    Icons.water_drop,
-                    '${request.unitsReceived} of ${request.units} units '
-                    'received',
-                  ),
-                ],
-                onTap: openMine,
+              InfoLine(
+                Icons.water_drop,
+                '${request.unitsReceived} of ${request.units} units '
+                'received',
               ),
             ],
-          );
-        },
+            onTap: openMine,
+          ),
+        ],
       );
+    },
+  );
 }
 
 /// The most urgent requests this donor can help with.
@@ -100,34 +99,34 @@ class PatientsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
-        valueListenable: context.read<Session>().openRequests,
-        builder: (context, requests, _) {
-          final matches = matchingRequests(donor, requests.data ?? const []);
-          if (matches.isEmpty) return const SizedBox();
-          void openAll() => _open(context, const RequestsPage());
-          return Column(
-            children: [
-              SectionTitle('Patients you can help', onSeeAll: openAll),
-              for (final request in matches.take(_shown))
-                InfoCard(
-                  title: request.patientName,
-                  badge: request.bloodGroup,
-                  lines: [
-                    InfoLine(
-                      Icons.event,
-                      'Needed by ${formatIsoDate(request.requiredBy)}',
-                    ),
-                    InfoLine(
-                      Icons.near_me,
-                      distanceLabel(donor.location, request.location),
-                    ),
-                  ],
-                  onTap: openAll,
+    valueListenable: context.read<Session>().openRequests,
+    builder: (context, requests, _) {
+      final matches = matchingRequests(donor, requests.data ?? const []);
+      if (matches.isEmpty) return const SizedBox();
+      void openAll() => _open(context, const RequestsPage());
+      return Column(
+        children: [
+          SectionTitle('Patients you can help', onSeeAll: openAll),
+          for (final request in matches.take(_shown))
+            InfoCard(
+              title: 'Blood needed',
+              badge: request.bloodGroup,
+              lines: [
+                InfoLine(
+                  Icons.event,
+                  'Needed by ${formatIsoDate(request.requiredBy)}',
                 ),
-            ],
-          );
-        },
+                InfoLine(
+                  Icons.near_me,
+                  distanceLabel(donor.location, request.location),
+                ),
+              ],
+              onTap: openAll,
+            ),
+        ],
       );
+    },
+  );
 }
 
 /// The camp the donor has applied to, or else the first one nearby.
@@ -154,9 +153,11 @@ class NextCampSection extends StatelessWidget {
             if (application.status == ApplicantStatus.pending)
               application.campPath,
         };
-        final mine =
-            camps.where((camp) => applied.contains(camp.path)).firstOrNull;
-        final camp = mine ??
+        final mine = camps
+            .where((camp) => applied.contains(camp.path))
+            .firstOrNull;
+        final camp =
+            mine ??
             camps
                 .where((camp) => isNearby(donor.location, camp.location))
                 .firstOrNull;

@@ -49,10 +49,11 @@ class EligibilityAnswers {
   final bool recentImmunisation;
 
   /// Any single risk rules a donor out.
-  bool get mayDonate => !(underweight ||
-      hasListedCondition ||
-      recentTattoo ||
-      recentImmunisation);
+  bool get mayDonate =>
+      !(underweight ||
+          hasListedCondition ||
+          recentTattoo ||
+          recentImmunisation);
 }
 
 /// What a "yes" to a screening question means.
@@ -65,10 +66,7 @@ enum ScreeningQuestion {
     'Have you ever had problems with your heart or lungs?',
     YesMeans.reject,
   ),
-  recentCovid19(
-    'In the last 28 days have you had COVID-19?',
-    YesMeans.reject,
-  ),
+  recentCovid19('In the last 28 days have you had COVID-19?', YesMeans.reject),
   hivPositive(
     'Have you ever had a positive test for the HIV/AIDS virus?',
     YesMeans.reject,
@@ -92,8 +90,9 @@ ScreeningOutcome screeningOutcome(
   Map<ScreeningQuestion, bool> answers, {
   required bool reviewConfirmed,
 }) {
-  bool anyYes(YesMeans meaning) => ScreeningQuestion.values
-      .any((item) => item.yesMeans == meaning && answers[item]!);
+  bool anyYes(YesMeans meaning) => ScreeningQuestion.values.any(
+    (item) => item.yesMeans == meaning && answers[item]!,
+  );
 
   if (anyYes(YesMeans.reject)) return ScreeningOutcome.rejected;
   if (anyYes(YesMeans.needsReview) && !reviewConfirmed) {

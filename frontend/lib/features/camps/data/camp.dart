@@ -17,17 +17,17 @@ class Camp {
   });
 
   factory Camp.fromMap(String id, Map<String, dynamic> data) => Camp(
-        id: id,
-        hospitalId: data['hospitalId'] as String,
-        hospitalName: data['hospitalName'] as String? ?? '',
-        name: data['name'] as String? ?? '',
-        contact: data['contact'] as String? ?? '',
-        address: data['address'] as String? ?? '',
-        landmark: data['landmark'] as String? ?? '',
-        location: GeoLocation.fromFirestore(data['location']),
-        startsAt: (data['startsAt'] as Timestamp).toDate(),
-        isOpen: data['status'] == 'open',
-      );
+    id: id,
+    hospitalId: data['hospitalId'] as String,
+    hospitalName: data['hospitalName'] as String? ?? '',
+    name: data['name'] as String? ?? '',
+    contact: data['contact'] as String? ?? '',
+    address: data['address'] as String? ?? '',
+    landmark: data['landmark'] as String? ?? '',
+    location: GeoLocation.fromFirestore(data['location']),
+    startsAt: (data['startsAt'] as Timestamp).toDate(),
+    isOpen: data['status'] == 'open',
+  );
 
   final String id;
   final String hospitalId;
@@ -51,10 +51,8 @@ enum ApplicantStatus {
   accepted,
   rejected;
 
-  static ApplicantStatus parse(Object? value) => values.firstWhere(
-        (item) => item.name == value,
-        orElse: () => pending,
-      );
+  static ApplicantStatus parse(Object? value) =>
+      values.firstWhere((item) => item.name == value, orElse: () => pending);
 }
 
 class Applicant {
@@ -70,15 +68,15 @@ class Applicant {
   });
 
   factory Applicant.fromMap(String id, Map<String, dynamic> data) => Applicant(
-        id: id,
-        name: data['name'] as String? ?? '',
-        email: data['email'] as String? ?? '',
-        phone: data['phone'] as String? ?? '',
-        birthDate: data['birthDate'] as String? ?? '',
-        gender: data['gender'] as String? ?? '',
-        bloodGroup: data['bloodGroup'] as String? ?? '',
-        status: ApplicantStatus.parse(data['status']),
-      );
+    id: id,
+    name: data['name'] as String? ?? '',
+    email: data['email'] as String? ?? '',
+    phone: data['phone'] as String? ?? '',
+    birthDate: data['birthDate'] as String? ?? '',
+    gender: data['gender'] as String? ?? '',
+    bloodGroup: data['bloodGroup'] as String? ?? '',
+    status: ApplicantStatus.parse(data['status']),
+  );
 
   final String id;
   final String name;

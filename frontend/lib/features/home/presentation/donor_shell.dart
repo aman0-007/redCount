@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../donors/data/donor.dart';
 import '../../donors/presentation/donor_search_page.dart';
@@ -23,35 +23,35 @@ class _DonorShellState extends State<DonorShell> {
   final Set<int> _opened = {0};
 
   void _open(int index) => setState(() {
-        _index = index;
-        _opened.add(index);
-      });
+    _index = index;
+    _opened.add(index);
+  });
 
   Widget _page(int index) => switch (index) {
-        0 => HomePage(donor: widget.donor),
-        1 => const DonorSearchPage(),
-        2 => const CreateRequestPage(),
-        _ => ProfilePage(donor: widget.donor),
-      };
+    0 => HomePage(donor: widget.donor),
+    1 => const DonorSearchPage(),
+    2 => const CreateRequestPage(),
+    _ => ProfilePage(donor: widget.donor),
+  };
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: IndexedStack(
-          index: _index,
-          children: [
-            for (var index = 0; index < 4; index++)
-              _opened.contains(index) ? _page(index) : const SizedBox(),
-          ],
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _open,
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
-            NavigationDestination(icon: Icon(Icons.add_task), label: 'Request'),
-            NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-          ],
-        ),
-      );
+    body: IndexedStack(
+      index: _index,
+      children: [
+        for (var index = 0; index < 4; index++)
+          _opened.contains(index) ? _page(index) : const SizedBox(),
+      ],
+    ),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _index,
+      onDestinationSelected: _open,
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+        NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
+        NavigationDestination(icon: Icon(Icons.add_task), label: 'Request'),
+        NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+      ],
+    ),
+  );
 }

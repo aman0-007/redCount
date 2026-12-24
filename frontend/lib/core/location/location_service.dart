@@ -17,8 +17,10 @@ class LocationService {
         return null;
       }
       final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 15),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
+        ),
       );
       return GeoLocation(position.latitude, position.longitude);
     } on Exception {
@@ -29,8 +31,10 @@ class LocationService {
   /// A readable address, or an empty string when none can be found.
   Future<String> addressOf(GeoLocation location) async {
     try {
-      final places =
-          await placemarkFromCoordinates(location.latitude, location.longitude);
+      final places = await Geocoding().placemarkFromCoordinates(
+        location.latitude,
+        location.longitude,
+      );
       if (places.isEmpty) return '';
       final place = places.first;
       final parts = <String?>[

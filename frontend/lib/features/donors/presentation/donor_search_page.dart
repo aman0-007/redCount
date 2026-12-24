@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/location/geo_location.dart';
@@ -30,78 +30,78 @@ class _DonorSearchPageState extends State<DonorSearchPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text('Find donors'),
-          actions: [RefreshButton(onRefresh: _refresh)],
+    appBar: AppBar(
+      title: const Text('Find donors'),
+      actions: [RefreshButton(onRefresh: _refresh)],
+    ),
+    body: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              ChoiceChip(
+                label: const Text('All'),
+                selected: _bloodGroup == null,
+                onSelected: (_) => _select(null),
+              ),
+              for (final group in bloodGroups)
+                ChoiceChip(
+                  label: Text(group),
+                  selected: _bloodGroup == group,
+                  onSelected: (_) => _select(group),
+                ),
+            ],
+          ),
         ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  ChoiceChip(
-                    label: const Text('All'),
-                    selected: _bloodGroup == null,
-                    onSelected: (_) => _select(null),
-                  ),
-                  for (final group in bloodGroups)
-                    ChoiceChip(
-                      label: Text(group),
-                      selected: _bloodGroup == group,
-                      onSelected: (_) => _select(group),
-                    ),
-                ],
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text(
-                'To contact donors, post a blood request. Donors who accept '
-                'share their phone number with you.',
-              ),
-            ),
-            Expanded(
-              child: SharedView<NearbyDonors>(
-                // A new key, because each blood group has its own results.
-                key: ValueKey(_bloodGroup),
-                value: context.read<Session>().nearbyDonors(_bloodGroup),
-                builder: (context, results) {
-                  if (results == null) {
-                    return const CenteredMessage(
-                      'Turn on location, or add one to your profile, to find '
-                      'donors near you.',
-                    );
-                  }
-                  if (results.donors.isEmpty) {
-                    return CenteredMessage(
-                      'No donors found within '
-                      '${DonorRepository.searchRadiusKm.round()} km.',
-                    );
-                  }
-                  return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: results.donors.length,
-                    itemBuilder: (context, index) {
-                      final donor = results.donors[index];
-                      return InfoCard(
-                        title: donor.name,
-                        badge: donor.bloodGroup,
-                        lines: [
-                          InfoLine(
-                            Icons.near_me,
-                            distanceLabel(results.center, donor.location),
-                          ),
-                        ],
-                      );
-                    },
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Text(
+            'To contact donors, post a blood request. Donors who accept '
+            'share their phone number with you.',
+          ),
+        ),
+        Expanded(
+          child: SharedView<NearbyDonors>(
+            // A new key, because each blood group has its own results.
+            key: ValueKey(_bloodGroup),
+            value: context.read<Session>().nearbyDonors(_bloodGroup),
+            builder: (context, results) {
+              if (results == null) {
+                return const CenteredMessage(
+                  'Turn on location, or add one to your profile, to find '
+                  'donors near you.',
+                );
+              }
+              if (results.donors.isEmpty) {
+                return CenteredMessage(
+                  'No donors found within '
+                  '${DonorRepository.searchRadiusKm.round()} km.',
+                );
+              }
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: results.donors.length,
+                itemBuilder: (context, index) {
+                  final donor = results.donors[index];
+                  return InfoCard(
+                    title: donor.name,
+                    badge: donor.bloodGroup,
+                    lines: [
+                      InfoLine(
+                        Icons.near_me,
+                        distanceLabel(results.center, donor.location),
+                      ),
+                    ],
                   );
                 },
-              ),
-            ),
-          ],
+              );
+            },
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }

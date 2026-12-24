@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../auth/presentation/confirm_email.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/location/location_form_field.dart';
 import '../../../core/utils/validators.dart';
@@ -22,15 +23,15 @@ class _CreateRequestPageState extends State<CreateRequestPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Post a request')),
-        body: _RequestForm(
-          key: _formKey,
-          onCreated: () {
-            showMessage(context, 'Request posted');
-            setState(() => _formKey = UniqueKey());
-          },
-        ),
-      );
+    appBar: AppBar(title: const Text('Post a request')),
+    body: _RequestForm(
+      key: _formKey,
+      onCreated: () {
+        showMessage(context, 'Request posted');
+        setState(() => _formKey = UniqueKey());
+      },
+    ),
+  );
 }
 
 class _RequestForm extends StatefulWidget {
@@ -65,16 +66,18 @@ class _RequestFormState extends State<_RequestForm> {
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
-    await context.read<RequestRepository>().create(
-          patientName: _patientName.text,
-          mobile: _mobile.text,
-          gender: _gender!,
-          bloodGroup: _bloodGroup!,
-          units: _units,
-          location: _location!,
-          address: _address.text,
-          requiredBy: _requiredBy!,
-        );
+    final repository = context.read<RequestRepository>();
+    if (!await requireConfirmedEmail(context)) return;
+    await repository.create(
+      patientName: _patientName.text,
+      mobile: _mobile.text,
+      gender: _gender!,
+      bloodGroup: _bloodGroup!,
+      units: _units,
+      location: _location!,
+      address: _address.text,
+      requiredBy: _requiredBy!,
+    );
     if (mounted) widget.onCreated();
   }
 
@@ -122,6 +125,12 @@ class _RequestFormState extends State<_RequestForm> {
               onChanged: (value) => _location = value,
             ),
             const SizedBox(height: 24),
+            Text(
+              'Other users see the blood group, units, date and approximate '
+              'place. Only donors who accept see the patient\'s details.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            fieldGap,
             ActionButton(label: 'Submit', onPressed: _submit),
           ],
         ),
