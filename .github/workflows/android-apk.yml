@@ -1,6 +1,6 @@
-# Tests every push and then builds the Android app. On master, the APK is
-# published as a new release and the website is updated. For other branches, download it from the run's page,
-# under "Artifacts".
+# Tests every push. If the app changed since the last release, it also builds the
+# APK: on master as a new release, on other branches as a download on the run's
+# page, under "Artifacts". On master the website is then updated as well.
 name: Android APK
 
 on:
@@ -59,8 +59,31 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  # Compares with the last release, not the last push, so that a change whose
+  # build failed is still released later.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.compare.outputs.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: compare
+        run: |
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -n "$last" ] && git diff --quiet "$last" HEAD -- frontend; then
+            echo "::notice::The app is the same as in $last, so there is no new APK."
+            echo "app=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
-    needs: [test-app, test-rules]
+    needs: [changes, test-app, test-rules]
+    if: needs.changes.outputs.app == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write # to add the APK to a release
@@ -148,15 +171,17 @@ jobs:
           APK: ${{ steps.version.outputs.apk }}
         run: |
           last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
-          git log --no-merges --format='- %s' ${last:+"$last.."}HEAD > "$RUNNER_TEMP/changes.md"
+          git log --no-merges --format='- %s' ${last:+"$last.."}HEAD -- . > "$RUNNER_TEMP/changes.md"
           # A copy whose name never changes, for the website's download button.
           cp "$APK" redcount.apk
           gh release create "v$VERSION" "$APK" redcount.apk --target "$GITHUB_SHA" \
             --title "RedCount $VERSION" --notes-file "$RUNNER_TEMP/changes.md" --latest
 
   # After the build, so that the site shows the release just made.
+  # It also runs when there was nothing to build, but not when something failed.
   website:
-    needs: build
+    needs: [test-app, test-rules, build]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -206,7 +231,7 @@ jobs:
 
   publish-website:
     needs: website
-    if: needs.website.outputs.publish
+    if: ${{ !cancelled() && needs.website.result == 'success' && needs.website.outputs.publish }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

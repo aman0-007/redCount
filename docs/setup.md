@@ -110,8 +110,9 @@ To build a signed APK on your computer, create `frontend/android/key.properties`
 
 ## Releases
 
-Every push to `master` that passes the tests is published under **Releases**, with the APK. The
-version comes from `frontend/pubspec.yaml`; when it is already released, the last number goes up
+When something in `frontend/` changed, a push to `master` that passes the tests is published under
+**Releases**, with the APK. Changes to only the website, the guides or the backend make no
+release. The version comes from `frontend/pubspec.yaml`; when it is already released, the last number goes up
 by itself: 1.0.0, 1.0.1, 1.0.2. For a bigger step, change it there, for example to `1.1.0+1`.
 
 Nothing is published without the signing key. Publish changed [rules](#publish-the-rules)
@@ -128,9 +129,9 @@ npm run dev
 ```
 
 Turn it on once under **Settings > Pages > Source: GitHub Actions**. After that, every push to
-`master` publishes it, after the release. The download button always leads to the newest APK, and
+`master` publishes it, with or without a new release. The download button always leads to the newest APK, and
 the version, size and changes come from the release itself. The changes are the first lines of the
-commits, so write them for people who use the app.
+commits that changed the app, so write them for people who use the app.
 
 In a fork, change the address in `website/vite.config.js` and the links to this repository.
 

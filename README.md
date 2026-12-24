@@ -79,7 +79,7 @@ You need a 64-bit phone with Android 12 or newer.
 | Protection | Firestore security rules, tested against the Firebase emulator |
 | Maps | [MapLibre](https://maplibre.org) with free [OpenFreeMap](https://openfreemap.org) data |
 | Crash reports | Firebase Crashlytics |
-| Tests and builds | GitHub Actions: every push is tested and built; `master` is published as a release |
+| Tests and builds | GitHub Actions: every push is tested; app changes on `master` are published as a release |
 
 ```mermaid
 flowchart LR
