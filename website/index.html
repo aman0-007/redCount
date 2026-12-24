@@ -22,7 +22,7 @@
     <header class="top wrap">
       <a class="brand" href="./"><img src="../frontend/tool/appicon/logo.svg" alt="" width="30" height="36">RedCount</a>
       <nav aria-label="On this page">
-        <a href="#match">Who can help</a><a href="#check">Can I donate?</a><a href="#map">Map</a>
+        <a href="#match">Who can help</a><a href="#check">Can I donate?</a><a href="#map">Map</a><a href="#questions">Questions</a>
         <a class="top-get" href="#download">Download</a>
       </nav>
     </header>
@@ -86,11 +86,29 @@
     <ul class="panel secret" aria-live="polite"></ul>
   </section>
 
+  <section id="hospitals" class="wrap split">
+    <div>
+      <h2>Hospitals and admins use it too</h2>
+      <ul class="points">
+        <li><b>Plan camps</b> and see who applies, with their blood group.</li>
+        <li><b>Screen donors</b> on the day, add walk-in donors and keep the records.</li>
+        <li><b>Export to Excel</b> when the camp is over.</li>
+        <li><b>Stay in control:</b> an admin approves every hospital and handles reports.</li>
+      </ul>
+    </div>
+    <div class="shots">
+      <img src="../docs/images/camps.png" alt="List of donation camps" width="506" height="1065" loading="lazy">
+      <img src="../docs/images/camp-applicants.png" alt="Donors who applied to a camp" width="506" height="1065" loading="lazy">
+      <img src="../docs/images/admin-dashboard.png" alt="Admin dashboard" width="506" height="1065" loading="lazy">
+    </div>
+  </section>
+
   <section id="download" class="get-section">
     <div class="wrap split">
       <div>
         <h2>Get RedCount</h2>
-        <p><a class="button" href="https://github.com/aman0-007/redCount/releases/latest/download/redcount.apk">Download the APK</a></p>
+        <p class="get"><a class="button" href="https://github.com/aman0-007/redCount/releases/latest/download/redcount.apk">Download the APK</a>
+          <button class="button is-line share" hidden>Share with someone</button></p>
         <p class="facts"><span data-release="version">Newest version</span><span data-release="size">About 19 MB</span><span data-release="date"></span></p>
         <ol>
           <li>Download it on a phone with Android 12 or newer.</li>
@@ -103,6 +121,17 @@
     <div class="wrap" hidden>
       <h3>What is new</h3>
       <div class="news"></div>
+    </div>
+  </section>
+  <section id="questions" class="wrap split is-top">
+    <h2>Common questions</h2>
+    <div class="faq">
+      <details><summary>Does it cost anything?</summary><p>No. The app is free, has no advertising, and its source code is public. Never pay or ask for money for blood: selling blood is illegal in India.</p></details>
+      <details><summary>Why is it not in the Play Store?</summary><p>It is a portfolio project for now. That is why Android asks for your permission before it installs the file.</p></details>
+      <details><summary>How do I update it?</summary><p>Download the newest APK from this page and open it. It replaces the old version, and you stay logged in.</p></details>
+      <details><summary>Does it work on an iPhone or an older phone?</summary><p>No. It needs a 64-bit phone with Android 12 or newer.</p></details>
+      <details><summary>Who sees my phone number?</summary><p>The person asking for blood after you accept their request, a hospital after you apply to its camp, and the app's admins. Other users see only your name, blood group and rough location.</p></details>
+      <details><summary>Can I delete my account?</summary><p>Yes, in the app under Account. Your data is removed at once; the <a href="./privacy.html">privacy policy</a> lists the few things that stay.</p></details>
     </div>
   </section>
   <footer class="foot wrap">

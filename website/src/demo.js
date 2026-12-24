@@ -102,11 +102,16 @@ export function startDemo(root) {
     }
   }
 
+  function refresh() {
+    root.classList.remove("is-turning");
+    render();
+  }
+
   function toast(text) {
     state.toast = text;
     later(() => {
       state.toast = "";
-      render();
+      refresh();
     }, 2600);
   }
 
@@ -130,7 +135,7 @@ export function startDemo(root) {
         if (state.mine !== mine) return;
         mine.donor = donors.find((d) => canGiveTo(d.group, mine.group));
         toast(`${mine.donor.name} accepted your request`);
-        render();
+        refresh();
       }, 2200);
     },
     cancel: () => (state.mine = null),
@@ -141,6 +146,8 @@ export function startDemo(root) {
     if (!button) return;
     const before = state.tab;
     actions[button.dataset.do](button.dataset.id);
+    root.classList.remove("is-new");
+    root.classList.toggle("is-turning", before !== state.tab);
     render({keepScroll: before === state.tab});
   });
   root.addEventListener("keydown", (event) => {
@@ -153,7 +160,9 @@ export function startDemo(root) {
     timers = [];
     Object.assign(state, {accepted: new Set(), asking: null, toast: ""});
     if (state.mine && !state.mine.donor) state.mine = null;
+    root.classList.add("is-turning");
     render({keepScroll: false});
   });
   if (!getGroup()) render();
+  root.classList.add("is-new"); // Until the first tap, the Accept button draws attention.
 }

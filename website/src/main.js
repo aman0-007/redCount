@@ -29,6 +29,16 @@ onGroup((group) => {
 });
 setGroup(savedGroup());
 
+const share = find(".share");
+share.hidden = !navigator.share;
+share.addEventListener("click", () => {
+  navigator.share({
+    title: "RedCount",
+    text: "RedCount: find blood donors and donation camps nearby",
+    url: document.querySelector("link[rel=canonical]").href,
+  }).catch(() => {}); // Closed without sharing.
+});
+
 // The map is the largest part of the page, so it waits until it is needed.
 const map = find("#map");
 new IntersectionObserver(async ([entry], observer) => {

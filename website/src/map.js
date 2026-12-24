@@ -29,11 +29,12 @@ export function startMap(root) {
 
   const items = places.map((place) => ({...place, km: distanceKm(here, place.at)}))
     .sort((a, b) => a.km - b.km);
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     item.pin = document.createElement("button");
     item.pin.className = `pin is-${item.kind}`;
     item.pin.setAttribute("aria-label", item.name);
     item.pin.innerHTML = `<span>${icon(item.kind === "bank" ? "add" : "drop")}</span>`;
+    item.pin.firstChild.style.animationDelay = `${index * 70}ms`;
     item.pin.addEventListener("click", () => choose(item));
     new Marker({element: item.pin, anchor: "bottom"}).setLngLat(item.at).addTo(map);
 
