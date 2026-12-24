@@ -1,10 +1,11 @@
 # Tests every push and then builds the Android app. Download the APK from the
-# run's page, under "Artifacts".
+# run's page, under "Artifacts". A tag such as v1.0.0 also makes a release.
 name: Android APK
 
 on:
   push:
     branches: ["**"]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +61,8 @@ jobs:
   build:
     needs: [test-app, test-rules]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to add the APK to a release
     timeout-minutes: 30
     defaults:
       run:
@@ -78,7 +81,7 @@ jobs:
           cache: true
 
       # Without these secrets every build gets a different temporary key. See
-      # "Android APK from GitHub" in the README.
+      # "Signed APKs from GitHub" in docs/setup.md.
       - name: Set up the signing key
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -86,6 +89,10 @@ jobs:
           ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           if [ -z "$KEYSTORE" ]; then
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "::error::A release needs the signing key."
+              exit 1
+            fi
             echo "::warning::No signing key set, so this APK cannot update an installed one."
             exit 0
           fi
@@ -118,3 +125,11 @@ jobs:
           path: frontend/redcount-${{ github.run_number }}.apk
           archive: false
           if-no-files-found: error
+
+      - name: Make a release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" redcount-${{ github.run_number }}.apk
+          --title "RedCount ${GITHUB_REF_NAME#v}" --generate-notes

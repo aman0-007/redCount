@@ -1,149 +1,133 @@
-# RedCount
+<p align="center">
+  <img src="docs/images/social-preview.png" alt="RedCount connects blood donors, patients and blood banks" width="100%">
+</p>
 
-Connects blood donors, people who need blood, and blood banks. Runs on Firebase's
-free Spark plan.
+<p align="center">
+  <a href="https://github.com/aman0-007/redCount/actions/workflows/android-apk.yml"><img src="https://github.com/aman0-007/redCount/actions/workflows/android-apk.yml/badge.svg?branch=master" alt="Tests and APK build"></a>
+  <img src="https://img.shields.io/badge/Android-12%20or%20newer-3DDC84?logo=android&logoColor=white" alt="Android 12 or newer">
+  <img src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white" alt="Flutter 3.50">
+  <img src="https://img.shields.io/badge/Firebase-free%20plan-DD2C00?logo=firebase&logoColor=white" alt="Firebase, free plan">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license"></a>
+</p>
 
-| Folder | What it is |
+RedCount is an Android app for finding blood quickly. Patients post what they need, nearby
+donors with a matching blood group accept, and hospitals run donation camps. One app serves
+donors, hospitals and admins, and it runs on Firebase's free plan.
+
+> [!IMPORTANT]
+> This is a portfolio project. Its medical rules have not been reviewed by a professional.
+> In an emergency, contact a hospital or blood bank.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/home.png" width="200" alt="Home page with eligibility, shortcuts and statistics"><br><b>Home</b></td>
+    <td align="center"><img src="docs/images/requests.png" width="200" alt="List of blood requests"><br><b>Blood requests</b></td>
+    <td align="center"><img src="docs/images/find-donors.png" width="200" alt="Donors near the user, filtered by blood group"><br><b>Find donors</b></td>
+    <td align="center"><img src="docs/images/blood-banks-map.png" width="200" alt="Map with blood banks"><br><b>Blood banks</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/camps.png" width="200" alt="List of donation camps"><br><b>Donation camps</b></td>
+    <td align="center"><img src="docs/images/location-picker.png" width="200" alt="Choosing a place on the map, with an offer to turn on location"><br><b>Choose a place</b></td>
+    <td align="center"><img src="docs/images/camp-applicants.png" width="200" alt="Donors who applied to a hospital's camp"><br><b>Hospital: applicants</b></td>
+    <td align="center"><img src="docs/images/admin-dashboard.png" width="200" alt="Admin dashboard"><br><b>Admin dashboard</b></td>
+  </tr>
+</table>
+
+<sub>All names, numbers and hospitals shown are made up. Maps: OpenFreeMap © OpenMapTiles, data from OpenStreetMap.</sub>
+
+## Features
+
+**Donors and patients**
+- Post a blood request, and see who accepted it
+- See requests that match your blood group nearby, most urgent first
+- Search donors, blood banks and camps, in a list or on a map, with directions
+- Self-check before donating, once a week, and the date of your next possible donation
+- Apply to donation camps and follow your donation history
+
+**Hospitals and blood banks**
+- Plan camps, screen applicants, and add walk-in donors
+- Keep records and export them to Excel
+
+**Admins**
+- Approve hospitals, handle reported requests, and block users
+- See and export all donors and camps
+
+**Privacy and safety**
+- A patient's name, phone number and address are shown only to donors who accept
+- Other users see where a donor is to about one kilometre
+- Confirmed emails, a daily limit on requests, and reporting against misuse
+- Accounts and their data can be deleted in the app
+
+## Install the app
+
+You need a 64-bit phone with Android 12 or newer.
+
+1. Download the APK from [Releases](https://github.com/aman0-007/redCount/releases). For the
+   newest build, open the latest run in
+   [Actions](https://github.com/aman0-007/redCount/actions/workflows/android-apk.yml) and look
+   under **Artifacts** (you must be logged in to GitHub).
+2. Open the file on your phone and allow the installation when Android asks.
+
+## Built with
+
+| Part | Technology |
 |---|---|
-| [`frontend/`](frontend) | Android app (Flutter) for donors, hospitals and admins |
-| [`backend/`](backend) | Firestore security rules and indexes, the command to add admins, the data migration, and their tests |
+| App | [Flutter](https://flutter.dev) and Dart, with `provider` and a small shared-state layer |
+| Data and sign-in | Cloud Firestore and Firebase Authentication (email and Google) |
+| Protection | Firestore security rules, tested against the Firebase emulator |
+| Maps | [MapLibre](https://maplibre.org) with free [OpenFreeMap](https://openfreemap.org) data |
+| Crash reports | Firebase Crashlytics |
+| Tests and builds | GitHub Actions: every push is tested, then built as a signed APK |
 
-## How it fits together
-
-- There is no server. The app reads and writes Firestore directly, because Cloud
-  Functions need the paid Blaze plan.
-- `backend/firestore.rules` protects the data: it checks who is asking and every
-  value they send. Anyone can call Firestore without the app, so **a check that
-  is only in the app does not protect anything.**
-- Medical rules are in `frontend/lib/core/medical/medical_policy.dart` and,
-  enforced, in `firestore.rules`. Change both together. **They have not been
-  reviewed by a medical professional.** Do that before real use.
-- Donors can do the self-check once in 7 days. The rules enforce it with
-  `eligibilityCheckedAt` and the server's clock.
-- Donors must pass the self-check before they can accept a request or apply to a
-  camp.
-- Donors report their own eligibility answers, so treat them as a first filter.
-  The screening at the camp is what counts.
-
-```
-frontend/lib/
-  app/        start-up, dependency setup, choosing the first screen
-  core/       shared code: shared state, Firestore writes, medical rules, theme, widgets
-  features/   one folder per feature: data/ (models, repository), presentation/ (screens)
-    session/    everything the signed-in user's screens show, loaded once
-    account/    account page and account deletion
-    legal/      privacy policy, terms and the consent box
-    admin/      approving hospitals, reports, all donors and camps, Excel export
-  main.dart
-frontend/packages/
-  app_map/    the map, as a separate package that any screen or app can use
-
-backend/
-  firestore.rules   who can read and write what
-  admin/            adds and removes admins
-  scripts/          copies data from the old app
-  tests/            tests for the rules, the migration and the admin command
+```mermaid
+flowchart LR
+  A["Android app<br/>donors, hospitals, admins"] -->|sign in| B[Firebase Authentication]
+  A -->|read and write| C{Security rules}
+  C -->|allowed| D[(Cloud Firestore)]
+  A -->|map| E[OpenFreeMap]
+  F["Admin command<br/>on a computer"] --> D
 ```
 
-## State and loading
+There is no server of our own: the security rules check every read and write.
+[How it works](docs/architecture.md) explains the design, the data and who can see what.
 
-`features/session/session.dart` holds the data that screens share. Each piece is a
-`SharedValue`:
+## Run it yourself
 
-- `SharedValue.live` listens to Firestore. It loads once, and afterwards only
-  changes are sent.
-- `SharedValue.cached` loads once and keeps the result for 10 minutes, or until the
-  user presses refresh.
-
-Screens show them with `SharedView` or `SharedListView` and never load from a
-repository themselves, so opening a page again costs no reads. Changes are made
-through the repositories. Everything is forgotten when another user signs in.
-
-## Location
-
-`Session.position` holds the phone's position, or why it is unknown (`LocationProblem`).
-Lists never ask for anything by themselves: `LocationBanner` shows a button. The map
-picker does ask, because the user has just opened it. Both use `Session.locate()`,
-which shows Android's own "turn on location" dialog. Without a position, distances
-are measured from the saved place.
-
-## Accounts
-
-Everyone uses the same app and login page. After login, `auth_gate.dart` opens the
-screens that match the document which exists for the account:
-
-| Account | How it is created | Document |
-|---|---|---|
-| Donor | "Register as a donor" | `donors/{uid}` |
-| Hospital | "Register a hospital". Waits until an admin approves it | `hospitals/{uid}` with `status` |
-| Admin | `npm run admins -- add <email>` in `backend`. Nobody can register as one | `admins/{uid}` |
-
-An admin always gets the admin screens, even if the account also has a donor or
-hospital profile. Use a separate account to donate.
-
-## Privacy and safety
-
-- **Consent:** new accounts accept the [privacy policy](frontend/assets/legal/privacy.md)
-  and [terms](frontend/assets/legal/terms.md). The app shows the same files. Keep them
-  true when you change what is stored, and have a lawyer check them before a real launch.
-- **Patients:** a request shows the blood group, units, date and place to about 1 km.
-  The name, phone number and address are visible only to donors who accept.
-- **Confirmed email:** needed to post or accept a request, apply to a camp, register
-  a hospital or send a report.
-- **Limit:** three new requests in 24 hours per donor (`requestSlots`).
-- **Reports:** users can report a request. Admins see reports on the dashboard, and
-  can remove the request or block the user.
-- **Deleting an account:** in the app under **Account**. It removes the profile first;
-  the rules then let the account delete the rest of its data, and nothing else.
-- **Crash reports:** released apps send crashes to Firebase Crashlytics, without
-  names, emails or user ids.
-
-## Data
-
-Admins can also read donors, hospitals, camps, applicants, responses and reports. They
-can approve and reject hospitals, cancel requests, close reports and block users.
-
-| Path | Who can read it |
-|---|---|
-| `admins/{uid}` | That admin. Only the command in `backend/admin` can change it |
-| `donors/{uid}` and its `requestSlots` | That donor |
-| `donorDirectory/{uid}`: name, blood group, location to about 1 km | Signed-in users |
-| `hospitals/{uid}` | That hospital; everyone signed in once approved |
-| `hospitals/{uid}/camps/{id}` | Signed-in users |
-| `.../camps/{id}/applicants/{uid}` | That hospital and that donor |
-| `bloodRequests/{id}` | Signed-in users |
-| `bloodRequests/{id}/private/contact`: who the patient is | The requester and donors who accepted |
-| `bloodRequests/{id}/responses/{uid}` | The requester and that donor |
-| `reports/{id}`, `blockedUsers/{uid}` | Admins only |
-
-## Run it locally
-
-Needs Flutter 3.50, Node 22 and Java 21.
+You need [Flutter 3.50](https://docs.flutter.dev/get-started/install), Node 22 and Java 21. This
+uses local emulators, so no Firebase account is needed.
 
 ```sh
-cd backend
+git clone https://github.com/aman0-007/redCount.git
+cd redCount/backend
 npm install
-npm run emulators      # Auth and Firestore
-
-cd frontend            # in a second terminal
-flutter pub get
-flutter run --dart-define=EMULATOR_HOST=10.0.2.2   # Android emulator
+npm run emulators
 ```
 
-Without `EMULATOR_HOST` the app uses the production Firebase project.
-
-To try the admin screens, keep the emulators running and add an admin to them:
+In a second terminal, with an Android emulator running:
 
 ```sh
-cd backend
-export GCLOUD_PROJECT=liquidlove-8d454
-export FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
-npm run admins -- add you@gmail.com
+cd redCount/frontend
+flutter pub get
+flutter run --dart-define=EMULATOR_HOST=10.0.2.2
 ```
 
-Then press "Forgot password?" on the login page. The emulators send no email: the link to
-choose a password appears in the terminal where they run. Unset the two `_HOST`
-variables before you work with the real project.
+To use your own Firebase project, publish the rules, add an admin or sign the APK, follow the
+[setup guide](docs/setup.md).
+
+## Project structure
+
+```
+frontend/             the Android app
+  lib/app/              start-up and choosing the first screen
+  lib/core/             shared code: location, state, medical rules, theme, widgets
+  lib/features/         one folder per feature, with data/ and presentation/
+  packages/app_map/     the map, as a package that other apps can use too
+backend/              Firestore rules and indexes, the admin command, and their tests
+docs/                 guides and images
+.github/              tests, APK build and templates
+```
 
 ## Tests
 
@@ -153,100 +137,14 @@ cd frontend && flutter analyze && flutter test
 cd frontend/packages/app_map && flutter test
 ```
 
-`integration_test/` runs every write in the app against the real rules. Start the
-emulators and an Android emulator, then in `frontend/`:
+There is also an end-to-end test; see the [setup guide](docs/setup.md#end-to-end-test).
 
-```sh
-flutter test integration_test --dart-define=EMULATOR_HOST=10.0.2.2
-```
+## Contributing
 
-## Android APK from GitHub
+Bug reports and ideas are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first, and
+report security problems as described in [SECURITY.md](SECURITY.md).
 
-Every push runs the tests and then builds a release APK for Android 16 (API 36). On GitHub, open **Actions > Android APK**, click the
-latest run and download the file under **Artifacts**. You need to be logged in.
-It runs on 64-bit phones with Android 12 or newer.
+## License
 
-Add a signing key, or each APK is signed with a different temporary key: you must
-then uninstall the app before installing a newer one, and Google sign-in fails.
-
-1. Create a key and keep a backup of the file and its password. You cannot update
-   the app without them:
-
-   ```sh
-   keytool -genkeypair -v -keystore release.jks -alias release -keyalg RSA -keysize 2048 -validity 10000
-   ```
-
-2. In the repository, under **Settings > Secrets and variables > Actions**, add:
-   - `ANDROID_KEYSTORE_BASE64`: the output of `base64 -w0 release.jks`
-     (on a Mac: `base64 -i release.jks`)
-   - `ANDROID_KEYSTORE_PASSWORD`: the password you chose
-   - `ANDROID_KEY_ALIAS`: `release`
-3. Add the key's SHA-1 to the Android app in Firebase. This shows it:
-   `keytool -list -v -keystore release.jks`
-
-## Going live
-
-The new rules and the app must be released together: **the new rules stop the old
-apps from working**, including the old separate admin app.
-
-The migration and the `admins` command need access to the project: run `gcloud auth application-default login`, then
-`export GCLOUD_PROJECT=liquidlove-8d454`.
-
-1. Back up Firestore.
-2. In `backend`, run `npm run migrate` to see what would be copied from
-   the old collections, then `npm run migrate -- --commit`. Old data is not
-   changed. Donors must retake the eligibility check, because the old results
-   were wrong.
-3. Run `npx firebase login`, then `npm run deploy`. If Firebase asks whether to
-   delete indexes it does not know, check them first.
-4. Add yourself as an admin (see below), then log in and approve the
-   hospitals. Existing hospitals start as waiting too.
-5. Release the app.
-6. When everything works, delete the old collections: `users`, `hospital`,
-   `notifications` and `Donation at VES`. They hold personal and health data.
-
-### Admins
-
-In `backend`:
-
-```sh
-npm run admins -- list
-npm run admins -- add someone@gmail.com
-npm run admins -- remove someone@gmail.com
-```
-
-Admins log in on the normal login page. New ones press "Forgot password?" there to
-choose a password.
-Their email address must be confirmed, which that link also does. Turn on
-email/password sign-in in Firebase Authentication if it is off.
-
-Admins see the personal details of every donor, so add only people who need them.
-Before approving a hospital, check that it is real: approved hospitals see the
-details of donors who apply.
-
-### Free plan limits
-
-Firestore's free quota is 50,000 reads, 20,000 writes and 1 GiB of storage, and
-reads and writes start again each day. Every item shown in a list counts as a
-read. Nearby donors are searched within 5 km first, then 15 and 50 km, so a search
-rarely reads more than it needs. Opening the donor list as an admin reads every donor and donation once.
-When a limit is reached the app stops loading until the next day; nothing
-is charged. The Firebase console shows the usage.
-
-Maps come from [OpenFreeMap](https://openfreemap.org), free and without a key or a
-limit. It runs on donations and promises no uptime. To use another provider,
-change the two addresses in `frontend/packages/app_map/lib/src/map_style.dart`.
-
-### App settings
-
-- **Google sign-in:** turn it on in Firebase Authentication, and add the SHA-1 of
-  your signing key to the Android app there.
-- **Old Maps key:** the app no longer uses it, but it is still in the Git history.
-  Delete it in Google Cloud.
-- **Android release signing:** create `frontend/android/key.properties` with
-  `storeFile`, `storePassword`, `keyAlias` and `keyPassword`.
-- **Logo:** `frontend/tool/appicon/logo.svg` is the original. The launcher icon in
-  `android/app/src/main/res/drawable`, `assets/logo.png` and `playstore.png` (for the
-  Play Store) are the same drawing, so change them together.
-- **App id:** still `com.example.blood_donor`, which the Play Store refuses.
-  Register a new id in Firebase, then run `flutterfire configure`.
+[MIT](LICENSE). See also the app's [privacy policy](frontend/assets/legal/privacy.md) and
+[terms of use](frontend/assets/legal/terms.md).
