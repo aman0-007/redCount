@@ -52,4 +52,4 @@ These things stay after deletion:
 
 ## Contact
 
-Open an issue at https://github.com/aman0-007/blood_donation/issues. That page is public, so do not write personal or health details there.
+Open an issue at https://github.com/aman0-007/redCount/issues. That page is public, so do not write personal or health details there.
