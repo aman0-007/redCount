@@ -11,7 +11,7 @@ class BrandHeader extends StatelessWidget {
       CircleAvatar(
         radius: 64,
         backgroundColor: Colors.white,
-        child: Image.asset('assets/logo.png', height: 88),
+        child: Image.asset('assets/images/logo.png', height: 88),
       ),
       const SizedBox(height: 16),
       const Text(

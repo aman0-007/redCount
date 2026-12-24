@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/widgets/skeleton_list.dart';
-import '../../../core/location/location_prompt.dart';
 import '../../../core/location/geo_location.dart';
+import '../../../core/location/location_prompt.dart';
 import '../../../core/utils/blood_groups.dart';
 import '../../../core/widgets/centered_message.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/shared_view.dart';
+import '../../../core/widgets/skeleton_list.dart';
 import '../../session/session.dart';
 import '../data/donor_repository.dart';
 

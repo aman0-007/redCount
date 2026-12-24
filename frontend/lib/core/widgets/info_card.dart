@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
-import '../utils/open_apps.dart';
 import '../backend/app_exception.dart';
 import '../location/geo_location.dart';
+import '../theme/app_theme.dart';
+import '../utils/open_apps.dart';
 import 'messages.dart';
 
 /// One detail in an [InfoCard]. Null and empty texts are left out.

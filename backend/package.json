@@ -1,6 +1,8 @@
 {
-  "name": "blood-donation-backend",
+  "name": "redcount-backend",
+  "description": "Firestore security rules, indexes and admin command of RedCount",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -9,7 +11,6 @@
     "emulators": "firebase emulators:start",
     "test": "firebase emulators:exec --only auth,firestore --project demo-blood-donation \"vitest run --no-file-parallelism\"",
     "deploy": "firebase deploy --only firestore",
-    "migrate": "node scripts/migrate.js",
     "admins": "node admin/cli.js"
   },
   "dependencies": {

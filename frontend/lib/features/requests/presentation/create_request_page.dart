@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'requests_page.dart';
-import '../../../core/utils/validate_form.dart';
-import '../../auth/presentation/confirm_email.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/location/location_form_field.dart';
+import '../../../core/utils/validate_form.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/messages.dart';
+import '../../auth/presentation/confirm_email.dart';
 import '../data/request_repository.dart';
+import 'requests_page.dart';
 
 /// A new key after each submission gives an empty form.
 class CreateRequestPage extends StatefulWidget {

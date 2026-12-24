@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../requests/presentation/patient_card.dart';
 import '../../../core/location/geo_location.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
@@ -11,6 +10,7 @@ import '../../camps/presentation/open_camps_page.dart';
 import '../../donors/data/donor.dart';
 import '../../requests/data/blood_request.dart';
 import '../../requests/data/matching_requests.dart';
+import '../../requests/presentation/patient_card.dart';
 import '../../requests/presentation/requests_page.dart';
 import '../../session/session.dart';
 

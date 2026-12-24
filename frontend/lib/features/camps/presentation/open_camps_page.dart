@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../auth/presentation/confirm_email.dart';
-import '../../auth/data/auth_repository.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/places_view.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../auth/presentation/confirm_email.dart';
 import '../../session/session.dart';
 import '../data/camp.dart';
 import '../data/camp_repository.dart';

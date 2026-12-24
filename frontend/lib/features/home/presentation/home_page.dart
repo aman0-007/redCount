@@ -78,10 +78,10 @@ class _Shortcuts extends StatelessWidget {
   const _Shortcuts();
 
   static const _items = [
-    ('Nearby donors', 'assets/blooddonationlocation.png', DonorSearchPage()),
-    ('Donation camps', 'assets/blooddonationcamp.png', OpenCampsPage()),
-    ('Blood banks', 'assets/blood-bank.png', BloodBanksPage()),
-    ('Blood groups', 'assets/blood-type.png', BloodInfoPage()),
+    ('Nearby donors', 'assets/images/nearby_donors.png', DonorSearchPage()),
+    ('Donation camps', 'assets/images/donation_camp.png', OpenCampsPage()),
+    ('Blood banks', 'assets/images/blood_bank.png', BloodBanksPage()),
+    ('Blood groups', 'assets/images/blood_types.png', BloodInfoPage()),
   ];
 
   @override
@@ -161,11 +161,11 @@ class _QuoteCarousel extends StatelessWidget {
 
   static const _slides = [
     (
-      image: 'assets/imageforslider2.png',
+      image: 'assets/images/quote_donation.png',
       text: '"The measure of life is not its DURATION but its DONATION"',
     ),
     (
-      image: 'assets/imgforsliderview.png',
+      image: 'assets/images/quote_bottle.png',
       text: '"A bottle of blood saved my life.\nWas it yours?"',
     ),
   ];

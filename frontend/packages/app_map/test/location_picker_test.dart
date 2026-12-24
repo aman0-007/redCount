@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:app_map/app_map.dart';
 import 'package:app_map/src/map_style.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   const home = MapPoint(19, 72);

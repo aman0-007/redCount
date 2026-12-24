@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/widgets/info_card.dart';
-import '../../../core/widgets/search_field.dart';
 import '../../../core/widgets/places_view.dart';
+import '../../../core/widgets/search_field.dart';
 import '../../session/session.dart';
 import '../data/hospital.dart';
 

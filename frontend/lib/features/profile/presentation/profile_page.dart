@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/utils/validate_form.dart';
-import '../../../core/widgets/form_fields.dart';
-import '../../account/presentation/account_page.dart';
 import '../../../core/location/pick_location.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/utils/validate_form.dart';
 import '../../../core/widgets/action_button.dart';
+import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/header_panel.dart';
 import '../../../core/widgets/messages.dart';
+import '../../account/presentation/account_page.dart';
 import '../../donors/data/donor.dart';
 import '../../donors/data/donor_repository.dart';
 import '../../session/session.dart';
@@ -71,7 +71,7 @@ class ProfilePage extends StatelessWidget {
                     children: [
                       const _LivesSaved(),
                       _Stat(
-                        image: 'assets/blood_group.png',
+                        image: 'assets/images/blood_group.png',
                         value: donor.bloodGroup,
                         label: 'Blood group',
                       ),
@@ -193,7 +193,7 @@ class _LivesSaved extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([session.applications, session.responses]),
       builder: (_, _) => _Stat(
-        image: 'assets/life_saved.png',
+        image: 'assets/images/life_saved.png',
         value: '${session.donations?.count ?? '–'}',
         label: 'Lives saved',
       ),

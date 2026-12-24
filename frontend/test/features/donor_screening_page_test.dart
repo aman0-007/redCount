@@ -1,7 +1,7 @@
 import 'package:blood_donor/core/medical/medical_policy.dart';
 import 'package:blood_donor/features/camps/presentation/donor_screening_page.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/fakes.dart';
 

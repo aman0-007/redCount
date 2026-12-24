@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/utils/validate_form.dart';
-import '../../legal/consent_field.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/action_button.dart';
 import '../../../core/widgets/form_fields.dart';
+import '../../legal/consent_field.dart';
 import '../data/auth_repository.dart';
 import 'account_type.dart';
 import 'auth_layout.dart';
